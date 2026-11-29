@@ -119,6 +119,34 @@ Content-Type: text/html; charset=utf-8
 
 ---
 
+## DEFRAG PANIC Mini-Game (Controls, Assist Mode & Tuning)
+
+### Controls
+- **Move:** `WASD` or `Arrow Keys` (while game is active), swipe on canvas, or `52px` touch D-pad.
+- **Scan Pulse:** `F` or **Scan Pulse [F]** button (reveals all fragments in order, freezes corruption for 3s, pushes crawlers back 2 cells).
+- **Pause:** `P`, `Esc`, clicking outside the game panel, or switching tabs.
+- **Modes:** **Assist: ON/OFF** (auto-enables after 2 consecutive losses for `+1 HP`, slower crawlers, and longer telegraphs), **Zen mode** (no crawlers, no timer), and **Daily disk** (date-seeded layout).
+
+### `GAME_CONFIG` Tuning Table
+
+| Key | Default | Easier | Harder |
+| :--- | :--- | :--- | :--- |
+| `STEPS_PER_SEC` | `6` | `5` | `8` |
+| `ROUND_TIME` | `75` | `90` | `55` |
+| `FRAG_TIME_BONUS` | `4` | `6` | `2` |
+| `MAX_HP` | `5` | `6` | `3` |
+| `TELEGRAPH_SEC` | `2.0` | `2.5` | `1.2` |
+| `INVULN_SEC` | `1.8` | `2.2` | `1.2` |
+| `BAD_HEAL_SEC` | `10.0` | `7.0` | `14.0` |
+| `MAX_BAD_SECTORS` | `8` | `5` | `12` |
+| `PULSE_DURATION` | `3.0` | `4.0` | `2.0` |
+| `PULSE_COOLDOWN` | `4.0` | `3.0` | `6.0` |
+| `WALL_DENSITY` | `0.08` | `0.05` | `0.14` |
+| `CRAWLER_CHASE_BIAS` | `0.35` | `0.20` | `0.65` |
+| `ROUNDS` | `1/2/3 crawlers, 7.0/5.5/4.5s spread` | Fewer crawlers / slower spread | More crawlers / faster spread |
+
+---
+
 ## Known Limitations
 
 - Reference screenshots were not attached to the workspace; layout was built directly from the specification's visual and functional requirements.

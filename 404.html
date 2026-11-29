@@ -23,6 +23,10 @@
       --inode-green: #9dff7a;
       --inode-dim: rgba(157, 255, 122, 0.16);
       --bad: #ff5a4d;
+      --coolant: #5ad2c8;
+      --freeze: #f4f1e8;
+      --crt-bright: 1;
+      --crt-contrast: 1;
       --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
     }
 
@@ -153,6 +157,156 @@
       flex-direction: column;
       overflow: hidden;
       position: relative;
+      filter: brightness(var(--crt-bright)) contrast(var(--crt-contrast));
+      animation: crt-power-on 0.4s ease-out 1;
+    }
+
+    @keyframes crt-power-on {
+      0% { transform: scaleY(0.02); opacity: 0.4; }
+      60% { transform: scaleY(1.02); opacity: 1; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    .crt-rollbar {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 54px;
+      background: linear-gradient(to bottom, transparent, rgba(255, 207, 123, 0.045), transparent);
+      z-index: 19;
+      animation: crt-roll 8s linear infinite;
+    }
+
+    @keyframes crt-roll {
+      0% { transform: translateY(-60px); }
+      100% { transform: translateY(900px); }
+    }
+
+    .desk-dust {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .dust-speck {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: rgba(255, 207, 123, 0.28);
+      animation: dust-float 14s linear infinite;
+    }
+
+    @keyframes dust-float {
+      0% { transform: translateY(0) translateX(0); opacity: 0; }
+      20% { opacity: 0.35; }
+      80% { opacity: 0.25; }
+      100% { transform: translateY(-120px) translateX(24px); opacity: 0; }
+    }
+
+    .desk-floppy, .desk-sticky {
+      display: none;
+    }
+
+    @media (min-width: 1100px) {
+      .desk-floppy {
+        display: block;
+        position: fixed;
+        left: 20px;
+        bottom: 24px;
+        width: 56px;
+        height: 60px;
+        background: #2b2923;
+        border: 2px solid var(--bezel-ridge);
+        border-radius: 3px;
+        box-shadow: 3px 3px 0 #000;
+        z-index: 1;
+      }
+      .desk-floppy::before {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 12px;
+        width: 28px;
+        height: 18px;
+        background: #8f897b;
+      }
+      .desk-floppy::after {
+        content: "404";
+        position: absolute;
+        bottom: 6px;
+        left: 8px;
+        right: 8px;
+        height: 20px;
+        background: #ffcf7b;
+        color: #1a1a16;
+        font-size: 10px;
+        font-weight: 700;
+        text-align: center;
+        line-height: 20px;
+      }
+      .desk-sticky {
+        display: block;
+        position: fixed;
+        right: 22px;
+        bottom: 28px;
+        padding: 10px 12px;
+        background: #e9c46a;
+        color: #1a1a16;
+        font-size: 11px;
+        font-weight: 700;
+        transform: rotate(-3deg);
+        box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.7);
+        z-index: 1;
+      }
+    }
+
+    .knob-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .knob-btn {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #c9c2b2;
+      background: #23211c;
+      border: 2px solid #595449;
+      border-radius: 999px;
+      min-height: 30px;
+      padding: 2px 8px;
+      cursor: pointer;
+    }
+
+    .knob-btn:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+    }
+
+    .marquee-bar {
+      overflow: hidden;
+      white-space: nowrap;
+      border-bottom: 1px solid var(--bezel-ridge);
+      background: rgba(0, 0, 0, 0.35);
+      font-size: 12px;
+      color: var(--inode-green);
+      padding: 4px 0;
+      z-index: 5;
+    }
+
+    .marquee-track {
+      display: inline-block;
+      padding-left: 100%;
+      animation: marquee-scroll 26s linear infinite;
+    }
+
+    @keyframes marquee-scroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
     }
 
     /* Subtle CSS-only Scanlines & Phosphor Glow */
@@ -245,12 +399,20 @@
       -webkit-user-select: none;
       touch-action: manipulation;
       text-shadow: 0 0 5px var(--amber-dim);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+      transition: transform 0.08s ease;
     }
 
     .btn:hover, .nav-link:hover {
       background: var(--amber);
       color: var(--crt-charcoal);
       text-shadow: none;
+      box-shadow: 0 0 12px var(--amber-dim);
+    }
+
+    .btn:active, .nav-link:active {
+      transform: translateY(2px);
+      box-shadow: none;
     }
 
     .btn-primary {
@@ -371,7 +533,14 @@
     h1 {
       margin: 0 0 8px;
       font-size: clamp(22px, 4vw, 32px);
-      text-shadow: 0 0 10px var(--amber-dim);
+      text-shadow: -1px 0 rgba(255, 90, 77, 0.55), 1px 0 rgba(90, 210, 200, 0.45), 0 0 14px var(--amber-dim);
+      animation: headline-glitch 6s steps(1) infinite;
+    }
+
+    @keyframes headline-glitch {
+      0%, 96%, 100% { transform: translateX(0); opacity: 1; }
+      97% { transform: translateX(-1px); opacity: 0.92; }
+      98% { transform: translateX(1px); opacity: 1; }
     }
 
     .lead {
@@ -660,8 +829,52 @@
 
     .defrag-dpad .btn {
       width: 52px;
-      min-height: 44px;
+      min-height: 52px;
       padding: 4px;
+    }
+
+    .combo-tag {
+      color: var(--amber);
+      text-shadow: 0 0 8px var(--amber-dim);
+    }
+
+    .powerup-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--amber-soft);
+      margin-bottom: 8px;
+    }
+
+    .ach-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin: 8px 0;
+    }
+
+    .ach-chip {
+      font-size: 11px;
+      padding: 3px 8px;
+      border: 1px dashed var(--bezel-ridge);
+      border-radius: 4px;
+      color: var(--amber-soft);
+    }
+
+    .ach-chip.unlocked {
+      border-style: solid;
+      border-color: var(--inode-green);
+      color: var(--inode-green);
+      background: var(--inode-dim);
+    }
+
+    .rank-badge {
+      border: 1px solid var(--inode-green);
+      color: var(--inode-green);
+      padding: 2px 8px;
+      font-weight: 700;
+      border-radius: 4px;
     }
 
     .easter-egg-line {
@@ -722,8 +935,11 @@
 
     /* Reduced Motion */
     @media (prefers-reduced-motion: reduce) {
-      .cursor-block, .reel.spinning {
+      .cursor-block, .reel.spinning, .bezel-frame, .crt-rollbar, .dust-speck, .marquee-track, h1 {
         animation: none !important;
+      }
+      .crt-rollbar, .desk-dust {
+        display: none !important;
       }
       .bezel-frame.jitter-1,
       .bezel-frame.jitter-2,
@@ -756,6 +972,9 @@
   </noscript>
 
   <div class="bezel-wrap">
+    <div id="desk-dust" class="desk-dust" aria-hidden="true"></div>
+    <div class="desk-floppy" aria-hidden="true"></div>
+    <div class="desk-sticky" aria-hidden="true">do not delete!!</div>
     <svg class="room-noise" aria-hidden="true">
       <filter id="crt-room-noise">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
@@ -764,6 +983,7 @@
     </svg>
     <div class="monitor-shell">
       <div id="bezel-frame" class="bezel-frame">
+        <div class="crt-rollbar" aria-hidden="true"></div>
       <!-- Old-Computer Title Bar -->
       <header class="title-bar">
         <div class="title-bar-left">
@@ -774,9 +994,13 @@
         <div class="title-bar-actions">
           <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false">SOUND: OFF</button>
           <button type="button" id="btn-help" class="btn btn-sm" aria-label="Keyboard shortcuts help">? Help</button>
-          <button type="button" id="btn-reboot" class="btn btn-sm">Reboot disk</button>
+          <button type="button" id="btn-reboot" class="btn btn-sm">Run it back</button>
         </div>
       </header>
+
+      <div class="marquee-bar" aria-hidden="true">
+        <span class="marquee-track">tip: scan pulse shows the next fragment &nbsp;///&nbsp; no cap: this page ghosted you &nbsp;///&nbsp; pro tip: wrong fragment numbers do zero damage &nbsp;///&nbsp; try Daily disk to compare scores</span>
+      </div>
 
       <div id="sound-tip" class="sound-tip">
         <span>Sound starts OFF (click SOUND: OFF to enable)</span>
@@ -808,15 +1032,67 @@
             <div class="kicker">SIDE B RECOVERY UTILITY</div>
             <h1>404 · File missing</h1>
             <p class="lead">
-              Volume B mounted in read-only recovery mode. Sector 0x194 did not resolve.
+              This page ghosted you. Not your fault. Volume B mounted in read-only recovery mode (Sector 0x194).
               <span class="cursor-block" aria-hidden="true"></span>
             </p>
             <div class="action-row">
-              <button type="button" id="btn-list-files" class="btn btn-primary">List surviving files</button>
-              <a href="/" class="nav-link btn-green">Open home directory ↗</a>
+              <button type="button" id="btn-list-files" class="btn btn-primary">See what's left</button>
+              <a href="/" class="nav-link btn-green">Take me home ↗</a>
               <button type="button" id="btn-back" class="btn">← Back</button>
             </div>
           </div>
+
+          <!-- C. MINI-GAME: DEFRAG PANIC (Moved directly under Hero) -->
+          <section id="defrag-section" class="panel" aria-label="Mini-Game: Defrag Panic">
+            <div class="panel-title">
+              <span>MINI-GAME // DEFRAG PANIC</span>
+              <span id="defrag-state-badge">IDLE</span>
+            </div>
+            <p id="defrag-intro" class="liner-meta" style="margin-bottom:8px;"></p>
+            <div class="defrag-hud" aria-hidden="true">
+              <span id="hud-round">ROUND 1/3</span>
+              <span id="hud-time">TIME 75s</span>
+              <span id="hud-frags">FRAGMENTS 0/5</span>
+              <span id="hud-hp">INTEGRITY |||||</span>
+              <span id="hud-pulse">PULSE READY [F]</span>
+              <span id="hud-combo" class="combo-tag hidden">COMBO x2</span>
+              <span id="hud-best">BEST: 0</span>
+            </div>
+            <div class="defrag-wrap">
+              <canvas id="defrag-canvas" class="defrag-canvas" tabindex="0" aria-label="Defrag Panic 16 by 10 sector board. Press Start run or click canvas to play with arrow keys or WASD."></canvas>
+            </div>
+            <div class="powerup-legend" aria-hidden="true">
+              <span style="color:var(--coolant);">■ COOLANT: clear red zones</span>
+              <span style="color:var(--amber);">■ BOOST: +4s &amp; +1 HP</span>
+              <span style="color:var(--freeze);">■ FREEZE: stop crawlers</span>
+            </div>
+            <p id="defrag-summary" class="defrag-summary">Fragments 0/5 | Integrity 5/5 | Time 75s</p>
+            <div id="ach-bar" class="ach-bar" aria-label="Achievements">
+              <span id="ach-nodmg" class="ach-chip">No Damage</span>
+              <span id="ach-speed" class="ach-chip">Speed Run (&lt;45s)</span>
+              <span id="ach-combo" class="ach-chip">Combo x4</span>
+            </div>
+            <div class="defrag-dpad" aria-label="Touch D-pad controls">
+              <span></span>
+              <button type="button" class="btn btn-sm" data-dir="0,-1" aria-label="Move up">↑</button>
+              <span></span>
+              <button type="button" class="btn btn-sm" data-dir="-1,0" aria-label="Move left">←</button>
+              <button type="button" id="btn-dpad-pulse" class="btn btn-sm btn-green" aria-label="Scan pulse">F</button>
+              <button type="button" class="btn btn-sm" data-dir="1,0" aria-label="Move right">→</button>
+              <span></span>
+              <button type="button" class="btn btn-sm" data-dir="0,1" aria-label="Move down">↓</button>
+              <span></span>
+            </div>
+            <div class="action-row">
+              <button type="button" id="btn-defrag-start" class="btn btn-primary">Start run</button>
+              <button type="button" id="btn-defrag-assist" class="btn btn-sm" aria-pressed="false">Assist: OFF</button>
+              <button type="button" id="btn-defrag-zen" class="btn btn-sm">Zen mode</button>
+              <button type="button" id="btn-defrag-daily" class="btn btn-sm" aria-pressed="false">Daily disk</button>
+              <button type="button" id="btn-defrag-pulse" class="btn btn-green">Scan Pulse [F]</button>
+              <button type="button" id="btn-defrag-new" class="btn btn-sm">New run</button>
+              <button type="button" id="btn-defrag-skip" class="btn btn-sm">Skip game (unlock NOTE3)</button>
+            </div>
+          </section>
 
           <div class="recovery-grid">
             <!-- Directory Tree -->
@@ -879,6 +1155,7 @@
               <div><strong>SECTOR:</strong> <span id="cert-sector"></span></div>
               <div><strong>TIME:</strong> <span id="cert-time"></span></div>
               <div><strong>RECOVERY:</strong> <span id="cert-pct"></span></div>
+              <div><strong>DEFRAG RANK:</strong> <span id="cert-rank" class="rank-badge">-</span></div>
             </div>
             <div class="action-row">
               <button type="button" id="btn-copy-cert" class="btn btn-green">Copy certificate</button>
@@ -897,43 +1174,6 @@
             <div id="notes-chips" class="notes-bar"></div>
             <div id="note-viewer" class="note-box"></div>
           </section>
-
-          <!-- C. MINI-GAME: DEFRAG PANIC -->
-          <section id="defrag-section" class="panel" aria-label="Mini-Game: Defrag Panic">
-            <div class="panel-title">
-              <span>MINI-GAME // DEFRAG PANIC</span>
-              <span id="defrag-state-badge">IDLE</span>
-            </div>
-            <p id="defrag-intro" class="liner-meta" style="margin-bottom:8px;"></p>
-            <div class="defrag-hud" aria-hidden="true">
-              <span id="hud-round">ROUND 1/3</span>
-              <span id="hud-time">TIME 60s</span>
-              <span id="hud-frags">FRAGMENTS 0/5</span>
-              <span id="hud-hp">INTEGRITY |||</span>
-              <span id="hud-pulse">PULSE READY [F]</span>
-            </div>
-            <div class="defrag-wrap">
-              <canvas id="defrag-canvas" class="defrag-canvas" tabindex="0" aria-label="Defrag Panic 16 by 10 sector board. Press Start run or click canvas to play with arrow keys or WASD."></canvas>
-            </div>
-            <p id="defrag-summary" class="defrag-summary">Fragments 0/5 | Integrity 3/3 | Time 60s</p>
-            <div class="defrag-dpad" aria-label="Touch D-pad controls">
-              <span></span>
-              <button type="button" class="btn btn-sm" data-dir="0,-1" aria-label="Move up">↑</button>
-              <span></span>
-              <button type="button" class="btn btn-sm" data-dir="-1,0" aria-label="Move left">←</button>
-              <button type="button" id="btn-dpad-pulse" class="btn btn-sm btn-green" aria-label="Scan pulse">F</button>
-              <button type="button" class="btn btn-sm" data-dir="1,0" aria-label="Move right">→</button>
-              <span></span>
-              <button type="button" class="btn btn-sm" data-dir="0,1" aria-label="Move down">↓</button>
-              <span></span>
-            </div>
-            <div class="action-row">
-              <button type="button" id="btn-defrag-start" class="btn btn-primary">Start run</button>
-              <button type="button" id="btn-defrag-pulse" class="btn btn-green">Scan Pulse [F]</button>
-              <button type="button" id="btn-defrag-new" class="btn btn-sm">New run</button>
-              <button type="button" id="btn-defrag-skip" class="btn btn-sm">Skip game (unlock NOTE3)</button>
-            </div>
-          </section>
         </section>
       </main>
 
@@ -950,14 +1190,19 @@
           <span><span class="kbd">?</span> Help</span>
         </div>
         <div>
+          <span style="margin-right:10px;">made with chaos + caffeine</span>
           <a href="/" style="color:var(--inode-green);margin-right:10px;">Home</a>
           <a href="javascript:void(0)" id="footer-back-link" style="color:var(--amber);">Back</a>
         </div>
       </footer>
       </div>
-      <div class="monitor-chin" aria-hidden="true">
-        <span>SIDE-B // CRT-1497</span>
-        <span class="power-indicator">
+      <div class="monitor-chin">
+        <span>SIDE B // CRT-1497</span>
+        <div class="knob-group">
+          <button type="button" id="btn-knob-bright" class="knob-btn" aria-label="Adjust monitor brightness">BRIGHT</button>
+          <button type="button" id="btn-knob-contrast" class="knob-btn" aria-label="Adjust monitor contrast">CONTRAST</button>
+        </div>
+        <span class="power-indicator" aria-hidden="true">
           <span class="power-led"></span>
           <span>POWER</span>
         </span>
@@ -1094,13 +1339,24 @@
       hudFrags: document.getElementById('hud-frags'),
       hudHp: document.getElementById('hud-hp'),
       hudPulse: document.getElementById('hud-pulse'),
+      hudCombo: document.getElementById('hud-combo'),
+      hudBest: document.getElementById('hud-best'),
       defragCanvas: document.getElementById('defrag-canvas'),
       defragSummary: document.getElementById('defrag-summary'),
+      achNodmg: document.getElementById('ach-nodmg'),
+      achSpeed: document.getElementById('ach-speed'),
+      achCombo: document.getElementById('ach-combo'),
       btnDefragStart: document.getElementById('btn-defrag-start'),
+      btnDefragAssist: document.getElementById('btn-defrag-assist'),
+      btnDefragZen: document.getElementById('btn-defrag-zen'),
+      btnDefragDaily: document.getElementById('btn-defrag-daily'),
       btnDefragPulse: document.getElementById('btn-defrag-pulse'),
       btnDpadPulse: document.getElementById('btn-dpad-pulse'),
       btnDefragNew: document.getElementById('btn-defrag-new'),
       btnDefragSkip: document.getElementById('btn-defrag-skip'),
+      deskDust: document.getElementById('desk-dust'),
+      btnKnobBright: document.getElementById('btn-knob-bright'),
+      btnKnobContrast: document.getElementById('btn-knob-contrast'),
 
       bootSection: document.getElementById('boot-section'),
       bootLines: document.getElementById('boot-lines'),
@@ -1134,6 +1390,7 @@
       certSector: document.getElementById('cert-sector'),
       certTime: document.getElementById('cert-time'),
       certPct: document.getElementById('cert-pct'),
+      certRank: document.getElementById('cert-rank'),
       btnCopyCert: document.getElementById('btn-copy-cert'),
 
       easterEggBox: document.getElementById('easter-egg-box'),
@@ -1156,10 +1413,10 @@
       STORY_NOTE_1: 'NOTE1.TXT // 1997-11-04 23:39\nI swear I clicked Save before the toaster tripped the breaker.\nIf this disk boots, check sector 0x194 for my draft.\nTODO_COPY: add final joke line.',
       STORY_NOTE_2: 'NOTE2.TXT // 1997-11-04 23:41\nHalf the mixtape survived, the other half is static.\nFunny how a missing file still leaves footprints in the index.\nTODO_COPY: add middle reflection.',
       STORY_NOTE_3: 'NOTE3.TXT // FINAL ENTRY\nThanks for sweeping the last sector on Side B.\nThe page you wanted is gone, but the road back is open:',
-      DEFRAG_INTRO: 'Collect fragments 1-5 in order. Avoid crawlers and flashing red sectors. Press F for Scan Pulse.',
-      DEFRAG_WIN: 'FILE RESTORED — All 3 rounds cleared!',
-      DEFRAG_CRASH: 'HEAD CRASH — Integrity depleted.',
-      DEFRAG_TIMEOUT: 'TIMEOUT — Sector lock expired.',
+      DEFRAG_INTRO: 'Grab fragments 1 to 5 in order. Dodge red zones. Press F for help.',
+      DEFRAG_WIN: 'W recovery, no cap — FILE RESTORED!',
+      DEFRAG_CRASH: "that's a L, run it back — head crash! tip: use Scan Pulse before crossing red zones",
+      DEFRAG_TIMEOUT: "that's a L, run it back — time's up! tip: grab the glowing ring first, ignore side quests",
       RECEIPT_TITLE: 'RECOVERY CERTIFICATE'
     };
 
@@ -1375,10 +1632,10 @@
 
       const steps = [
         { text: 'AWARD-BIOS 1997 // MEMORY TEST: 16384K OK', cls: 'ok' },
-        { text: 'DETECTING FLOPPY B: 1.44MB CASSETTE-BRIDGE...', cls: '' },
+        { text: 'page said brb and never came back', cls: '' },
         { text: 'Mounting Volume B... read-only', cls: 'ok' },
-        { text: `SEEKING ${rawPath} [SECTOR 0x194 / ${seededSector}]...`, cls: '' },
-        { text: 'READ ERROR: RETRYING SECTOR 0x194... FAILED', cls: '' }
+        { text: `vibes: corrupted [SECTOR 0x194 / ${seededSector}]`, cls: '' },
+        { text: "searching... it's giving missing", cls: '' }
       ];
 
       const stepMs = Math.floor(seededBootMs / (steps.length + 1));
@@ -1743,18 +2000,25 @@
     const GAME_CONFIG = Object.freeze({
       COLS: 16,
       ROWS: 10,
-      STEPS_PER_SEC: 7,
-      ROUND_TIME: 60,
-      MAX_HP: 3,
-      TELEGRAPH_SEC: 1.2,
-      INVULN_SEC: 1.2,
-      PULSE_DURATION: 2.0,
-      PULSE_COOLDOWN: 6.0,
-      WALL_DENSITY: 0.12,
+      STEPS_PER_SEC: 6,
+      ROUND_TIME: 75,
+      FRAG_TIME_BONUS: 4,
+      MAX_HP: 5,
+      TELEGRAPH_SEC: 2.0,
+      INVULN_SEC: 1.8,
+      BAD_HEAL_SEC: 10.0,
+      MAX_BAD_SECTORS: 8,
+      SAFE_RADIUS_HEAD: 3,
+      PULSE_DURATION: 3.0,
+      PULSE_COOLDOWN: 4.0,
+      WALL_DENSITY: 0.08,
+      CRAWLER_CHASE_BIAS: 0.35,
+      CRAWLER_STUN_SEC: 1.5,
+      COMBO_WINDOW_SEC: 6.0,
       ROUNDS: [
-        { crawlers: 2, spreadSec: 4.0, spawnSec: 4.5, crawlerDiv: 2 },
-        { crawlers: 3, spreadSec: 3.2, spawnSec: 3.6, crawlerDiv: 2 },
-        { crawlers: 4, spreadSec: 2.5, spawnSec: 2.9, crawlerDiv: 2 }
+        { crawlers: 1, spreadSec: 7.0, spawnSec: 8.0, crawlerDiv: 3 },
+        { crawlers: 2, spreadSec: 5.5, spawnSec: 6.5, crawlerDiv: 3 },
+        { crawlers: 3, spreadSec: 4.5, spawnSec: 5.5, crawlerDiv: 3 }
       ]
     });
 
@@ -1763,34 +2027,60 @@
       active: false,
       round: 0,
       attempt: 0,
+      lossesInRow: 0,
+      assist: false,
+      zen: false,
+      daily: false,
+      tookDamage: false,
       timeLeft: GAME_CONFIG.ROUND_TIME,
       hp: GAME_CONFIG.MAX_HP,
       invuln: 0,
       hitFlash: 0,
+      pickupFlash: 0,
       pulseActive: 0,
       pulseCooldown: 0,
+      freezeTimer: 0,
+      coolantTimer: 0,
+      combo: 1,
+      comboTimer: 0,
+      maxCombo: 1,
       nextFrag: 1,
       runScore: 0,
       bestScore: 0,
+      bestRank: '-',
       stepAccum: 0,
       stepCount: 0,
       spreadAccum: 0,
       spawnAccum: 0,
+      powerupAccum: 0,
       lastSummarySec: -1,
-      head: { x: 1, y: 1, dx: 0, dy: 0 },
-      queuedDir: null,
+      head: { x: 1, y: 1, prevX: 1, prevY: 1 },
+      moveQueue: [],
       heldDir: null,
       trail: [],
       walls: new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
       badState: new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS), // 0=ok, 1=telegraph, 2=bad
       badTimer: new Float32Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
+      badLife: new Float32Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
       frags: [], // { x, y, num, collected }
-      crawlers: [], // { x, y, dx, dy }
+      crawlers: [], // { x, y, dx, dy, stun }
+      powerup: null, // { x, y, kind }
+      popups: [], // { x, y, text, color, life }
+      confetti: [], // { x, y, vx, vy, color, life }
+      achievements: { nodmg: false, speed: false, combo: false },
       raf: null,
       lastTs: 0,
       roundClearTimer: null,
+      roundClearPct: 0,
       failReason: ''
     };
+
+    try {
+      const savedBest = Number(localStorage.getItem('disk404_best') || 0);
+      const savedRank = localStorage.getItem('disk404_rank') || '-';
+      if (savedBest > 0) game.bestScore = savedBest;
+      if (savedRank) game.bestRank = savedRank;
+    } catch (_) {}
 
     const gCtx = el.defragCanvas.getContext('2d');
     const DIRS = [
@@ -1809,100 +2099,152 @@
     }
 
     function makeGamePrng(extra = 0) {
-      return mulberry32(fnv1a(`${rawPath}:game:${game.attempt}:${game.round}:${extra}`));
+      const base = game.daily ? new Date().toISOString().slice(0, 10) : rawPath;
+      return mulberry32(fnv1a(`${base}:game:${game.attempt}:${game.round}:${extra}`));
     }
 
-    function bfsReachable(startX, startY, walls) {
-      const seen = new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS);
+    function bfsDistMap(startX, startY, walls) {
+      const dist = new Int16Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS).fill(-1);
       const qx = [startX];
       const qy = [startY];
-      seen[cellIdx(startX, startY)] = 1;
-      let headPtr = 0;
-      while (headPtr < qx.length) {
-        const cx = qx[headPtr];
-        const cy = qy[headPtr];
-        headPtr += 1;
+      dist[cellIdx(startX, startY)] = 0;
+      let ptr = 0;
+      while (ptr < qx.length) {
+        const cx = qx[ptr];
+        const cy = qy[ptr];
+        ptr += 1;
+        const dNext = dist[cellIdx(cx, cy)] + 1;
         for (let i = 0; i < 4; i++) {
           const nx = cx + DIRS[i].dx;
           const ny = cy + DIRS[i].dy;
           if (!inBounds(nx, ny)) continue;
           const idx = cellIdx(nx, ny);
-          if (walls[idx] || seen[idx]) continue;
-          seen[idx] = 1;
+          if (walls[idx] || dist[idx] !== -1) continue;
+          dist[idx] = dNext;
           qx.push(nx);
           qy.push(ny);
         }
       }
-      return seen;
+      return dist;
+    }
+
+    function addPopup(gx, gy, text, color = '#ffcf7b') {
+      if (reducedMotion) return;
+      game.popups.push({ x: gx, y: gy, text, color, life: 1.0 });
+    }
+
+    function addSparkles(gx, gy, color = '#9dff7a', count = 12) {
+      if (reducedMotion) return;
+      const rect = el.defragCanvas.getBoundingClientRect();
+      const w = rect.width || 640;
+      const h = (w * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS;
+      const px = ((gx + 0.5) / GAME_CONFIG.COLS) * w;
+      const py = ((gy + 0.5) / GAME_CONFIG.ROWS) * h;
+      for (let i = 0; i < count; i++) {
+        game.confetti.push({
+          x: px,
+          y: py,
+          vx: (Math.random() - 0.5) * 4.5,
+          vy: (Math.random() - 0.7) * 4.5,
+          color,
+          life: 0.7
+        });
+      }
+    }
+
+    function unlockAch(key, chipEl) {
+      if (game.achievements[key]) return;
+      game.achievements[key] = true;
+      chipEl.classList.add('unlocked');
+      playTone(660, 0.08, 'triangle', 0.14);
+      setTimeout(() => playTone(880, 0.12, 'triangle', 0.14), 80);
     }
 
     function buildRoundLevel() {
       const cfg = GAME_CONFIG.ROUNDS[game.round];
+      const maxHp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
       let attemptGen = 0;
-      while (attemptGen < 25) {
+      while (attemptGen < 40) {
         attemptGen += 1;
         const gRand = makeGamePrng(attemptGen);
         game.walls.fill(0);
         game.badState.fill(0);
         game.badTimer.fill(0);
+        game.badLife.fill(0);
         game.trail.length = 0;
+        game.popups.length = 0;
+        game.powerup = null;
 
         for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
           for (let x = 0; x < GAME_CONFIG.COLS; x++) {
-            if ((x <= 2 && y <= 2)) continue;
+            if (x <= 2 && y <= 2) continue;
             if (gRand() < GAME_CONFIG.WALL_DENSITY) {
               game.walls[cellIdx(x, y)] = 1;
             }
           }
         }
 
-        const reach = bfsReachable(1, 1, game.walls);
+        const reach = bfsDistMap(1, 1, game.walls);
         const openCells = [];
         for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
           for (let x = 0; x < GAME_CONFIG.COLS; x++) {
             if (x === 1 && y === 1) continue;
-            if (reach[cellIdx(x, y)]) openCells.push({ x, y });
+            if (reach[cellIdx(x, y)] > 0) openCells.push({ x, y });
           }
         }
-        if (openCells.length < 15) continue;
+        if (openCells.length < 18) continue;
 
-        // Shuffle openCells with seeded gRand
-        for (let i = openCells.length - 1; i > 0; i--) {
-          const j = Math.floor(gRand() * (i + 1));
-          const tmp = openCells[i];
-          openCells[i] = openCells[j];
-          openCells[j] = tmp;
-        }
-
-        game.frags = [];
+        // Place fragments 1..5 sequentially with BFS distance <= 18 steps
+        let cx = 1, cy = 1;
+        const placed = [];
+        let okPath = true;
         for (let n = 1; n <= 5; n++) {
-          const c = openCells[n - 1];
-          game.frags.push({ x: c.x, y: c.y, num: n, collected: false });
+          const dMap = bfsDistMap(cx, cy, game.walls);
+          const candidates = openCells.filter((c) => {
+            const d = dMap[cellIdx(c.x, c.y)];
+            return d >= 3 && d <= 18 && !placed.some((p) => p.x === c.x && p.y === c.y);
+          });
+          if (candidates.length === 0) { okPath = false; break; }
+          const pick = candidates[Math.floor(gRand() * candidates.length)];
+          placed.push({ x: pick.x, y: pick.y, num: n, collected: false });
+          cx = pick.x;
+          cy = pick.y;
         }
+        if (!okPath) continue;
 
+        game.frags = placed;
         game.crawlers = [];
-        const farCells = openCells.slice(5).filter((c) => Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 6);
-        for (let i = 0; i < cfg.crawlers; i++) {
-          const c = farCells[i % farCells.length] || openCells[5 + i];
-          const d = DIRS[Math.floor(gRand() * 4)];
-          game.crawlers.push({ x: c.x, y: c.y, dx: d.dx, dy: d.dy });
+        if (!game.zen) {
+          const farCells = openCells.filter((c) => Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 6);
+          for (let i = 0; i < cfg.crawlers; i++) {
+            const c = farCells[Math.floor(gRand() * farCells.length)] || openCells[i];
+            const d = DIRS[Math.floor(gRand() * 4)];
+            game.crawlers.push({ x: c.x, y: c.y, dx: d.dx, dy: d.dy, stun: 0 });
+          }
         }
 
         game.head.x = 1;
         game.head.y = 1;
-        game.head.dx = 0;
-        game.head.dy = 0;
-        game.queuedDir = null;
+        game.head.prevX = 1;
+        game.head.prevY = 1;
+        game.moveQueue.length = 0;
         game.nextFrag = 1;
         game.timeLeft = GAME_CONFIG.ROUND_TIME;
+        game.hp = Math.min(game.hp || maxHp, maxHp);
         game.invuln = 0;
         game.hitFlash = 0;
+        game.pickupFlash = 0;
         game.pulseActive = 0;
         game.pulseCooldown = 0;
+        game.freezeTimer = 0;
+        game.coolantTimer = 0;
+        game.combo = 1;
+        game.comboTimer = 0;
         game.stepAccum = 0;
         game.stepCount = 0;
         game.spreadAccum = 0;
         game.spawnAccum = 0;
+        game.powerupAccum = 0;
         return;
       }
     }
@@ -1919,21 +2261,32 @@
     }
 
     function updateHud(forceSummary = false) {
-      el.defragStateBadge.textContent = game.state;
-      el.hudRound.textContent = `ROUND ${game.round + 1}/3`;
+      el.defragStateBadge.textContent = game.zen ? `${game.state} (ZEN)` : game.state;
+      el.hudRound.textContent = game.zen ? 'ZEN MODE' : `ROUND ${game.round + 1}/3`;
       const tSec = Math.max(0, Math.ceil(game.timeLeft));
-      el.hudTime.textContent = `TIME ${tSec}s`;
+      el.hudTime.textContent = game.zen ? 'TIME ∞' : `TIME ${tSec}s`;
       el.hudFrags.textContent = `FRAGMENTS ${game.nextFrag - 1}/5`;
-      el.hudHp.textContent = `INTEGRITY ${'|'.repeat(game.hp)}${'.'.repeat(GAME_CONFIG.MAX_HP - game.hp)}`;
+      const maxHp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
+      el.hudHp.textContent = `INTEGRITY ${'|'.repeat(Math.max(0, game.hp))}${'.'.repeat(Math.max(0, maxHp - game.hp))}`;
       el.hudPulse.textContent = game.pulseActive > 0
         ? `PULSE ${game.pulseActive.toFixed(1)}s`
         : game.pulseCooldown > 0
           ? `PULSE CD ${Math.ceil(game.pulseCooldown)}s`
           : 'PULSE READY [F]';
 
+      if (game.combo > 1 && game.comboTimer > 0) {
+        el.hudCombo.textContent = `COMBO x${game.combo}`;
+        el.hudCombo.classList.remove('hidden');
+      } else {
+        el.hudCombo.classList.add('hidden');
+      }
+      el.hudBest.textContent = `BEST: ${game.bestScore} (${game.bestRank})`;
+
       if (forceSummary || tSec !== game.lastSummarySec) {
         game.lastSummarySec = tSec;
-        el.defragSummary.textContent = `Fragments ${game.nextFrag - 1}/5 | Integrity ${game.hp}/3 | Time ${tSec}s`;
+        el.defragSummary.textContent = game.zen
+          ? `Zen Mode | Fragments ${game.nextFrag - 1}/5`
+          : `Fragments ${game.nextFrag - 1}/5 | Integrity ${game.hp}/${maxHp} | Time ${tSec}s`;
       }
     }
 
@@ -1954,8 +2307,12 @@
       stopGameLoop();
       game.state = 'IDLE';
       game.round = 0;
-      game.hp = GAME_CONFIG.MAX_HP;
+      game.zen = false;
+      game.hp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
       game.runScore = 0;
+      game.tookDamage = false;
+      game.maxCombo = 1;
+      game.confetti.length = 0;
       game.failReason = '';
       el.defragIntro.textContent = CONTENT.DEFRAG_INTRO;
       el.btnDefragStart.textContent = 'Start run';
@@ -1964,21 +2321,26 @@
       renderDefrag();
     }
 
-    function startOrResumeGame() {
+    function startOrResumeGame(zenMode = false) {
       if (game.state === 'PLAYING') return;
       if (game.state === 'IDLE' || game.state === 'WON' || game.state === 'LOST') {
-        game.round = 0;
-        game.hp = GAME_CONFIG.MAX_HP;
-        game.runScore = 0;
+        if (game.state !== 'LOST') {
+          game.round = 0;
+          game.runScore = 0;
+          game.tookDamage = false;
+          game.maxCombo = 1;
+        }
+        game.zen = zenMode;
+        game.hp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
         game.failReason = '';
         buildRoundLevel();
-        announce(`Round 1 of 3 started`);
+        announce(zenMode ? 'Zen mode started' : `Round ${game.round + 1} of 3 started`);
       }
       game.state = 'PLAYING';
       game.active = true;
       el.defragCanvas.classList.add('is-active');
       el.defragCanvas.focus();
-      el.btnDefragStart.textContent = 'Pause [Esc]';
+      el.btnDefragStart.textContent = 'Pause [P]';
       game.lastTs = performance.now();
       updateHud(true);
       if (!game.raf) game.raf = requestAnimationFrame(gameLoop);
@@ -1998,15 +2360,39 @@
       if (game.state !== 'PLAYING' || game.pulseCooldown > 0) return;
       game.pulseActive = GAME_CONFIG.PULSE_DURATION;
       game.pulseCooldown = GAME_CONFIG.PULSE_COOLDOWN;
+      // Push crawlers back 2 cells away from head
+      for (let i = 0; i < game.crawlers.length; i++) {
+        const c = game.crawlers[i];
+        for (let step = 0; step < 2; step++) {
+          let bestX = c.x, bestY = c.y;
+          let bestD = Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y);
+          for (let d = 0; d < 4; d++) {
+            const nx = c.x + DIRS[d].dx;
+            const ny = c.y + DIRS[d].dy;
+            if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
+              const dist = Math.abs(nx - game.head.x) + Math.abs(ny - game.head.y);
+              if (dist > bestD) { bestD = dist; bestX = nx; bestY = ny; }
+            }
+          }
+          c.x = bestX;
+          c.y = bestY;
+        }
+      }
       playTone(880, 0.08, 'triangle', 0.14);
       updateHud(true);
     }
 
     function damageHead() {
-      if (game.invuln > 0 || game.state !== 'PLAYING') return;
+      if (game.zen || game.invuln > 0 || game.state !== 'PLAYING') return;
       game.hp -= 1;
+      game.tookDamage = true;
       game.invuln = GAME_CONFIG.INVULN_SEC;
       game.hitFlash = 0.25;
+      // Knockback to previous cell
+      if (!game.walls[cellIdx(game.head.prevX, game.head.prevY)]) {
+        game.head.x = game.head.prevX;
+        game.head.y = game.head.prevY;
+      }
       playErrorBuzz();
       if (!reducedMotion) {
         el.defragCanvas.classList.add('is-shake');
@@ -2020,25 +2406,41 @@
 
     function failRun(reason) {
       game.state = 'LOST';
+      game.lossesInRow += 1;
+      if (game.lossesInRow >= 2 && !game.assist) {
+        game.assist = true;
+        el.btnDefragAssist.textContent = 'Assist: ON';
+        el.btnDefragAssist.setAttribute('aria-pressed', 'true');
+        reason = `${reason} — assist on, you got this`;
+      }
       game.failReason = reason;
       stopGameLoop();
       el.defragIntro.textContent = reason;
-      el.btnDefragStart.textContent = 'Retry';
+      el.btnDefragStart.textContent = `Retry Round ${game.round + 1}`;
       announce(reason);
       updateHud(true);
       renderDefrag();
     }
 
     function advanceRoundOrWin() {
-      const timeBonus = Math.ceil(game.timeLeft) * 2;
+      const elapsedRound = GAME_CONFIG.ROUND_TIME - game.timeLeft;
+      if (!game.zen && elapsedRound < 45) unlockAch('speed', el.achSpeed);
+
+      const timeBonus = game.zen ? 0 : Math.ceil(game.timeLeft) * 2;
       game.runScore += 100 + timeBonus;
-      if (game.round < 2) {
+      if (!game.zen && game.round < 2) {
         game.state = 'ROUND_CLEAR';
+        game.roundClearPct = 0;
         stopGameLoop();
         announce(`Round ${game.round + 1} cleared`);
         updateHud(true);
         renderDefrag();
+        const interval = setInterval(() => {
+          game.roundClearPct = Math.min(100, game.roundClearPct + 12);
+          renderDefrag();
+        }, 100);
         game.roundClearTimer = setTimeout(() => {
+          clearInterval(interval);
           game.round += 1;
           buildRoundLevel();
           game.state = 'PLAYING';
@@ -2048,13 +2450,43 @@
           announce(`Round ${game.round + 1} of 3 started`);
           updateHud(true);
           game.raf = requestAnimationFrame(gameLoop);
-        }, reducedMotion ? 400 : 1200);
+        }, reducedMotion ? 350 : 1100);
       } else {
         game.state = 'WON';
+        game.lossesInRow = 0;
         stopGameLoop();
-        const total = 300 + game.runScore + game.hp * 50;
-        game.bestScore = Math.max(game.bestScore, total);
-        el.defragIntro.textContent = `${CONTENT.DEFRAG_WIN} Score +${total} (Best ${game.bestScore})`;
+        if (!game.tookDamage && !game.zen) unlockAch('nodmg', el.achNodmg);
+
+        const total = game.zen ? 150 : 300 + game.runScore + game.hp * 50;
+        const rank = game.zen ? 'Z' : (total >= 850 && game.hp >= 4) ? 'S' : total >= 650 ? 'A' : total >= 450 ? 'B' : 'C';
+        el.certRank.textContent = rank;
+
+        if (total > game.bestScore) {
+          game.bestScore = total;
+          game.bestRank = rank;
+          try {
+            localStorage.setItem('disk404_best', String(total));
+            localStorage.setItem('disk404_rank', rank);
+          } catch (_) {}
+        }
+
+        if (!reducedMotion) {
+          const rect = el.defragCanvas.getBoundingClientRect();
+          const w = rect.width || 640;
+          const h = (w * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS;
+          for (let i = 0; i < 60; i++) {
+            game.confetti.push({
+              x: Math.random() * w,
+              y: Math.random() * h * 0.4,
+              vx: (Math.random() - 0.5) * 5,
+              vy: -1.5 + Math.random() * 3,
+              color: i % 2 === 0 ? '#9dff7a' : '#ffcf7b',
+              life: 1.4
+            });
+          }
+        }
+
+        el.defragIntro.textContent = `${CONTENT.DEFRAG_WIN} Rank ${rank} | +${total} pts`;
         el.btnDefragStart.textContent = 'Play again';
         addScore(total);
         playSuccessChiptune();
@@ -2065,22 +2497,52 @@
       }
     }
 
+    function countDeadlySectors() {
+      let n = 0;
+      for (let i = 0; i < game.badState.length; i++) {
+        if (game.badState[i] > 0) n += 1;
+      }
+      return n;
+    }
+
+    function isSafeForBad(x, y) {
+      const idx = cellIdx(x, y);
+      if (game.walls[idx] || game.badState[idx] !== 0) return false;
+      if (Math.abs(x - game.head.x) + Math.abs(y - game.head.y) <= GAME_CONFIG.SAFE_RADIUS_HEAD) return false;
+      if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) return false;
+
+      // Guarantee path from head to next fragment remains open
+      const nextF = game.frags.find((f) => f.num === game.nextFrag);
+      if (nextF) {
+        const tempWalls = new Uint8Array(game.walls);
+        for (let i = 0; i < tempWalls.length; i++) {
+          if (game.badState[i] === 2) tempWalls[i] = 1;
+        }
+        tempWalls[idx] = 1;
+        const dMap = bfsDistMap(game.head.x, game.head.y, tempWalls);
+        if (dMap[cellIdx(nextF.x, nextF.y)] === -1) return false;
+      }
+      return true;
+    }
+
     function spawnBadSector() {
+      if (game.zen || game.coolantTimer > 0 || countDeadlySectors() >= GAME_CONFIG.MAX_BAD_SECTORS) return;
       const sRand = makeGamePrng(game.stepCount + 99);
+      const tSec = game.assist ? GAME_CONFIG.TELEGRAPH_SEC + 0.8 : GAME_CONFIG.TELEGRAPH_SEC;
       for (let tries = 0; tries < 20; tries++) {
         const x = Math.floor(sRand() * GAME_CONFIG.COLS);
         const y = Math.floor(sRand() * GAME_CONFIG.ROWS);
+        if (!isSafeForBad(x, y)) continue;
         const idx = cellIdx(x, y);
-        if (game.walls[idx] || game.badState[idx] !== 0) continue;
-        if (Math.abs(x - game.head.x) + Math.abs(y - game.head.y) <= 2) continue;
-        if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) continue;
         game.badState[idx] = 1;
-        game.badTimer[idx] = GAME_CONFIG.TELEGRAPH_SEC;
+        game.badTimer[idx] = tSec;
         return;
       }
     }
 
     function spreadBadSectors() {
+      if (game.zen || game.coolantTimer > 0 || countDeadlySectors() >= GAME_CONFIG.MAX_BAD_SECTORS) return;
+      const tSec = game.assist ? GAME_CONFIG.TELEGRAPH_SEC + 0.8 : GAME_CONFIG.TELEGRAPH_SEC;
       const candidates = [];
       for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
         for (let x = 0; x < GAME_CONFIG.COLS; x++) {
@@ -2088,25 +2550,44 @@
           for (let i = 0; i < 4; i++) {
             const nx = x + DIRS[i].dx;
             const ny = y + DIRS[i].dy;
-            if (!inBounds(nx, ny)) continue;
-            const nIdx = cellIdx(nx, ny);
-            if (game.walls[nIdx] || game.badState[nIdx] !== 0) continue;
-            if (game.frags.some((f) => !f.collected && f.x === nx && f.y === ny)) continue;
-            candidates.push(nIdx);
+            if (inBounds(nx, ny) && isSafeForBad(nx, ny)) {
+              candidates.push(cellIdx(nx, ny));
+            }
           }
         }
       }
       if (candidates.length > 0) {
         const pick = candidates[Math.floor(makeGamePrng(game.stepCount + 31)() * candidates.length)];
         game.badState[pick] = 1;
-        game.badTimer[pick] = GAME_CONFIG.TELEGRAPH_SEC;
+        game.badTimer[pick] = tSec;
       }
     }
 
+    function respawnCrawlerFar(c) {
+      const dMap = bfsDistMap(game.head.x, game.head.y, game.walls);
+      const far = [];
+      for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
+        for (let x = 0; x < GAME_CONFIG.COLS; x++) {
+          const idx = cellIdx(x, y);
+          if (!game.walls[idx] && game.badState[idx] === 0 && dMap[idx] >= 6) {
+            far.push({ x, y });
+          }
+        }
+      }
+      const pick = far.length > 0
+        ? far[Math.floor(Math.random() * far.length)]
+        : { x: GAME_CONFIG.COLS - 2, y: GAME_CONFIG.ROWS - 2 };
+      c.x = pick.x;
+      c.y = pick.y;
+      c.stun = GAME_CONFIG.CRAWLER_STUN_SEC;
+    }
+
     function stepCrawlers() {
+      if (game.zen || game.freezeTimer > 0) return;
       const cRand = makeGamePrng(game.stepCount + 77);
       for (let i = 0; i < game.crawlers.length; i++) {
         const c = game.crawlers[i];
+        if (c.stun > 0) continue;
         const valid = [];
         for (let d = 0; d < 4; d++) {
           const nx = c.x + DIRS[d].dx;
@@ -2118,14 +2599,15 @@
         if (valid.length === 0) continue;
 
         let chosen = valid.find((v) => v.dx === c.dx && v.dy === c.dy);
-        if (!chosen || valid.length > 2 || cRand() < 0.35) {
-          // Bias toward head at junctions
+        if (!chosen || valid.length > 2 || cRand() < 0.4) {
           valid.sort((a, b) => {
             const da = Math.abs(c.x + a.dx - game.head.x) + Math.abs(c.y + a.dy - game.head.y);
             const db = Math.abs(c.x + b.dx - game.head.x) + Math.abs(c.y + b.dy - game.head.y);
             return da - db;
           });
-          chosen = cRand() < 0.65 ? valid[0] : valid[Math.floor(cRand() * valid.length)];
+          chosen = cRand() < GAME_CONFIG.CRAWLER_CHASE_BIAS
+            ? valid[0]
+            : valid[Math.floor(cRand() * valid.length)];
         }
         c.dx = chosen.dx;
         c.dy = chosen.dy;
@@ -2134,39 +2616,93 @@
 
         if (c.x === game.head.x && c.y === game.head.y) {
           damageHead();
-          c.x = GAME_CONFIG.COLS - 2;
-          c.y = GAME_CONFIG.ROWS - 2;
+          respawnCrawlerFar(c);
         }
+      }
+    }
+
+    function spawnPowerup() {
+      if (game.zen || game.powerup) return;
+      const pRand = makeGamePrng(game.stepCount + 123);
+      const kinds = ['COOLANT', 'BOOST', 'FREEZE'];
+      for (let tries = 0; tries < 15; tries++) {
+        const x = Math.floor(pRand() * GAME_CONFIG.COLS);
+        const y = Math.floor(pRand() * GAME_CONFIG.ROWS);
+        const idx = cellIdx(x, y);
+        if (game.walls[idx] || game.badState[idx] !== 0) continue;
+        if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) continue;
+        game.powerup = { x, y, kind: kinds[Math.floor(pRand() * kinds.length)] };
+        return;
       }
     }
 
     function stepSimulation() {
       game.stepCount += 1;
-      const move = game.queuedDir || game.heldDir;
-      game.queuedDir = null;
+      const move = game.moveQueue.shift() || game.heldDir;
 
       if (move) {
         const nx = game.head.x + move.dx;
         const ny = game.head.y + move.dy;
         if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
+          game.head.prevX = game.head.x;
+          game.head.prevY = game.head.y;
           if (!reducedMotion) {
             game.trail.unshift({ x: game.head.x, y: game.head.y });
-            if (game.trail.length > 4) game.trail.pop();
+            if (game.trail.length > 6) game.trail.pop();
           }
           game.head.x = nx;
           game.head.y = ny;
           playKeyTick();
+
+          // Near-miss bonus check
+          const nearDanger =
+            game.crawlers.some((c) => Math.abs(c.x - nx) + Math.abs(c.y - ny) === 1) ||
+            DIRS.some((d) => inBounds(nx + d.dx, ny + d.dy) && game.badState[cellIdx(nx + d.dx, ny + d.dy)] === 2);
+          if (nearDanger && game.stepCount % 4 === 0) {
+            addScore(5);
+            addPopup(nx, ny, '+5 CLOSE CALL', '#ffcf7b');
+          }
         }
       }
 
-      // Check fragment pickup
+      // Powerup pickup
+      if (game.powerup && game.powerup.x === game.head.x && game.powerup.y === game.head.y) {
+        const kind = game.powerup.kind;
+        game.powerup = null;
+        playTone(740, 0.08, 'triangle', 0.16);
+        if (kind === 'COOLANT') {
+          game.badState.fill(0);
+          game.coolantTimer = 5.0;
+          addPopup(game.head.x, game.head.y, 'COOLANT!', '#5ad2c8');
+        } else if (kind === 'BOOST') {
+          game.timeLeft += 4;
+          const maxHp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
+          if (game.hp < maxHp) game.hp += 1;
+          addPopup(game.head.x, game.head.y, '+4s / +1HP', '#ffcf7b');
+        } else {
+          game.freezeTimer = 4.0;
+          addPopup(game.head.x, game.head.y, 'FREEZE!', '#f4f1e8');
+        }
+      }
+
+      // Fragment pickup (wrong number = NO damage!)
       for (let i = 0; i < game.frags.length; i++) {
         const f = game.frags[i];
         if (!f.collected && f.x === game.head.x && f.y === game.head.y) {
           if (f.num === game.nextFrag) {
             f.collected = true;
-            addScore(40);
-            game.runScore += 40;
+            game.combo = game.comboTimer > 0 ? Math.min(4, game.combo + 1) : 1;
+            game.comboTimer = GAME_CONFIG.COMBO_WINDOW_SEC;
+            game.maxCombo = Math.max(game.maxCombo, game.combo);
+            if (game.combo >= 4) unlockAch('combo', el.achCombo);
+
+            const pts = 40 * game.combo;
+            addScore(pts);
+            game.runScore += pts;
+            if (!game.zen) game.timeLeft += GAME_CONFIG.FRAG_TIME_BONUS;
+            game.pickupFlash = 0.14;
+            addSparkles(f.x, f.y, '#9dff7a', 14);
+            addPopup(f.x, f.y, `+${pts}`, '#9dff7a');
             playTone(520 + f.num * 90, 0.06, 'square', 0.18);
             game.nextFrag += 1;
             if (game.nextFrag > 5) {
@@ -2174,28 +2710,26 @@
               return;
             }
           } else {
-            damageHead();
+            playTone(210, 0.05, 'triangle', 0.1);
+            addPopup(f.x, f.y, `need #${game.nextFrag} first`, '#ffcf7b');
           }
         }
       }
 
-      // Check bad sector
       if (game.badState[cellIdx(game.head.x, game.head.y)] === 2) {
         damageHead();
       }
 
-      // Crawlers
       const cfg = GAME_CONFIG.ROUNDS[game.round];
-      const div = reducedMotion ? cfg.crawlerDiv + 1 : cfg.crawlerDiv;
+      const div = (reducedMotion || game.assist) ? cfg.crawlerDiv + 1 : cfg.crawlerDiv;
       if (game.stepCount % div === 0) {
         stepCrawlers();
-      } else {
+      } else if (!game.zen && game.freezeTimer <= 0) {
         for (let i = 0; i < game.crawlers.length; i++) {
           const c = game.crawlers[i];
-          if (c.x === game.head.x && c.y === game.head.y) {
+          if (c.stun <= 0 && c.x === game.head.x && c.y === game.head.y) {
             damageHead();
-            c.x = GAME_CONFIG.COLS - 2;
-            c.y = GAME_CONFIG.ROWS - 2;
+            respawnCrawlerFar(c);
           }
         }
       }
@@ -2209,27 +2743,45 @@
       const dt = Math.min(0.1, (now - game.lastTs) / 1000);
       game.lastTs = now;
 
-      game.timeLeft -= dt;
-      if (game.timeLeft <= 0) {
-        game.timeLeft = 0;
-        failRun(CONTENT.DEFRAG_TIMEOUT);
-        return;
+      if (!game.zen) {
+        game.timeLeft -= dt;
+        if (game.timeLeft <= 0) {
+          game.timeLeft = 0;
+          failRun(CONTENT.DEFRAG_TIMEOUT);
+          return;
+        }
       }
 
       if (game.invuln > 0) game.invuln = Math.max(0, game.invuln - dt);
       if (game.hitFlash > 0) game.hitFlash = Math.max(0, game.hitFlash - dt);
+      if (game.pickupFlash > 0) game.pickupFlash = Math.max(0, game.pickupFlash - dt);
       if (game.pulseActive > 0) game.pulseActive = Math.max(0, game.pulseActive - dt);
       if (game.pulseCooldown > 0) game.pulseCooldown = Math.max(0, game.pulseCooldown - dt);
+      if (game.freezeTimer > 0) game.freezeTimer = Math.max(0, game.freezeTimer - dt);
+      if (game.coolantTimer > 0) game.coolantTimer = Math.max(0, game.coolantTimer - dt);
+      if (game.comboTimer > 0) {
+        game.comboTimer = Math.max(0, game.comboTimer - dt);
+        if (game.comboTimer === 0) game.combo = 1;
+      }
 
-      // Update telegraphed bad sectors
+      for (let i = 0; i < game.crawlers.length; i++) {
+        if (game.crawlers[i].stun > 0) game.crawlers[i].stun = Math.max(0, game.crawlers[i].stun - dt);
+      }
+
       for (let i = 0; i < game.badState.length; i++) {
         if (game.badState[i] === 1) {
           game.badTimer[i] -= dt;
-          if (game.badTimer[i] <= 0) game.badState[i] = 2;
+          if (game.badTimer[i] <= 0) {
+            game.badState[i] = 2;
+            game.badLife[i] = GAME_CONFIG.BAD_HEAL_SEC;
+          }
+        } else if (game.badState[i] === 2) {
+          game.badLife[i] -= dt;
+          if (game.badLife[i] <= 0) game.badState[i] = 0;
         }
       }
 
-      if (game.pulseActive <= 0) {
+      if (game.pulseActive <= 0 && !game.zen) {
         const cfg = GAME_CONFIG.ROUNDS[game.round];
         game.spawnAccum += dt;
         if (game.spawnAccum >= cfg.spawnSec) {
@@ -2241,6 +2793,24 @@
           game.spreadAccum = 0;
           spreadBadSectors();
         }
+        game.powerupAccum += dt;
+        if (game.powerupAccum >= 11) {
+          game.powerupAccum = 0;
+          spawnPowerup();
+        }
+      }
+
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        game.popups[i].life -= dt * 1.1;
+        if (game.popups[i].life <= 0) game.popups.splice(i, 1);
+      }
+      for (let i = game.confetti.length - 1; i >= 0; i--) {
+        const p = game.confetti[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.12;
+        p.life -= dt;
+        if (p.life <= 0) game.confetti.splice(i, 1);
       }
 
       const stepDur = 1 / GAME_CONFIG.STEPS_PER_SEC;
@@ -2267,7 +2837,6 @@
       gCtx.fillStyle = '#1a1a16';
       gCtx.fillRect(0, 0, w, h);
 
-      // Grid lines
       gCtx.strokeStyle = 'rgba(255, 207, 123, 0.14)';
       gCtx.lineWidth = 1;
       gCtx.beginPath();
@@ -2281,8 +2850,8 @@
       }
       gCtx.stroke();
 
-      // Walls & Bad sectors
       const blinkOn = Math.floor(now / 220) % 2 === 0;
+      const healBlink = Math.floor(now / 150) % 2 === 0;
       for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
         for (let x = 0; x < GAME_CONFIG.COLS; x++) {
           const idx = cellIdx(x, y);
@@ -2295,17 +2864,27 @@
             gCtx.fillStyle = blinkOn ? 'rgba(255, 90, 77, 0.45)' : 'rgba(255, 207, 123, 0.35)';
             gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
           } else if (game.badState[idx] === 2) {
-            gCtx.fillStyle = 'rgba(255, 90, 77, 0.25)';
+            const fading = game.badLife[idx] <= 1.0 && healBlink;
+            gCtx.fillStyle = fading ? 'rgba(255, 90, 77, 0.08)' : 'rgba(255, 90, 77, 0.25)';
             gCtx.fillRect(px + 1, py + 1, cw - 2, ch - 2);
             gCtx.strokeStyle = '#ff5a4d';
+            const shift = reducedMotion ? 0 : Math.floor((now / 180) % 4);
             gCtx.beginPath();
-            gCtx.moveTo(px + 3, py + 3);
+            gCtx.moveTo(px + 3 + shift, py + 3);
             gCtx.lineTo(px + cw - 3, py + ch - 3);
             gCtx.moveTo(px + cw - 3, py + 3);
             gCtx.lineTo(px + 3, py + ch - 3);
             gCtx.stroke();
           }
         }
+      }
+
+      // Powerup
+      if (game.powerup) {
+        const px = game.powerup.x * cw;
+        const py = game.powerup.y * ch;
+        gCtx.fillStyle = game.powerup.kind === 'COOLANT' ? '#5ad2c8' : game.powerup.kind === 'BOOST' ? '#ffcf7b' : '#f4f1e8';
+        gCtx.fillRect(px + 5, py + 5, cw - 10, ch - 10);
       }
 
       // Fragments
@@ -2318,77 +2897,156 @@
         const px = f.x * cw;
         const py = f.y * ch;
         const isNext = f.num === game.nextFrag;
-        gCtx.fillStyle = isNext ? '#9dff7a' : 'rgba(157, 255, 122, 0.55)';
+        gCtx.fillStyle = isNext ? '#9dff7a' : 'rgba(157, 255, 122, 0.52)';
         gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-        if (game.pulseActive > 0 && isNext) {
-          gCtx.strokeStyle = '#ffcf7b';
-          gCtx.lineWidth = 2;
-          gCtx.strokeRect(px + 1, py + 1, cw - 2, ch - 2);
+        if (isNext || game.pulseActive > 0) {
+          const pulsePad = reducedMotion ? 1 : 1 + Math.sin(now * 0.008) * 1.5;
+          gCtx.strokeStyle = isNext ? '#ffcf7b' : '#9dff7a';
+          gCtx.lineWidth = isNext ? 2 : 1;
+          gCtx.strokeRect(px + pulsePad, py + pulsePad, cw - pulsePad * 2, ch - pulsePad * 2);
           gCtx.lineWidth = 1;
         }
         gCtx.fillStyle = '#1a1a16';
         gCtx.fillText(String(f.num), px + cw / 2, py + ch / 2 + 1);
       }
 
-      // Crawlers (dark square + green bug primitives)
+      // Crawlers
+      const wiggle = reducedMotion ? 0 : (Math.floor(now / 200) % 2 === 0 ? 1 : -1);
       for (let i = 0; i < game.crawlers.length; i++) {
         const c = game.crawlers[i];
-        const px = c.x * cw;
+        const px = c.x * cw + wiggle;
         const py = c.y * ch;
-        gCtx.fillStyle = '#0e0e0c';
+        gCtx.fillStyle = c.stun > 0 ? '#666258' : '#0e0e0c';
         gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-        gCtx.strokeStyle = '#9dff7a';
+        gCtx.strokeStyle = game.freezeTimer > 0 ? '#f4f1e8' : '#9dff7a';
         gCtx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
-        gCtx.fillStyle = '#9dff7a';
+        gCtx.fillStyle = game.freezeTimer > 0 ? '#f4f1e8' : '#9dff7a';
         gCtx.fillRect(px + cw * 0.35, py + ch * 0.35, cw * 0.3, ch * 0.3);
+        if (Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y) <= 4 && c.stun <= 0) {
+          gCtx.fillStyle = '#ff5a4d';
+          gCtx.fillText('!', px + cw / 2, py - 4);
+        }
       }
 
       // Trail
       if (!reducedMotion) {
         for (let i = 0; i < game.trail.length; i++) {
           const t = game.trail[i];
-          gCtx.fillStyle = `rgba(255, 207, 123, ${0.28 - i * 0.06})`;
+          gCtx.fillStyle = `rgba(255, 207, 123, ${0.32 - i * 0.05})`;
           gCtx.fillRect(t.x * cw + 6, t.y * ch + 6, cw - 12, ch - 12);
         }
       }
 
-      // Head (amber square)
+      // Head
       const showHead = game.invuln <= 0 || Math.floor(now / 180) % 2 === 0;
       if (showHead) {
         gCtx.fillStyle = '#ffcf7b';
         gCtx.fillRect(game.head.x * cw + 3, game.head.y * ch + 3, cw - 6, ch - 6);
       }
 
-      // Hit flash
+      // Floating popups
+      gCtx.font = 'bold 11px monospace';
+      for (let i = 0; i < game.popups.length; i++) {
+        const p = game.popups[i];
+        gCtx.fillStyle = p.color;
+        gCtx.fillText(p.text, (p.x + 0.5) * cw, (p.y + 0.2) * ch - (1 - p.life) * 18);
+      }
+
+      // Confetti / sparkles
+      for (let i = 0; i < game.confetti.length; i++) {
+        const p = game.confetti[i];
+        gCtx.fillStyle = p.color;
+        gCtx.fillRect(p.x, p.y, 4, 4);
+      }
+
       if (game.hitFlash > 0 && !reducedMotion) {
-        gCtx.fillStyle = 'rgba(255, 90, 77, 0.35)';
+        gCtx.fillStyle = 'rgba(255, 90, 77, 0.32)';
+        gCtx.fillRect(0, 0, w, h);
+      } else if (game.pickupFlash > 0 && !reducedMotion) {
+        gCtx.fillStyle = 'rgba(157, 255, 122, 0.18)';
         gCtx.fillRect(0, 0, w, h);
       }
 
       // State Overlays
       if (game.state !== 'PLAYING') {
-        gCtx.fillStyle = 'rgba(26, 26, 22, 0.78)';
+        gCtx.fillStyle = 'rgba(26, 26, 22, 0.8)';
         gCtx.fillRect(0, 0, w, h);
         gCtx.fillStyle = game.state === 'WON' ? '#9dff7a' : '#ffcf7b';
-        gCtx.font = `bold ${Math.max(15, Math.floor(w * 0.036))}px monospace`;
+        gCtx.font = `bold ${Math.max(14, Math.floor(w * 0.032))}px monospace`;
         const banner = game.state === 'IDLE'
-          ? 'CLICK CANVAS OR PRESS START RUN'
+          ? 'CLICK TO PLAY'
           : game.state === 'PAUSED'
-            ? 'PAUSED — PRESS START / CLICK TO RESUME'
+            ? 'PAUSED — CLICK OR PRESS START'
             : game.state === 'ROUND_CLEAR'
-              ? `SECTOR ${game.round + 1}/3 DEFRAGMENTED`
+              ? `round cleared, you ate — ROUND ${game.round + 2} LOADING...`
               : game.state === 'WON'
                 ? 'FILE RESTORED'
                 : game.failReason || 'HEAD CRASH';
-        gCtx.fillText(banner, w / 2, h / 2);
+        gCtx.fillText(banner, w / 2, h / 2 - 10);
+        if (game.state === 'ROUND_CLEAR') {
+          gCtx.strokeStyle = '#9dff7a';
+          gCtx.strokeRect(w * 0.25, h / 2 + 12, w * 0.5, 12);
+          gCtx.fillStyle = '#9dff7a';
+          gCtx.fillRect(w * 0.25 + 2, h / 2 + 14, (w * 0.5 - 4) * (game.roundClearPct / 100), 8);
+        }
       }
     }
 
     function queueMove(dx, dy) {
       if (game.state !== 'PLAYING') return;
-      game.queuedDir = { dx, dy };
+      if (game.moveQueue.length < 2) game.moveQueue.push({ dx, dy });
       game.heldDir = { dx, dy };
     }
+
+    // Monitor knobs & drifting dust
+    let brightIdx = 2;
+    let contrastIdx = 1;
+    const BRIGHT_VALS = [0.85, 0.95, 1, 1.08, 1.15];
+    const CONTRAST_VALS = [0.9, 1, 1.08, 1.15];
+
+    el.btnKnobBright.addEventListener('click', () => {
+      brightIdx = (brightIdx + 1) % BRIGHT_VALS.length;
+      document.documentElement.style.setProperty('--crt-bright', String(BRIGHT_VALS[brightIdx]));
+      playKeyTick();
+    });
+    el.btnKnobContrast.addEventListener('click', () => {
+      contrastIdx = (contrastIdx + 1) % CONTRAST_VALS.length;
+      document.documentElement.style.setProperty('--crt-contrast', String(CONTRAST_VALS[contrastIdx]));
+      playKeyTick();
+    });
+
+    function initDust() {
+      el.deskDust.replaceChildren();
+      if (reducedMotion) return;
+      for (let i = 0; i < 16; i++) {
+        const s = document.createElement('div');
+        s.className = 'dust-speck';
+        s.style.left = `${(i * 6.3) % 100}%`;
+        s.style.top = `${15 + ((i * 17) % 80)}%`;
+        s.style.animationDelay = `${(i * 0.9) % 12}s`;
+        el.deskDust.appendChild(s);
+      }
+    }
+    initDust();
+
+    el.btnDefragAssist.addEventListener('click', () => {
+      game.assist = !game.assist;
+      el.btnDefragAssist.textContent = `Assist: ${game.assist ? 'ON' : 'OFF'}`;
+      el.btnDefragAssist.setAttribute('aria-pressed', String(game.assist));
+      playKeyTick();
+    });
+    el.btnDefragZen.addEventListener('click', () => {
+      stopGameLoop();
+      game.state = 'IDLE';
+      startOrResumeGame(true);
+    });
+    el.btnDefragDaily.addEventListener('click', () => {
+      game.daily = !game.daily;
+      el.btnDefragDaily.textContent = game.daily ? 'Daily disk: ON' : 'Daily disk';
+      el.btnDefragDaily.setAttribute('aria-pressed', String(game.daily));
+      resetGameToIdle();
+      playKeyTick();
+    });
 
     /* ======================================================================
        EVENT LISTENERS (Mouse, Touch, Keyboard)
@@ -2567,6 +3225,7 @@
         if (e.key === 'ArrowLeft' || gk === 'a') { e.preventDefault(); queueMove(-1, 0); return; }
         if (e.key === 'ArrowRight' || gk === 'd') { e.preventDefault(); queueMove(1, 0); return; }
         if (gk === 'f') { e.preventDefault(); triggerPulse(); return; }
+        if (gk === 'p') { e.preventDefault(); pauseGame(); return; }
       }
 
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
