@@ -121,29 +121,33 @@ Content-Type: text/html; charset=utf-8
 
 ## DEFRAG PANIC Mini-Game (Controls, Modes & Tuning)
 
-### Structure (Minimal Main Screen + Optional Windows)
-1. **BIOS Boot** — Under 3.5s skippable POST check (`CPU`, `MEM 0K-640K`, `DRIVE A:/B:`, `VIDEO`) with synced HDD LED and inverted `FILE NOT FOUND` banner.
-2. **Main Screen** — Centered single panel with ASCII `404`, `File not found`, `Abort, Retry, Fail?` (`A`/`R`/`F`), `C:\SIDE_B>` prompt, optional `did you mean`, and quiet launchers for `DEFRAG.EXE` and `RECOVER.EXE`.
-3. **`DEFRAG.EXE` Window** — `16x10` canvas game (`Normal / Easy / Zen`, `COOLANT` & `BOOST` power-ups, auto-assist, unified Reward Card with Rank, Time, Score, 12s equalizer, and `NOTE1–3`).
-4. **`RECOVER.EXE` Window** — Hold-to-recover 16-segment bar unlocking `NOTE2`.
+### Structure (Minimal Main Screen + Phone LCD Snake)
+1. **BIOS Boot** — Under 3.5s skippable POST check (`CPU`, `MEM 0K–640K`, `DRIVE A:/B:`, `VIDEO`) with synced HDD LED and inverted `FILE NOT FOUND` banner.
+2. **Main Screen** — Centered single panel with aligned ASCII `404`, `File not found`, `Abort, Retry, Fail?` (`A`/`R`/`F`), `C:\SIDE_B>` prompt, optional `did you mean`, and `[ H ] hold to recover sector`.
+3. **Snake LCD Mini-Game** — Late-90s `84x48` (`21x10` grid) monochrome LCD Snake directly on the main screen (Dino-style). Starts from any tap, swipe, or key (`Space`, `Enter`, `Arrows`, `W/S/D`, numpad `2/4/6/8`, `P`).
+4. **`RECOVER.EXE` Window** — Hold-to-recover 16-segment bar unlocking `NOTE2` (with `Tab`/`Shift+Tab` focus trap).
 
-### Keyboard Map
-- **Main Screen:** `A` (Abort / Home), `R` (Retry / Reload), `F` (Fail / Back), `P` (open `DEFRAG.EXE`), `H` (open `RECOVER.EXE`), `M` (cycle `SOUND: OFF / LOW / ON`), `?` (open `HELP.TXT`).
-- **`DEFRAG.EXE`:** `Arrows` / `WASD` (move), `F` (Scan Pulse), `P` / `Esc` (pause / close).
-- **`RECOVER.EXE`:** Hold `R` or button to rebuild sector `0x194`; `Esc` to close.
+### Snake Rules & Tuning (`SNAKE_CFG`)
+- `COLS: 21`, `ROWS: 10` (wrap-around edges, 1-tick grace before body crash).
+- `STEP_MS_START: 190`, `STEP_MS_MIN: 95`, `LEVEL_EVERY: 5` (`-12ms` per 5 fragments).
+- `GOAL: 12` (unlocks `NOTE3` + Rank `S/A/B/C` Reward Card, then continues in endless mode).
+- `BONUS_EVERY: 7`, `BONUS_SECONDS: 5` (`+5` points).
 
-### Sound Map (Web Audio API, OFF by Default)
+### Keyboard Decision Table (in order)
+1. Boot not finished → any key skips boot.
+2. `Ctrl` / `Meta` / `Alt` held → ignored (browser shortcuts pass through).
+3. Konami or `HAX` matched → unlocks secret note and returns early.
+4. Window open → `Esc` closes, `Tab` trapped, `R` holds inside `RECOVER.EXE`.
+5. Snake `PLAYING` → `Arrows`/`WASD`/`2/4/6/8` steer, `P`/`Esc`/`Space` pause, `M`/`?` work (`A/R/F/H` disabled).
+6. Idle → start keys start Snake; `A` (Abort/Home), `R` (Retry/Reload), `F` (Fail/Back), `H` (`RECOVER.EXE`), `M` (sound), `?` (`HELP.TXT`).
+
+### Sound Map (3-Bus Web Audio + DTMF Keypad, OFF by Default)
 | Event | Sound |
 | :--- | :--- |
-| Sound `LOW` / `ON` | 60Hz+120Hz CRT hum + 2kHz shimmer + 6–15s HDD chirps (ducks 50% on UI/game events) |
-| Enable / POST | 880Hz square POST beep (120ms) |
-| Boot / Memory | Soft rising ticks (`0K–640K`) + drive seek noise |
-| File Not Found | 150Hz sawtooth error tone |
-| `A` / `R` / `F` | Descending 2-note / spin-up sweep / low buzz |
-| Window Open / Close | Floppy insert clunk / eject chirp + 150ms static burst |
-| `RECOVER.EXE` | Rising pitch hold, C5–C6 success arpeggio, dropping abort sweep |
-| `DEFRAG.EXE` | Step tick, rising fragment chime, nope blip, pulse sweep, power-up chirp, fanfare/win jingle |
-| Konami / `HAX` | 5-note power-up jingle |
+| Keypad (`A/R/F`, `H`, `M`, `?`, `[X]`, Reboot, Copy) | Real DTMF dual-sine (`1, 2, 3, 4, 5, 6, 0, *, #`) + 12ms click + 20ms release |
+| Snake Steering (Up/Left/Right/Down) | DTMF `2 / 4 / 6 / 8` on game bus |
+| Snake Events | 25% pulse-wave blips: Start (`A4-C#5-E5`), Eat (`A5-E6`), Bonus (`E6-G6-E6-C7`), Level Up (`440→1320Hz`), Grace (`200Hz`), Game Over (`E5-C5-A4-E4`), New HI (6-note), Win (5-note fanfare) |
+| Ambient (`LOW` / `ON`) | 60Hz+120Hz hum + 2kHz shimmer + 6–15s HDD chirps (ducks 50% on UI/game) |
 
 ### `GAME_CONFIG` Tuning Table
 
