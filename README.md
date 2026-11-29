@@ -121,17 +121,29 @@ Content-Type: text/html; charset=utf-8
 
 ## DEFRAG PANIC Mini-Game (Controls, Modes & Tuning)
 
-### Structure (4 Focused Features)
-1. **BIOS Boot** — Skippable 3s max sequence with CRT power-on flash.
-2. **404 Hero & Compact Hold-to-Recover** — Surviving routes drawer + 16-segment recovery bar.
-3. **DEFRAG PANIC** — 16x10 canvas game directly under the hero (`Normal → Easy → Zen` mode toggle, `COOLANT` and `BOOST` power-ups, auto-assist after 2 losses, `skip game` link).
-4. **Win Reward Card** — Unified card with Rank (`S/A/B/C/Z`), Time, Score, 12s equalizer strip, `notes found 1/3..3/3`, and `Copy certificate`.
+### Structure (Minimal Main Screen + Optional Windows)
+1. **BIOS Boot** — Under 3.5s skippable POST check (`CPU`, `MEM 0K-640K`, `DRIVE A:/B:`, `VIDEO`) with synced HDD LED and inverted `FILE NOT FOUND` banner.
+2. **Main Screen** — Centered single panel with ASCII `404`, `File not found`, `Abort, Retry, Fail?` (`A`/`R`/`F`), `C:\SIDE_B>` prompt, optional `did you mean`, and quiet launchers for `DEFRAG.EXE` and `RECOVER.EXE`.
+3. **`DEFRAG.EXE` Window** — `16x10` canvas game (`Normal / Easy / Zen`, `COOLANT` & `BOOST` power-ups, auto-assist, unified Reward Card with Rank, Time, Score, 12s equalizer, and `NOTE1–3`).
+4. **`RECOVER.EXE` Window** — Hold-to-recover 16-segment bar unlocking `NOTE2`.
 
-### Controls
-- **Move:** `Arrows` or `WASD` (while game is active), swipe on canvas, or touch D-pad (appears on first touch).
-- **Scan Pulse:** `F` or **Scan Pulse [F]** button.
-- **Pause:** `P`, `Esc`, clicking outside the game panel, or switching tabs.
-- **Other:** `R` (hold to recover), `M` (mute), `?` (help).
+### Keyboard Map
+- **Main Screen:** `A` (Abort / Home), `R` (Retry / Reload), `F` (Fail / Back), `P` (open `DEFRAG.EXE`), `H` (open `RECOVER.EXE`), `M` (cycle `SOUND: OFF / LOW / ON`), `?` (open `HELP.TXT`).
+- **`DEFRAG.EXE`:** `Arrows` / `WASD` (move), `F` (Scan Pulse), `P` / `Esc` (pause / close).
+- **`RECOVER.EXE`:** Hold `R` or button to rebuild sector `0x194`; `Esc` to close.
+
+### Sound Map (Web Audio API, OFF by Default)
+| Event | Sound |
+| :--- | :--- |
+| Sound `LOW` / `ON` | 60Hz+120Hz CRT hum + 2kHz shimmer + 6–15s HDD chirps (ducks 50% on UI/game events) |
+| Enable / POST | 880Hz square POST beep (120ms) |
+| Boot / Memory | Soft rising ticks (`0K–640K`) + drive seek noise |
+| File Not Found | 150Hz sawtooth error tone |
+| `A` / `R` / `F` | Descending 2-note / spin-up sweep / low buzz |
+| Window Open / Close | Floppy insert clunk / eject chirp + 150ms static burst |
+| `RECOVER.EXE` | Rising pitch hold, C5–C6 success arpeggio, dropping abort sweep |
+| `DEFRAG.EXE` | Step tick, rising fragment chime, nope blip, pulse sweep, power-up chirp, fanfare/win jingle |
+| Konami / `HAX` | 5-note power-up jingle |
 
 ### `GAME_CONFIG` Tuning Table
 
