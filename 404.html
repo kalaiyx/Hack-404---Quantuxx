@@ -5,40 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex">
   <title>404 — Insert Disk 404: Side B Recovery Utility</title>
-  <!--
-    VERCEL / STATIC 404 SETUP:
-    Place this self-contained `404.html` at your project root.
-    Vercel automatically serves `/404.html` with a real HTTP 404 status code
-    for any unmatched route (no vercel.json required for static projects).
-    Verify with: curl -i https://your-site.vercel.app/nonexistent-path
-  -->
+  <!-- VERCEL 404: Place at project root; Vercel serves /404.html with HTTP 404 for unknown routes. -->
   <style>
     :root {
-      --outer-bg: #000000;
       --crt-charcoal: #1a1a16;
       --amber: #ffcf7b;
-      --amber-dim: rgba(255, 207, 123, 0.22);
+      --amber-dim: rgba(255, 207, 123, 0.2);
       --amber-soft: rgba(255, 207, 123, 0.78);
       --bezel-ridge: #666258;
       --inode-green: #9dff7a;
       --inode-dim: rgba(157, 255, 122, 0.16);
       --bad: #ff5a4d;
       --coolant: #5ad2c8;
-      --freeze: #f4f1e8;
-      --crt-bright: 1;
-      --crt-contrast: 1;
       --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      background-color: var(--outer-bg);
+      background: #070705;
       color: var(--amber);
       font-family: var(--font-mono);
       font-size: 15px;
@@ -46,37 +34,29 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    .hidden {
-      display: none !important;
-    }
+    .hidden { display: none !important; }
 
     .sr-only {
       position: absolute;
       width: 1px;
       height: 1px;
-      padding: 0;
-      margin: -1px;
       overflow: hidden;
       clip: rect(0, 0, 0, 0);
       white-space: nowrap;
       border: 0;
     }
 
-    :focus-visible {
-      outline: 2px solid var(--inode-green);
-      outline-offset: 2px;
-    }
+    :focus-visible { outline: 2px solid var(--inode-green); outline-offset: 2px; }
 
-    /* Dim Room Desk Background & Monitor Shell */
+    /* Dim Room & Monitor Shell */
     .bezel-wrap {
       min-height: 100vh;
       padding: 20px 14px;
       display: flex;
       justify-content: center;
       align-items: center;
-      position: relative;
       background:
-        radial-gradient(ellipse 68% 55% at 50% 42%, rgba(255, 207, 123, 0.09) 0%, rgba(26, 26, 22, 0.25) 48%, rgba(6, 6, 5, 0.96) 100%),
+        radial-gradient(ellipse 68% 55% at 50% 42%, rgba(255, 207, 123, 0.08) 0%, rgba(26, 26, 22, 0.25) 48%, rgba(6, 6, 5, 0.96) 100%),
         linear-gradient(180deg, #100f0c 0%, #070705 100%);
     }
 
@@ -86,26 +66,65 @@
       width: 100%;
       height: 100%;
       pointer-events: none;
-      opacity: 0.05;
+      opacity: 0.04;
       z-index: 1;
     }
 
     .monitor-shell {
       width: 100%;
-      max-width: 1080px;
-      padding: 18px 18px 12px;
-      border-radius: 20px;
+      max-width: 920px;
+      padding: 16px 16px 10px;
+      border-radius: 18px;
       border: 2px solid #4e4a40;
       background: linear-gradient(168deg, #3c3931 0%, #2b2923 58%, #1e1c18 100%);
-      box-shadow:
-        inset 0 2px 3px rgba(255, 240, 210, 0.08),
-        inset 0 -4px 10px rgba(0, 0, 0, 0.65),
-        0 24px 60px rgba(0, 0, 0, 0.85);
+      box-shadow: inset 0 2px 3px rgba(255, 240, 210, 0.08), 0 24px 60px rgba(0, 0, 0, 0.85);
       position: relative;
       z-index: 2;
       display: flex;
       flex-direction: column;
       gap: 10px;
+    }
+
+    .bezel-frame {
+      width: 100%;
+      border: 4px solid var(--bezel-ridge);
+      border-radius: 12px;
+      background: var(--crt-charcoal);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+      animation: crt-power-on 0.4s ease-out 1;
+    }
+
+    .bezel-frame::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0, 0, 0, 0.16) 3px, rgba(0, 0, 0, 0.16) 4px);
+      z-index: 20;
+    }
+
+    .crt-rollbar {
+      pointer-events: none;
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 48px;
+      background: linear-gradient(to bottom, transparent, rgba(255, 207, 123, 0.045), transparent);
+      z-index: 19;
+      animation: crt-roll 8s linear infinite;
+    }
+
+    @keyframes crt-power-on {
+      0% { transform: scaleY(0.02); opacity: 0.4; }
+      100% { transform: scaleY(1); opacity: 1; }
+    }
+
+    @keyframes crt-roll {
+      0% { transform: translateY(-60px); }
+      100% { transform: translateY(850px); }
     }
 
     .monitor-chin {
@@ -114,232 +133,35 @@
       align-items: center;
       padding: 2px 10px 0;
       font-size: 11px;
-      letter-spacing: 0.14em;
+      letter-spacing: 0.12em;
       color: #8f897b;
-      user-select: none;
-    }
-
-    .power-indicator {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-weight: 700;
     }
 
     .power-led {
-      width: 9px;
-      height: 9px;
+      display: inline-block;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       background: var(--inode-green);
-      box-shadow: 0 0 8px rgba(157, 255, 122, 0.75);
+      margin-right: 6px;
       animation: led-pulse 3.2s ease-in-out infinite;
     }
 
     @keyframes led-pulse {
-      0%, 100% { opacity: 1; box-shadow: 0 0 8px rgba(157, 255, 122, 0.8); }
-      50% { opacity: 0.45; box-shadow: 0 0 3px rgba(157, 255, 122, 0.3); }
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-      .power-led {
-        animation: none !important;
-        opacity: 1;
-      }
-    }
-
-    .bezel-frame {
-      width: 100%;
-      border: 4px solid var(--bezel-ridge);
-      border-radius: 12px;
-      background-color: var(--crt-charcoal);
-      box-shadow: inset 0 0 0 2px #2b2923, inset 0 0 24px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-      filter: brightness(var(--crt-bright)) contrast(var(--crt-contrast));
-      animation: crt-power-on 0.4s ease-out 1;
-    }
-
-    @keyframes crt-power-on {
-      0% { transform: scaleY(0.02); opacity: 0.4; }
-      60% { transform: scaleY(1.02); opacity: 1; }
-      100% { transform: scaleY(1); opacity: 1; }
-    }
-
-    .crt-rollbar {
-      pointer-events: none;
-      position: absolute;
-      left: 0;
-      right: 0;
-      height: 54px;
-      background: linear-gradient(to bottom, transparent, rgba(255, 207, 123, 0.045), transparent);
-      z-index: 19;
-      animation: crt-roll 8s linear infinite;
-    }
-
-    @keyframes crt-roll {
-      0% { transform: translateY(-60px); }
-      100% { transform: translateY(900px); }
-    }
-
-    .desk-dust {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 1;
-    }
-
-    .dust-speck {
-      position: absolute;
-      width: 2px;
-      height: 2px;
-      background: rgba(255, 207, 123, 0.28);
-      animation: dust-float 14s linear infinite;
-    }
-
-    @keyframes dust-float {
-      0% { transform: translateY(0) translateX(0); opacity: 0; }
-      20% { opacity: 0.35; }
-      80% { opacity: 0.25; }
-      100% { transform: translateY(-120px) translateX(24px); opacity: 0; }
-    }
-
-    .desk-floppy, .desk-sticky {
-      display: none;
-    }
-
-    @media (min-width: 1100px) {
-      .desk-floppy {
-        display: block;
-        position: fixed;
-        left: 20px;
-        bottom: 24px;
-        width: 56px;
-        height: 60px;
-        background: #2b2923;
-        border: 2px solid var(--bezel-ridge);
-        border-radius: 3px;
-        box-shadow: 3px 3px 0 #000;
-        z-index: 1;
-      }
-      .desk-floppy::before {
-        content: "";
-        position: absolute;
-        top: 2px;
-        left: 12px;
-        width: 28px;
-        height: 18px;
-        background: #8f897b;
-      }
-      .desk-floppy::after {
-        content: "404";
-        position: absolute;
-        bottom: 6px;
-        left: 8px;
-        right: 8px;
-        height: 20px;
-        background: #ffcf7b;
-        color: #1a1a16;
-        font-size: 10px;
-        font-weight: 700;
-        text-align: center;
-        line-height: 20px;
-      }
-      .desk-sticky {
-        display: block;
-        position: fixed;
-        right: 22px;
-        bottom: 28px;
-        padding: 10px 12px;
-        background: #e9c46a;
-        color: #1a1a16;
-        font-size: 11px;
-        font-weight: 700;
-        transform: rotate(-3deg);
-        box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.7);
-        z-index: 1;
-      }
-    }
-
-    .knob-group {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .knob-btn {
-      font-family: var(--font-mono);
-      font-size: 10px;
-      font-weight: 700;
-      color: #c9c2b2;
-      background: #23211c;
-      border: 2px solid #595449;
-      border-radius: 999px;
-      min-height: 30px;
-      padding: 2px 8px;
-      cursor: pointer;
-    }
-
-    .knob-btn:hover {
-      border-color: var(--amber);
-      color: var(--amber);
-    }
-
-    .marquee-bar {
-      overflow: hidden;
-      white-space: nowrap;
-      border-bottom: 1px solid var(--bezel-ridge);
-      background: rgba(0, 0, 0, 0.35);
-      font-size: 12px;
-      color: var(--inode-green);
-      padding: 4px 0;
-      z-index: 5;
-    }
-
-    .marquee-track {
-      display: inline-block;
-      padding-left: 100%;
-      animation: marquee-scroll 26s linear infinite;
-    }
-
-    @keyframes marquee-scroll {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
-    }
-
-    /* Subtle CSS-only Scanlines & Phosphor Glow */
-    .bezel-frame::after {
-      content: "";
-      pointer-events: none;
-      position: absolute;
-      inset: 0;
-      background: repeating-linear-gradient(
-        to bottom,
-        rgba(0, 0, 0, 0) 0px,
-        rgba(0, 0, 0, 0) 2px,
-        rgba(0, 0, 0, 0.18) 3px,
-        rgba(0, 0, 0, 0.18) 4px
-      );
-      z-index: 20;
-    }
-
-    .bezel-frame.jitter-1 { transform: translate(1px, 0); }
-    .bezel-frame.jitter-2 { transform: translate(-1px, 1px); }
-    .bezel-frame.jitter-3 { transform: translate(2px, -1px); }
-
-    /* Old-Computer Title Bar */
+    /* Title Bar */
     .title-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 10px 14px;
-      border-bottom: 2px solid var(--bezel-ridge);
+      gap: 12px;
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--bezel-ridge);
       background: rgba(0, 0, 0, 0.25);
       flex-wrap: wrap;
-      z-index: 5;
     }
 
     .title-bar-left {
@@ -347,7 +169,7 @@
       align-items: center;
       gap: 10px;
       min-width: 0;
-      flex: 1 1 220px;
+      flex: 1 1 200px;
     }
 
     .http-badge {
@@ -367,17 +189,21 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-      text-shadow: 0 0 6px rgba(157, 255, 122, 0.35);
     }
 
-    .title-bar-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
+    .score-pill {
+      border: 1px solid var(--inode-green);
+      color: var(--inode-green);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
     }
 
-    /* Buttons & Links (44px min touch target) */
+    .title-bar-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+
+    /* Buttons & Links */
     .btn, .nav-link {
       font-family: var(--font-mono);
       font-size: 13px;
@@ -394,82 +220,37 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       user-select: none;
-      -webkit-user-select: none;
       touch-action: manipulation;
-      text-shadow: 0 0 5px var(--amber-dim);
-      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.75);
+      box-shadow: 2px 2px 0 rgba(0, 0, 0, 0.7);
       transition: transform 0.08s ease;
     }
 
     .btn:hover, .nav-link:hover {
       background: var(--amber);
       color: var(--crt-charcoal);
-      text-shadow: none;
-      box-shadow: 0 0 12px var(--amber-dim);
+      box-shadow: 0 0 10px var(--amber-dim);
     }
 
-    .btn:active, .nav-link:active {
-      transform: translateY(2px);
-      box-shadow: none;
-    }
+    .btn:active, .nav-link:active { transform: translateY(2px); box-shadow: none; }
+    .btn-primary { background: var(--amber); color: var(--crt-charcoal); }
+    .btn-primary:hover { background: var(--crt-charcoal); color: var(--amber); }
+    .btn-green { border-color: var(--inode-green); color: var(--inode-green); }
+    .btn-green:hover { background: var(--inode-green); color: var(--crt-charcoal); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-color: var(--bezel-ridge); }
 
-    .btn-primary {
-      background: var(--amber);
-      color: var(--crt-charcoal);
-      text-shadow: none;
-    }
-
-    .btn-primary:hover {
-      background: var(--crt-charcoal);
-      color: var(--amber);
-    }
-
-    .btn-green {
-      border-color: var(--inode-green);
-      color: var(--inode-green);
-    }
-
-    .btn-green:hover {
-      background: var(--inode-green);
-      color: var(--crt-charcoal);
-    }
-
-    .btn-sm {
-      min-height: 44px;
-      padding: 6px 10px;
-      font-size: 12px;
-      border-color: var(--bezel-ridge);
-    }
-
-    .sound-tip {
-      font-size: 12px;
-      color: var(--amber-soft);
-      padding: 6px 14px;
-      border-bottom: 1px dashed var(--bezel-ridge);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    /* Main Content */
+    /* Layout & Typography (h1, body, caption) */
     .screen-body {
-      flex: 1;
-      padding: 18px 16px;
+      padding: 20px 18px;
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      position: relative;
-      z-index: 5;
+      gap: 20px;
     }
 
     .panel {
       border: 1px solid var(--bezel-ridge);
       border-radius: 6px;
-      padding: 14px;
+      padding: 18px;
       background: rgba(0, 0, 0, 0.22);
     }
 
@@ -478,94 +259,71 @@
       font-weight: 700;
       letter-spacing: 0.08em;
       color: var(--amber-soft);
-      border-bottom: 1px dashed var(--bezel-ridge);
-      padding-bottom: 6px;
-      margin: 0 0 10px;
+      margin: 0 0 12px;
       display: flex;
       justify-content: space-between;
       align-items: center;
     }
 
-    /* Boot Screen */
-    .boot-box {
-      min-height: 240px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 16px;
-    }
-
-    .boot-lines {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-      font-size: 14px;
-      line-height: 1.7;
-    }
-
-    .boot-lines li.ok {
-      color: var(--inode-green);
-    }
-
-    .cursor-block {
-      display: inline-block;
-      width: 10px;
-      height: 16px;
-      background: var(--amber);
-      vertical-align: text-bottom;
-      animation: blink-slow 1s steps(1) infinite;
-    }
-
-    @keyframes blink-slow {
-      0%, 49% { opacity: 1; }
-      50%, 100% { opacity: 0; }
-    }
-
-    /* Recovery Hero */
-    .kicker {
-      font-size: 12px;
-      letter-spacing: 0.1em;
-      color: var(--inode-green);
-      font-weight: 700;
-      margin-bottom: 4px;
-    }
+    .caption { font-size: 12px; color: var(--amber-soft); margin: 0; }
 
     h1 {
       margin: 0 0 8px;
-      font-size: clamp(22px, 4vw, 32px);
-      text-shadow: -1px 0 rgba(255, 90, 77, 0.55), 1px 0 rgba(90, 210, 200, 0.45), 0 0 14px var(--amber-dim);
+      font-size: clamp(22px, 4vw, 30px);
+      text-shadow: -1px 0 rgba(255, 90, 77, 0.5), 1px 0 rgba(90, 210, 200, 0.4), 0 0 12px var(--amber-dim);
       animation: headline-glitch 6s steps(1) infinite;
     }
 
     @keyframes headline-glitch {
       0%, 96%, 100% { transform: translateX(0); opacity: 1; }
-      97% { transform: translateX(-1px); opacity: 0.92; }
+      97% { transform: translateX(-1px); opacity: 0.9; }
       98% { transform: translateX(1px); opacity: 1; }
     }
 
-    .lead {
-      margin: 0 0 14px;
-      color: var(--amber-soft);
-      max-width: 66ch;
+    .action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+
+    /* Boot */
+    .boot-lines { margin: 0 0 16px; padding: 0; list-style: none; line-height: 1.7; }
+    .boot-lines li.ok { color: var(--inode-green); }
+
+    .cursor-block {
+      display: inline-block;
+      width: 9px;
+      height: 15px;
+      background: var(--amber);
+      vertical-align: text-bottom;
+      animation: blink-slow 1s steps(1) infinite;
     }
 
-    .action-row {
+    @keyframes blink-slow { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
+
+    /* Compact Hold-to-Recover Row inside Hero */
+    .recover-row {
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--bezel-ridge);
       display: flex;
       flex-wrap: wrap;
-      gap: 10px;
+      align-items: center;
+      gap: 12px;
     }
 
-    /* Grid for Tree & Liner Notes */
-    .recovery-grid {
+    .progress-segments {
+      flex: 1 1 160px;
       display: grid;
-      grid-template-columns: 1.15fr 1fr;
-      gap: 14px;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      padding: 4px;
+      border: 1px solid var(--bezel-ridge);
     }
 
+    .seg { height: 12px; background: rgba(255, 207, 123, 0.12); }
+    .seg.filled { background: var(--amber); }
+    .seg.done { background: var(--inode-green); }
+
+    /* Collapsible Surviving Tree inside Hero */
     .tree-list {
-      list-style: none;
-      margin: 0;
-      padding: 0;
+      margin-top: 12px;
       display: flex;
       flex-direction: column;
       gap: 6px;
@@ -573,322 +331,108 @@
 
     .tree-item {
       display: flex;
-      align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      align-items: center;
       min-height: 44px;
       padding: 6px 10px;
-      border: 1px solid transparent;
       border-radius: 4px;
       background: rgba(255, 207, 123, 0.04);
       color: var(--amber);
       text-decoration: none;
-      cursor: pointer;
-      width: 100%;
-      font-family: var(--font-mono);
-      font-size: 13px;
-      text-align: left;
-    }
-
-    .tree-item:hover, .tree-item.is-active {
-      border-color: var(--amber);
-      background: var(--amber-dim);
-    }
-
-    .tree-item.is-corrupt {
-      border-style: dashed;
-      border-color: var(--bezel-ridge);
-    }
-
-    .tree-item.is-recovered {
-      color: var(--inode-green);
-      border-color: var(--inode-green);
-      background: var(--inode-dim);
-    }
-
-    .tag {
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 6px;
-      border: 1px solid currentColor;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .tag-ok { color: var(--inode-green); }
-
-    /* Liner Notes & Hold to Recover */
-    .liner-title {
-      font-weight: 700;
-      font-size: 15px;
-      margin: 0 0 6px;
-      word-break: break-word;
-    }
-
-    .liner-meta {
-      font-size: 12px;
-      color: var(--amber-soft);
-      margin: 0 0 12px;
-    }
-
-    .progress-segments {
-      display: grid;
-      grid-template-columns: repeat(16, 1fr);
-      gap: 3px;
-      margin: 12px 0;
-      padding: 4px;
-      border: 1px solid var(--bezel-ridge);
-      background: var(--crt-charcoal);
-    }
-
-    .seg {
-      height: 14px;
-      background: rgba(255, 207, 123, 0.12);
-    }
-
-    .seg.filled {
-      background: var(--amber);
-      box-shadow: 0 0 6px var(--amber-dim);
-    }
-
-    .seg.done {
-      background: var(--inode-green);
-    }
-
-    /* Cassette & Equalizer */
-    .deck-panel {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      border-color: var(--inode-green);
-    }
-
-    .cassette-deck {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 10px 14px;
-      border: 2px solid var(--bezel-ridge);
-      border-radius: 8px;
-      background: rgba(0, 0, 0, 0.35);
-      flex-wrap: wrap;
-    }
-
-    .reel {
-      width: 38px;
-      height: 38px;
-      border: 3px dashed var(--amber);
-      border-radius: 50%;
-      flex-shrink: 0;
-    }
-
-    .reel.spinning {
-      animation: spin-reel 2s linear infinite;
-    }
-
-    @keyframes spin-reel {
-      from { transform: rotate(0deg); }
-      to { transform: rotate(360deg); }
-    }
-
-    .eq-canvas {
-      width: 100%;
-      height: 72px;
-      border: 1px solid var(--bezel-ridge);
-      background: var(--crt-charcoal);
-      display: block;
-    }
-
-    /* Recovery Certificate */
-    .cert-card {
-      border: 2px solid var(--inode-green);
-      background: var(--inode-dim);
-      padding: 14px;
-      border-radius: 6px;
-    }
-
-    .cert-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
-      margin: 10px 0 12px;
       font-size: 13px;
     }
 
-    .hex-stream {
-      font-size: 11px;
-      letter-spacing: 0.08em;
-      color: var(--inode-green);
-      background: rgba(0, 0, 0, 0.35);
-      border: 1px dashed var(--bezel-ridge);
-      padding: 6px 8px;
-      margin-top: 8px;
-      min-height: 28px;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
+    .tree-item.is-active, .tree-item:hover { background: var(--amber-dim); }
 
-    .score-pill {
-      border: 1px solid var(--inode-green);
-      color: var(--inode-green);
-      font-size: 11px;
-      font-weight: 700;
-      padding: 2px 7px;
-      border-radius: 3px;
-      flex-shrink: 0;
-    }
-
-    .sound-caption {
-      font-size: 12px;
-      color: var(--amber-soft);
-      opacity: 0.78;
-      min-height: 18px;
-    }
-
-    .notes-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .note-box {
-      border: 1px dashed var(--bezel-ridge);
-      background: rgba(0, 0, 0, 0.3);
-      padding: 10px 12px;
-      font-size: 13px;
-      white-space: pre-line;
-      line-height: 1.55;
-    }
-
+    /* Defrag Panic */
     .defrag-hud {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px 14px;
-      font-size: 12px;
+      font-size: 13px;
       font-weight: 700;
-      padding: 8px 10px;
-      border: 1px solid var(--bezel-ridge);
+      padding: 8px 12px;
       background: rgba(0, 0, 0, 0.35);
-      margin-bottom: 8px;
-    }
-
-    .defrag-wrap {
-      position: relative;
-      width: 100%;
-      max-width: 640px;
-      margin: 0 0 8px;
+      border-radius: 4px;
+      margin-bottom: 12px;
+      overflow-x: auto;
+      white-space: nowrap;
     }
 
     .defrag-canvas {
       display: block;
       width: 100%;
+      max-width: 640px;
       aspect-ratio: 16 / 10;
       border: 2px solid var(--bezel-ridge);
       background: var(--crt-charcoal);
       cursor: pointer;
+      margin-bottom: 12px;
     }
 
-    .defrag-canvas.is-active {
-      border-color: var(--amber);
-    }
-
-    .defrag-canvas.is-shake {
-      transform: translate(3px, -2px);
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .defrag-canvas.is-shake {
-        transform: none !important;
-      }
-    }
-
-    .defrag-summary {
-      font-size: 12px;
-      color: var(--amber-soft);
-      margin: 0 0 10px;
-    }
+    .defrag-canvas.is-active { border-color: var(--amber); }
+    .defrag-canvas.is-shake { transform: translate(3px, -2px); }
 
     .defrag-dpad {
       display: none;
       grid-template-columns: repeat(3, 52px);
       gap: 6px;
-      margin: 8px 0 10px;
-      align-items: center;
-      justify-items: center;
+      margin: 0 0 12px;
     }
 
-    @media (pointer: coarse) {
-      .defrag-dpad {
-        display: grid;
-      }
-    }
+    .defrag-dpad.is-visible { display: grid; }
+    .defrag-dpad .btn { width: 52px; min-height: 52px; padding: 4px; }
 
-    .defrag-dpad .btn {
-      width: 52px;
-      min-height: 52px;
-      padding: 4px;
-    }
-
-    .combo-tag {
-      color: var(--amber);
-      text-shadow: 0 0 8px var(--amber-dim);
-    }
-
-    .powerup-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 11px;
+    .skip-link-inline {
+      display: inline-block;
+      margin-top: 10px;
+      font-size: 12px;
       color: var(--amber-soft);
-      margin-bottom: 8px;
+      text-decoration: underline;
+      cursor: pointer;
+      background: none;
+      border: none;
+      font-family: var(--font-mono);
+      padding: 4px 0;
     }
 
-    .ach-bar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 8px 0;
-    }
-
-    .ach-chip {
-      font-size: 11px;
-      padding: 3px 8px;
-      border: 1px dashed var(--bezel-ridge);
-      border-radius: 4px;
-      color: var(--amber-soft);
-    }
-
-    .ach-chip.unlocked {
-      border-style: solid;
-      border-color: var(--inode-green);
+    .assist-toast {
+      margin-top: 8px;
+      font-size: 12px;
       color: var(--inode-green);
+    }
+
+    /* Unified Win Reward Card */
+    .reward-card {
+      border-color: var(--inode-green);
       background: var(--inode-dim);
     }
 
-    .rank-badge {
-      border: 1px solid var(--inode-green);
-      color: var(--inode-green);
-      padding: 2px 8px;
-      font-weight: 700;
-      border-radius: 4px;
-    }
-
-    .easter-egg-line {
-      margin-top: 10px;
-      padding: 8px 10px;
-      border: 1px dashed var(--inode-green);
-      color: var(--inode-green);
+    .reward-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
       font-size: 13px;
+      margin-bottom: 12px;
     }
 
-    /* Footer & Key Legend */
+    .eq-canvas {
+      width: 100%;
+      height: 44px;
+      background: var(--crt-charcoal);
+      border: 1px solid var(--bezel-ridge);
+      display: block;
+      margin: 10px 0 12px;
+    }
+
+    .notes-compact {
+      font-size: 12px;
+      color: var(--amber-soft);
+      white-space: pre-line;
+      margin: 0 0 12px;
+    }
+
+    /* Footer & Modal */
     .footer-bar {
       padding: 10px 16px;
-      border-top: 2px solid var(--bezel-ridge);
+      border-top: 1px solid var(--bezel-ridge);
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -896,23 +440,10 @@
       flex-wrap: wrap;
       font-size: 12px;
       color: var(--amber-soft);
-      z-index: 5;
     }
 
-    .key-legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-    }
+    .kbd { border: 1px solid var(--bezel-ridge); padding: 1px 5px; border-radius: 3px; color: var(--amber); }
 
-    .kbd {
-      border: 1px solid var(--bezel-ridge);
-      padding: 1px 5px;
-      border-radius: 3px;
-      color: var(--amber);
-    }
-
-    /* Help Modal */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -926,39 +457,30 @@
 
     .modal-card {
       width: 100%;
-      max-width: 520px;
+      max-width: 480px;
       background: var(--crt-charcoal);
       border: 2px solid var(--amber);
       border-radius: 8px;
-      padding: 16px;
+      padding: 18px;
     }
 
-    /* Reduced Motion */
+    body.is-hidden-tab *,
+    body.is-hidden-tab *::before,
+    body.is-hidden-tab *::after {
+      animation-play-state: paused !important;
+    }
+
     @media (prefers-reduced-motion: reduce) {
-      .cursor-block, .reel.spinning, .bezel-frame, .crt-rollbar, .dust-speck, .marquee-track, h1 {
-        animation: none !important;
-      }
-      .crt-rollbar, .desk-dust {
-        display: none !important;
-      }
-      .bezel-frame.jitter-1,
-      .bezel-frame.jitter-2,
-      .bezel-frame.jitter-3 {
-        transform: none !important;
-      }
+      .bezel-frame, .crt-rollbar, .power-led, h1, .cursor-block { animation: none !important; }
+      .crt-rollbar { display: none !important; }
+      .defrag-canvas.is-shake { transform: none !important; }
     }
 
-    /* Responsive 360px+ */
-    @media (max-width: 760px) {
-      .bezel-wrap {
-        padding: 6px;
-      }
-      .recovery-grid, .cert-grid {
-        grid-template-columns: 1fr;
-      }
-      .action-row .btn, .action-row .nav-link {
-        width: 100%;
-      }
+    @media (max-width: 640px) {
+      .bezel-wrap { padding: 6px; }
+      .monitor-shell { padding: 10px 10px 8px; }
+      .screen-body { padding: 14px 12px; gap: 16px; }
+      .action-row .btn, .action-row .nav-link { width: 100%; }
     }
   </style>
 </head>
@@ -966,270 +488,162 @@
   <noscript>
     <div style="padding:20px;background:#1a1a16;color:#ffcf7b;font-family:monospace;">
       <h1>404 · File missing</h1>
-      <p>SIDE B RECOVERY UTILITY — Volume B mounted in read-only recovery mode.</p>
-      <p><a href="/" style="color:#9dff7a;">Open home directory ↗</a></p>
+      <p>This page ghosted you. Not your fault.</p>
+      <p><a href="/" style="color:#9dff7a;">Take me home ↗</a></p>
     </div>
   </noscript>
 
   <div class="bezel-wrap">
-    <div id="desk-dust" class="desk-dust" aria-hidden="true"></div>
-    <div class="desk-floppy" aria-hidden="true"></div>
-    <div class="desk-sticky" aria-hidden="true">do not delete!!</div>
     <svg class="room-noise" aria-hidden="true">
       <filter id="crt-room-noise">
         <feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" />
       </filter>
       <rect width="100%" height="100%" filter="url(#crt-room-noise)" />
     </svg>
+
     <div class="monitor-shell">
       <div id="bezel-frame" class="bezel-frame">
         <div class="crt-rollbar" aria-hidden="true"></div>
-      <!-- Old-Computer Title Bar -->
-      <header class="title-bar">
-        <div class="title-bar-left">
-          <span class="http-badge">HTTP 404</span>
-          <span id="title-path" class="path-display" title="">/</span>
-          <span id="score-pill" class="score-pill">PTS: 0000</span>
-        </div>
-        <div class="title-bar-actions">
-          <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false">SOUND: OFF</button>
-          <button type="button" id="btn-help" class="btn btn-sm" aria-label="Keyboard shortcuts help">? Help</button>
-          <button type="button" id="btn-reboot" class="btn btn-sm">Run it back</button>
-        </div>
-      </header>
 
-      <div class="marquee-bar" aria-hidden="true">
-        <span class="marquee-track">tip: scan pulse shows the next fragment &nbsp;///&nbsp; no cap: this page ghosted you &nbsp;///&nbsp; pro tip: wrong fragment numbers do zero damage &nbsp;///&nbsp; try Daily disk to compare scores</span>
-      </div>
+        <header class="title-bar">
+          <div class="title-bar-left">
+            <span class="http-badge">HTTP 404</span>
+            <span id="title-path" class="path-display" title="">/</span>
+            <span id="score-pill" class="score-pill">PTS: 0000</span>
+          </div>
+          <div class="title-bar-actions">
+            <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false" title="Tap to enable Web Audio synth">SOUND: OFF</button>
+            <button type="button" id="btn-help" class="btn btn-sm" aria-label="Keyboard shortcuts help">? Help</button>
+            <button type="button" id="btn-reboot" class="btn btn-sm">Reboot</button>
+          </div>
+        </header>
 
-      <div id="sound-tip" class="sound-tip">
-        <span>Sound starts OFF (click SOUND: OFF to enable)</span>
-        <span id="sound-caption" class="sound-caption hidden" aria-hidden="true"></span>
-        <span id="sector-readout">SECTOR: 0x194</span>
-      </div>
+        <main class="screen-body">
+          <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
-      <main id="main-screen" class="screen-body">
-        <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-
-        <!-- 1. BIOS-STYLE BOOT SCREEN -->
-        <section id="boot-section" class="panel boot-box" aria-label="BIOS Boot Sequence">
-          <div>
+          <!-- 1. BIOS BOOT -->
+          <section id="boot-section" class="panel" aria-label="BIOS Boot Sequence">
             <div class="panel-title">
               <span>SIDE B RECOVERY UTILITY // BIOS 1997</span>
-              <span>REV 4.04</span>
+              <span id="sector-readout">SECTOR: 0x194</span>
             </div>
             <ul id="boot-lines" class="boot-lines"></ul>
-            <div id="boot-cursor-line"><span class="cursor-block" aria-hidden="true"></span></div>
-          </div>
-          <div class="action-row">
-            <button type="button" id="btn-skip-boot" class="btn btn-primary">Skip boot [Esc]</button>
-          </div>
-        </section>
-
-        <!-- 2. RECOVERY SCREEN -->
-        <section id="recovery-section" class="hidden" aria-label="Recovery Console">
-          <div class="panel">
-            <div class="kicker">SIDE B RECOVERY UTILITY</div>
-            <h1>404 · File missing</h1>
-            <p class="lead">
-              This page ghosted you. Not your fault. Volume B mounted in read-only recovery mode (Sector 0x194).
-              <span class="cursor-block" aria-hidden="true"></span>
-            </p>
-            <div class="action-row">
-              <button type="button" id="btn-list-files" class="btn btn-primary">See what's left</button>
-              <a href="/" class="nav-link btn-green">Take me home ↗</a>
-              <button type="button" id="btn-back" class="btn">← Back</button>
-            </div>
-          </div>
-
-          <!-- C. MINI-GAME: DEFRAG PANIC (Moved directly under Hero) -->
-          <section id="defrag-section" class="panel" aria-label="Mini-Game: Defrag Panic">
-            <div class="panel-title">
-              <span>MINI-GAME // DEFRAG PANIC</span>
-              <span id="defrag-state-badge">IDLE</span>
-            </div>
-            <p id="defrag-intro" class="liner-meta" style="margin-bottom:8px;"></p>
-            <div class="defrag-hud" aria-hidden="true">
-              <span id="hud-round">ROUND 1/3</span>
-              <span id="hud-time">TIME 75s</span>
-              <span id="hud-frags">FRAGMENTS 0/5</span>
-              <span id="hud-hp">INTEGRITY |||||</span>
-              <span id="hud-pulse">PULSE READY [F]</span>
-              <span id="hud-combo" class="combo-tag hidden">COMBO x2</span>
-              <span id="hud-best">BEST: 0</span>
-            </div>
-            <div class="defrag-wrap">
-              <canvas id="defrag-canvas" class="defrag-canvas" tabindex="0" aria-label="Defrag Panic 16 by 10 sector board. Press Start run or click canvas to play with arrow keys or WASD."></canvas>
-            </div>
-            <div class="powerup-legend" aria-hidden="true">
-              <span style="color:var(--coolant);">■ COOLANT: clear red zones</span>
-              <span style="color:var(--amber);">■ BOOST: +4s &amp; +1 HP</span>
-              <span style="color:var(--freeze);">■ FREEZE: stop crawlers</span>
-            </div>
-            <p id="defrag-summary" class="defrag-summary">Fragments 0/5 | Integrity 5/5 | Time 75s</p>
-            <div id="ach-bar" class="ach-bar" aria-label="Achievements">
-              <span id="ach-nodmg" class="ach-chip">No Damage</span>
-              <span id="ach-speed" class="ach-chip">Speed Run (&lt;45s)</span>
-              <span id="ach-combo" class="ach-chip">Combo x4</span>
-            </div>
-            <div class="defrag-dpad" aria-label="Touch D-pad controls">
-              <span></span>
-              <button type="button" class="btn btn-sm" data-dir="0,-1" aria-label="Move up">↑</button>
-              <span></span>
-              <button type="button" class="btn btn-sm" data-dir="-1,0" aria-label="Move left">←</button>
-              <button type="button" id="btn-dpad-pulse" class="btn btn-sm btn-green" aria-label="Scan pulse">F</button>
-              <button type="button" class="btn btn-sm" data-dir="1,0" aria-label="Move right">→</button>
-              <span></span>
-              <button type="button" class="btn btn-sm" data-dir="0,1" aria-label="Move down">↓</button>
-              <span></span>
-            </div>
-            <div class="action-row">
-              <button type="button" id="btn-defrag-start" class="btn btn-primary">Start run</button>
-              <button type="button" id="btn-defrag-assist" class="btn btn-sm" aria-pressed="false">Assist: OFF</button>
-              <button type="button" id="btn-defrag-zen" class="btn btn-sm">Zen mode</button>
-              <button type="button" id="btn-defrag-daily" class="btn btn-sm" aria-pressed="false">Daily disk</button>
-              <button type="button" id="btn-defrag-pulse" class="btn btn-green">Scan Pulse [F]</button>
-              <button type="button" id="btn-defrag-new" class="btn btn-sm">New run</button>
-              <button type="button" id="btn-defrag-skip" class="btn btn-sm">Skip game (unlock NOTE3)</button>
+            <span class="cursor-block" aria-hidden="true"></span>
+            <div class="action-row" style="margin-top:14px;">
+              <button type="button" id="btn-skip-boot" class="btn btn-primary">Skip boot [Esc]</button>
             </div>
           </section>
 
-          <div class="recovery-grid">
-            <!-- Directory Tree -->
-            <section class="panel" aria-label="Surviving Directory Tree">
-              <div class="panel-title">
-                <span>VOLUME B:\ DIRECTORY TREE</span>
-                <span id="tree-status">READY</span>
+          <!-- 2. MAIN RECOVERY VIEW (Max 3 visible panels) -->
+          <div id="recovery-section" class="hidden" style="display:flex;flex-direction:column;gap:20px;">
+            <!-- Panel 1: 404 Hero + Compact Hold-to-Recover -->
+            <section class="panel" aria-label="404 Error and Recovery">
+              <h1>404 · File missing</h1>
+              <p class="caption" style="margin-bottom:14px;">
+                This page ghosted you. Not your fault. <span class="cursor-block" aria-hidden="true"></span>
+              </p>
+              <div class="action-row">
+                <button type="button" id="btn-list-files" class="btn">See what's left</button>
+                <a href="/" class="nav-link btn-green">Take me home ↗</a>
+                <button type="button" id="btn-back" class="btn">← Back</button>
               </div>
-              <div id="tree-tree-list" class="tree-list" role="listbox" aria-label="Site routes and missing track"></div>
+
+              <div class="recover-row">
+                <span id="recover-label" class="caption">SECTOR 0x194:</span>
+                <div id="progress-segments" class="progress-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Sector recovery progress"></div>
+                <button type="button" id="btn-recover" class="btn btn-primary">Hold to recover [R]</button>
+              </div>
+
+              <div id="tree-list" class="tree-list hidden" role="listbox" aria-label="Surviving routes"></div>
             </section>
 
-            <!-- Liner Notes & Hold to Recover -->
-            <section class="panel" aria-label="Cassette Liner Notes">
+            <!-- Panel 2: DEFRAG PANIC -->
+            <section id="defrag-section" class="panel" aria-label="Mini-Game: Defrag Panic">
               <div class="panel-title">
-                <span>LINER NOTES // LAST TRACK</span>
-                <span id="corrupt-badge" class="tag">[CORRUPT]</span>
+                <span>DEFRAG PANIC</span>
+                <span id="defrag-state-badge">IDLE</span>
               </div>
-              <p id="liner-track-name" class="liner-title">Track 09 - Unknown (Side B).wav</p>
-              <p id="liner-meta" class="liner-meta">Sector 0x194 unreadable. Hold button to rebuild sector.</p>
+              <p id="defrag-intro" class="caption" style="margin-bottom:10px;">Grab fragments 1 to 5 in order. Dodge red zones. Press F for help.</p>
+              <div id="defrag-hud" class="defrag-hud" aria-hidden="true">R1/3 | 1:15 | 0/5 | HP ||||| | PULSE</div>
+              <canvas id="defrag-canvas" class="defrag-canvas" tabindex="0" aria-label="Defrag Panic 16 by 10 sector board. Click or press Start run to play."></canvas>
+              <div id="defrag-sr-summary" class="sr-only" aria-live="off">Fragments 0 of 5, Integrity 5 of 5, Time 75 seconds</div>
 
-              <div id="progress-segments" class="progress-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Sector recovery progress"></div>
+              <div id="defrag-dpad" class="defrag-dpad" aria-label="Touch D-pad">
+                <span></span><button type="button" class="btn btn-sm" data-dir="0,-1" aria-label="Up">↑</button><span></span>
+                <button type="button" class="btn btn-sm" data-dir="-1,0" aria-label="Left">←</button>
+                <button type="button" id="btn-dpad-pulse" class="btn btn-sm btn-green" aria-label="Pulse">F</button>
+                <button type="button" class="btn btn-sm" data-dir="1,0" aria-label="Right">→</button>
+                <span></span><button type="button" class="btn btn-sm" data-dir="0,1" aria-label="Down">↓</button><span></span>
+              </div>
 
               <div class="action-row">
-                <button type="button" id="btn-recover" class="btn btn-primary">Try to recover (Hold R / Space)</button>
+                <button type="button" id="btn-defrag-start" class="btn btn-primary">Start run</button>
+                <button type="button" id="btn-defrag-pulse" class="btn btn-green">Scan Pulse [F]</button>
+                <button type="button" id="btn-defrag-mode" class="btn btn-sm">Mode: Normal</button>
               </div>
-              <div id="hex-stream" class="hex-stream" aria-hidden="true">HEX: -- -- -- -- -- -- -- --</div>
-              <p id="recover-hint" class="liner-meta" style="margin-top:8px;">Hold steadily without releasing early.</p>
+              <button type="button" id="btn-defrag-skip" class="skip-link-inline">skip game</button>
+              <div id="assist-toast" class="assist-toast hidden" aria-live="polite">assist on, you got this</div>
+            </section>
+
+            <!-- Panel 3: Unified Win Reward Card -->
+            <section id="reward-card" class="panel reward-card hidden" aria-label="Recovery Reward Card">
+              <div class="panel-title" style="color:var(--inode-green);">
+                <span id="reward-title">RECOVERY CERTIFICATE</span>
+                <span id="reward-notes-count">notes found 1/3</span>
+              </div>
+              <div class="reward-meta">
+                <span><strong>RANK:</strong> <span id="cert-rank">-</span></span>
+                <span><strong>TIME:</strong> <span id="cert-time">-</span></span>
+                <span><strong>SCORE:</strong> <span id="cert-score">0</span></span>
+                <span><strong>SECTOR:</strong> <span id="cert-sector">-</span></span>
+              </div>
+              <canvas id="eq-canvas" class="eq-canvas" width="560" height="44" aria-label="Recovered track equalizer"></canvas>
+              <p id="notes-compact" class="notes-compact"></p>
+              <div class="action-row">
+                <button type="button" id="btn-copy-cert" class="btn btn-green">Copy certificate</button>
+                <a href="/" class="nav-link">Take me home ↗</a>
+              </div>
             </section>
           </div>
+        </main>
 
-          <!-- Cassette Player & Equalizer (shown after recovery) -->
-          <section id="deck-section" class="panel deck-panel hidden" aria-label="Recovered Track Playback">
-            <div class="panel-title">
-              <span>CASSETTE DECK // PLAYING RECOVERED TRACK</span>
-              <span id="deck-time">00:00 / 00:12</span>
-            </div>
-            <div class="cassette-deck">
-              <div id="reel-left" class="reel" aria-hidden="true"></div>
-              <div style="flex:1;min-width:160px;">
-                <strong id="deck-track-label" style="color:var(--inode-green);">Track 09</strong>
-                <div style="font-size:12px;color:var(--amber-soft);">8-bit Chiptune Reconstruction + Bass + Tape Hiss</div>
-              </div>
-              <div class="action-row">
-                <button type="button" id="btn-replay-track" class="btn btn-sm btn-green">↻ Replay</button>
-                <button type="button" id="btn-eq-mode" class="btn btn-sm">EQ: Bars</button>
-              </div>
-              <div id="reel-right" class="reel" aria-hidden="true"></div>
-            </div>
-            <canvas id="eq-canvas" class="eq-canvas" width="600" height="84" aria-label="Audio equalizer visualization"></canvas>
-          </section>
-
-          <!-- Recovery Certificate -->
-          <section id="cert-section" class="cert-card hidden" aria-label="Recovery Certificate">
-            <div class="panel-title" style="border-color:var(--inode-green);color:var(--inode-green);">
-              <span>RECOVERY CERTIFICATE</span>
-              <span>VERIFIED</span>
-            </div>
-            <div class="cert-grid">
-              <div><strong>PATH:</strong> <span id="cert-path"></span></div>
-              <div><strong>SECTOR:</strong> <span id="cert-sector"></span></div>
-              <div><strong>TIME:</strong> <span id="cert-time"></span></div>
-              <div><strong>RECOVERY:</strong> <span id="cert-pct"></span></div>
-              <div><strong>DEFRAG RANK:</strong> <span id="cert-rank" class="rank-badge">-</span></div>
-            </div>
-            <div class="action-row">
-              <button type="button" id="btn-copy-cert" class="btn btn-green">Copy certificate</button>
-              <a href="/" class="nav-link">Open home directory ↗</a>
-            </div>
-          </section>
-
-          <div id="easter-egg-box" class="easter-egg-line hidden" aria-live="polite"></div>
-
-          <!-- B. STORY: THE LAST UNSAVED PAGE -->
-          <section class="panel" aria-label="Story Notes: The Last Unsaved Page">
-            <div class="panel-title">
-              <span>THE LAST UNSAVED PAGE</span>
-              <span id="notes-status">Notes found 1/3</span>
-            </div>
-            <div id="notes-chips" class="notes-bar"></div>
-            <div id="note-viewer" class="note-box"></div>
-          </section>
-        </section>
-      </main>
-
-      <!-- Footer with Always-Visible Links & Key Legend -->
-      <footer class="footer-bar">
-        <div class="key-legend" aria-label="Keyboard shortcuts">
-          <span><span class="kbd">↑/↓</span> Select</span>
-          <span><span class="kbd">Enter</span> Open</span>
-          <span><span class="kbd">L</span> List</span>
-          <span><span class="kbd">R</span> Hold Recover</span>
-          <span><span class="kbd">H</span> Home</span>
-          <span><span class="kbd">B</span> Back</span>
-          <span><span class="kbd">M</span> Mute</span>
-          <span><span class="kbd">?</span> Help</span>
-        </div>
-        <div>
-          <span style="margin-right:10px;">made with chaos + caffeine</span>
-          <a href="/" style="color:var(--inode-green);margin-right:10px;">Home</a>
-          <a href="javascript:void(0)" id="footer-back-link" style="color:var(--amber);">Back</a>
-        </div>
-      </footer>
+        <footer class="footer-bar">
+          <div>
+            <span class="kbd">↑↓←→/WASD</span>
+            <span class="kbd">F</span> pulse
+            <span class="kbd">P</span> pause
+            <span class="kbd">M</span> mute
+            <span class="kbd">?</span> help
+          </div>
+          <div>
+            <span style="margin-right:10px;">made with chaos + caffeine</span>
+            <a href="/" style="color:var(--inode-green);margin-right:10px;">Home</a>
+            <a href="javascript:void(0)" id="footer-back-link" style="color:var(--amber);">Back</a>
+          </div>
+        </footer>
       </div>
-      <div class="monitor-chin">
+
+      <div class="monitor-chin" aria-hidden="true">
         <span>SIDE B // CRT-1497</span>
-        <div class="knob-group">
-          <button type="button" id="btn-knob-bright" class="knob-btn" aria-label="Adjust monitor brightness">BRIGHT</button>
-          <button type="button" id="btn-knob-contrast" class="knob-btn" aria-label="Adjust monitor contrast">CONTRAST</button>
-        </div>
-        <span class="power-indicator" aria-hidden="true">
-          <span class="power-led"></span>
-          <span>POWER</span>
-        </span>
+        <span><span class="power-led"></span>POWER</span>
       </div>
     </div>
   </div>
 
-  <!-- Help Overlay -->
+  <!-- Help Modal -->
   <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
     <div class="modal-card">
       <div class="panel-title">
-        <span id="help-title">KEYBOARD &amp; RECOVERY HELP</span>
+        <span id="help-title">CONTROLS</span>
         <button type="button" id="btn-close-help" class="btn btn-sm">Close [Esc]</button>
       </div>
-      <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.7;">
-        <li><strong>L</strong> — List surviving files</li>
-        <li><strong>↑ / ↓</strong> — Move through directory entries</li>
-        <li><strong>Enter / Space</strong> — Open selected route or trigger recovery</li>
-        <li><strong>R</strong> (hold) — Hold to recover the corrupted track</li>
-        <li><strong>H</strong> — Open home directory (<code>/</code>)</li>
-        <li><strong>B</strong> — Go back in browser history</li>
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;">
+        <li><strong>Arrows / WASD</strong> — Move head in Defrag Panic (or select files when idle)</li>
+        <li><strong>F</strong> — Scan Pulse (reveals order &amp; pushes crawlers back)</li>
+        <li><strong>P / Esc</strong> — Pause game or close help</li>
+        <li><strong>R</strong> (hold) — Hold to recover sector 0x194</li>
         <li><strong>M</strong> — Toggle sound mute</li>
-        <li><strong>Esc</strong> — Skip boot or close help</li>
       </ul>
-      <p style="margin:0;font-size:12px;color:var(--amber-soft);">
-        Tip: 1997 mixtape archives sometimes hide secrets if you enter classic codes.
-      </p>
     </div>
   </div>
 
@@ -1237,21 +651,23 @@
   (() => {
     'use strict';
 
-    /* ======================================================================
-       EDITABLE SITE ROUTES (used for Levenshtein-ranked surviving files)
-       ====================================================================== */
     const ROUTES = [
-      { path: '/', label: 'HOME_DIRECTORY.DIR', desc: 'Main landing page' },
-      { path: '/about', label: 'ABOUT_US.TXT', desc: 'Project & studio info' },
-      { path: '/projects', label: 'PROJECTS_INDEX.DIR', desc: 'Archive of works' },
-      { path: '/blog', label: 'LINER_NOTES.LOG', desc: 'Articles & updates' },
-      { path: '/contact', label: 'CONTACT_CARD.DAT', desc: 'Reach out' },
-      { path: '/music', label: 'TAPE_ARCHIVE.DIR', desc: 'Audio & mixtapes' }
+      { path: '/', label: 'HOME_DIRECTORY.DIR' },
+      { path: '/about', label: 'ABOUT_US.TXT' },
+      { path: '/projects', label: 'PROJECTS_INDEX.DIR' },
+      { path: '/blog', label: 'LINER_NOTES.LOG' },
+      { path: '/contact', label: 'CONTACT_CARD.DAT' }
     ];
 
-    /* ======================================================================
-       SEEDED PRNG (FNV-1a hash of location.pathname -> mulberry32)
-       ====================================================================== */
+    const CONTENT = {
+      NOTE1: 'NOTE1: I swear I clicked Save before the breaker tripped.',
+      NOTE2: 'NOTE2: Half the mixtape survived; sector 0x194 is still warm.',
+      NOTE3: 'NOTE3: Side B cleared. Thanks for rescuing the last track!',
+      WIN: 'W recovery, no cap — FILE RESTORED!',
+      CRASH: "that's a L, run it back — head crash! tip: use Scan Pulse before crossing red zones",
+      TIMEOUT: "that's a L, run it back — time's up! tip: grab the glowing ring first"
+    };
+
     function fnv1a(str) {
       let h = 0x811c9dc5;
       for (let i = 0; i < str.length; i++) {
@@ -1273,179 +689,76 @@
     }
 
     function levenshtein(a, b) {
-      const m = a.length;
-      const n = b.length;
+      const m = a.length, n = b.length;
       const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
       for (let i = 0; i <= m; i++) dp[i][0] = i;
       for (let j = 0; j <= n; j++) dp[0][j] = j;
       for (let i = 1; i <= m; i++) {
         for (let j = 1; j <= n; j++) {
-          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
-          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
         }
       }
       return dp[m][n];
     }
 
-    /* ======================================================================
-       SEEDED STATE & TRACK METADATA
-       ====================================================================== */
     const rawPath = window.location.pathname || '/404';
     const rand = mulberry32(fnv1a(rawPath));
     const seededSector = '0x' + (0x100 + Math.floor(rand() * 0x8ff)).toString(16).toUpperCase();
-    const seededBootMs = 3000 + Math.floor(rand() * 1000);
-    const seededRecoveryPct = (94 + rand() * 5.9).toFixed(1);
-    const seededTrackNum = String(7 + Math.floor(rand() * 6)).padStart(2, '0');
-    const seededEggHint = ['SECTOR-B7', 'TAPE-97', 'SIDE-B-404'][Math.floor(rand() * 3)];
-
-    function formatTrackName(pathStr) {
-      const clean = pathStr.replace(/^\/+|\/+$/g, '').split('/').pop() || 'lost-signal';
-      const title = clean
-        .replace(/[-_]+/g, ' ')
-        .replace(/\b\w/g, (c) => c.toUpperCase());
-      return `Track ${seededTrackNum} - ${title} (Side B).wav`;
-    }
-
-    const trackTitle = formatTrackName(rawPath);
+    const seededBootMs = 2400 + Math.floor(rand() * 600);
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    // Generate seeded 8-bit melody (16 notes, ~12s)
-    const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
-    const melodyNotes = Array.from({ length: 24 }, () => SCALE[Math.floor(rand() * SCALE.length)]);
-
-    /* ======================================================================
-       DOM REFERENCES
-       ====================================================================== */
     const el = {
-      bezel: document.getElementById('bezel-frame'),
       titlePath: document.getElementById('title-path'),
       scorePill: document.getElementById('score-pill'),
       sectorReadout: document.getElementById('sector-readout'),
       btnSound: document.getElementById('btn-sound'),
-      soundTip: document.getElementById('sound-tip'),
-      soundCaption: document.getElementById('sound-caption'),
       btnHelp: document.getElementById('btn-help'),
       btnReboot: document.getElementById('btn-reboot'),
       srStatus: document.getElementById('sr-status'),
-
-      notesStatus: document.getElementById('notes-status'),
-      notesChips: document.getElementById('notes-chips'),
-      noteViewer: document.getElementById('note-viewer'),
-      defragSection: document.getElementById('defrag-section'),
-      defragStateBadge: document.getElementById('defrag-state-badge'),
-      defragIntro: document.getElementById('defrag-intro'),
-      hudRound: document.getElementById('hud-round'),
-      hudTime: document.getElementById('hud-time'),
-      hudFrags: document.getElementById('hud-frags'),
-      hudHp: document.getElementById('hud-hp'),
-      hudPulse: document.getElementById('hud-pulse'),
-      hudCombo: document.getElementById('hud-combo'),
-      hudBest: document.getElementById('hud-best'),
-      defragCanvas: document.getElementById('defrag-canvas'),
-      defragSummary: document.getElementById('defrag-summary'),
-      achNodmg: document.getElementById('ach-nodmg'),
-      achSpeed: document.getElementById('ach-speed'),
-      achCombo: document.getElementById('ach-combo'),
-      btnDefragStart: document.getElementById('btn-defrag-start'),
-      btnDefragAssist: document.getElementById('btn-defrag-assist'),
-      btnDefragZen: document.getElementById('btn-defrag-zen'),
-      btnDefragDaily: document.getElementById('btn-defrag-daily'),
-      btnDefragPulse: document.getElementById('btn-defrag-pulse'),
-      btnDpadPulse: document.getElementById('btn-dpad-pulse'),
-      btnDefragNew: document.getElementById('btn-defrag-new'),
-      btnDefragSkip: document.getElementById('btn-defrag-skip'),
-      deskDust: document.getElementById('desk-dust'),
-      btnKnobBright: document.getElementById('btn-knob-bright'),
-      btnKnobContrast: document.getElementById('btn-knob-contrast'),
-
       bootSection: document.getElementById('boot-section'),
       bootLines: document.getElementById('boot-lines'),
       btnSkipBoot: document.getElementById('btn-skip-boot'),
-
       recoverySection: document.getElementById('recovery-section'),
       btnListFiles: document.getElementById('btn-list-files'),
       btnBack: document.getElementById('btn-back'),
-      treeList: document.getElementById('tree-tree-list'),
-      treeStatus: document.getElementById('tree-status'),
-
-      linerTrackName: document.getElementById('liner-track-name'),
-      linerMeta: document.getElementById('liner-meta'),
-      corruptBadge: document.getElementById('corrupt-badge'),
+      treeList: document.getElementById('tree-list'),
+      recoverLabel: document.getElementById('recover-label'),
       progressSegments: document.getElementById('progress-segments'),
       btnRecover: document.getElementById('btn-recover'),
-      hexStream: document.getElementById('hex-stream'),
-      recoverHint: document.getElementById('recover-hint'),
-
-      deckSection: document.getElementById('deck-section'),
-      deckTime: document.getElementById('deck-time'),
-      deckTrackLabel: document.getElementById('deck-track-label'),
-      btnReplayTrack: document.getElementById('btn-replay-track'),
-      btnEqMode: document.getElementById('btn-eq-mode'),
-      reelLeft: document.getElementById('reel-left'),
-      reelRight: document.getElementById('reel-right'),
-      eqCanvas: document.getElementById('eq-canvas'),
-
-      certSection: document.getElementById('cert-section'),
-      certPath: document.getElementById('cert-path'),
-      certSector: document.getElementById('cert-sector'),
-      certTime: document.getElementById('cert-time'),
-      certPct: document.getElementById('cert-pct'),
+      defragSection: document.getElementById('defrag-section'),
+      defragStateBadge: document.getElementById('defrag-state-badge'),
+      defragIntro: document.getElementById('defrag-intro'),
+      defragHud: document.getElementById('defrag-hud'),
+      defragCanvas: document.getElementById('defrag-canvas'),
+      defragSrSummary: document.getElementById('defrag-sr-summary'),
+      defragDpad: document.getElementById('defrag-dpad'),
+      btnDefragStart: document.getElementById('btn-defrag-start'),
+      btnDefragPulse: document.getElementById('btn-defrag-pulse'),
+      btnDpadPulse: document.getElementById('btn-dpad-pulse'),
+      btnDefragMode: document.getElementById('btn-defrag-mode'),
+      btnDefragSkip: document.getElementById('btn-defrag-skip'),
+      assistToast: document.getElementById('assist-toast'),
+      rewardCard: document.getElementById('reward-card'),
+      rewardTitle: document.getElementById('reward-title'),
+      rewardNotesCount: document.getElementById('reward-notes-count'),
       certRank: document.getElementById('cert-rank'),
+      certTime: document.getElementById('cert-time'),
+      certScore: document.getElementById('cert-score'),
+      certSector: document.getElementById('cert-sector'),
+      eqCanvas: document.getElementById('eq-canvas'),
+      notesCompact: document.getElementById('notes-compact'),
       btnCopyCert: document.getElementById('btn-copy-cert'),
-
-      easterEggBox: document.getElementById('easter-egg-box'),
       footerBackLink: document.getElementById('footer-back-link'),
       helpModal: document.getElementById('help-modal'),
       btnCloseHelp: document.getElementById('btn-close-help')
     };
 
-    /* ======================================================================
-       CONTENT SLOTS (Story Notes, Sound Captions, Sector Sweep)
-       ====================================================================== */
-    const CONTENT = {
-      SOUND_CAPTIONS: {
-        boot: '[boot beep]',
-        tick: '[soft key tick]',
-        whirr: '[floppy drive whirrs]',
-        chime: '[two-note chime]',
-        blip: '[low blip]'
-      },
-      STORY_NOTE_1: 'NOTE1.TXT // 1997-11-04 23:39\nI swear I clicked Save before the toaster tripped the breaker.\nIf this disk boots, check sector 0x194 for my draft.\nTODO_COPY: add final joke line.',
-      STORY_NOTE_2: 'NOTE2.TXT // 1997-11-04 23:41\nHalf the mixtape survived, the other half is static.\nFunny how a missing file still leaves footprints in the index.\nTODO_COPY: add middle reflection.',
-      STORY_NOTE_3: 'NOTE3.TXT // FINAL ENTRY\nThanks for sweeping the last sector on Side B.\nThe page you wanted is gone, but the road back is open:',
-      DEFRAG_INTRO: 'Grab fragments 1 to 5 in order. Dodge red zones. Press F for help.',
-      DEFRAG_WIN: 'W recovery, no cap — FILE RESTORED!',
-      DEFRAG_CRASH: "that's a L, run it back — head crash! tip: use Scan Pulse before crossing red zones",
-      DEFRAG_TIMEOUT: "that's a L, run it back — time's up! tip: grab the glowing ring first, ignore side quests",
-      RECEIPT_TITLE: 'RECOVERY CERTIFICATE'
-    };
-
-    /* ======================================================================
-       A. OPTIONAL SOUND SYNTH (Silent Start, Master <= 0.12, 30ms Fades)
-       ====================================================================== */
+    /* ==================== OPTIONAL SOUND (OFF BY DEFAULT) ==================== */
     const AC_CLASS = window.AudioContext || window.webkitAudioContext;
-    const audio = {
-      ctx: null,
-      master: null,
-      enabled: false,
-      lastTickAt: 0,
-      captionTimer: null
-    };
-
+    const audio = { ctx: null, master: null, enabled: false, lastTickAt: 0 };
     if (!AC_CLASS) {
       el.btnSound.disabled = true;
       el.btnSound.textContent = 'SOUND: N/A';
-      el.btnSound.setAttribute('aria-pressed', 'false');
-    }
-
-    function showCaption(text) {
-      if (!audio.enabled || !text) return;
-      el.soundCaption.textContent = text;
-      el.soundCaption.classList.remove('hidden');
-      clearTimeout(audio.captionTimer);
-      audio.captionTimer = setTimeout(() => {
-        el.soundCaption.classList.add('hidden');
-      }, 950);
     }
 
     function setSoundEnabled(on) {
@@ -1459,10 +772,6 @@
       audio.enabled = on;
       el.btnSound.textContent = on ? 'SOUND: ON' : 'SOUND: OFF';
       el.btnSound.setAttribute('aria-pressed', String(on));
-      el.soundTip.firstElementChild.textContent = on
-        ? 'Sound ON (Web Audio synth, <= 0.12 gain)'
-        : 'Sound starts OFF (click SOUND: OFF to enable)';
-
       if (audio.ctx && audio.master) {
         const now = audio.ctx.currentTime;
         audio.master.gain.cancelScheduledValues(now);
@@ -1470,30 +779,16 @@
         audio.master.gain.linearRampToValueAtTime(on ? 0.12 : 0, now + 0.03);
         if (on) {
           if (audio.ctx.state === 'suspended') audio.ctx.resume();
-          playBootBeep();
+          playTone(880, 0.1, 'square', 0.5);
         } else {
-          el.soundCaption.classList.add('hidden');
-          setTimeout(() => {
-            if (!audio.enabled && audio.ctx && audio.ctx.state === 'running') {
-              audio.ctx.suspend();
-            }
-          }, 40);
+          setTimeout(() => { if (!audio.enabled && audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend(); }, 40);
         }
       }
     }
 
-    document.addEventListener('visibilitychange', () => {
-      if (!audio.ctx) return;
-      if (document.hidden && audio.ctx.state === 'running') {
-        audio.ctx.suspend();
-      } else if (!document.hidden && audio.enabled && audio.ctx.state === 'suspended') {
-        audio.ctx.resume();
-      }
-    });
-
-    function playTone(freq, dur, type = 'triangle', vol = 0.8) {
+    function playTone(freq, dur, type = 'triangle', vol = 0.7) {
       if (!audio.enabled || !audio.ctx || audio.ctx.state !== 'running') return;
-      const clampedDur = Math.min(0.9, dur);
+      const d = Math.min(0.9, dur);
       const now = audio.ctx.currentTime;
       const osc = audio.ctx.createOscillator();
       const g = audio.ctx.createGain();
@@ -1501,112 +796,90 @@
       osc.frequency.setValueAtTime(freq, now);
       g.gain.setValueAtTime(0.0001, now);
       g.gain.linearRampToValueAtTime(vol, now + 0.03);
-      g.gain.linearRampToValueAtTime(0.0001, now + clampedDur);
+      g.gain.linearRampToValueAtTime(0.0001, now + d);
       osc.connect(g);
       g.connect(audio.master);
       osc.start(now);
-      osc.stop(now + clampedDur);
-    }
-
-    function playNoiseBurst(dur, filterFreq = 1200, vol = 0.6) {
-      if (!audio.enabled || !audio.ctx || audio.ctx.state !== 'running') return;
-      const clampedDur = Math.min(0.9, dur);
-      const len = Math.floor(audio.ctx.sampleRate * clampedDur);
-      const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
-      const data = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-
-      const src = audio.ctx.createBufferSource();
-      src.buffer = buf;
-      const filter = audio.ctx.createBiquadFilter();
-      filter.type = 'bandpass';
-      filter.frequency.value = filterFreq;
-      const g = audio.ctx.createGain();
-      const now = audio.ctx.currentTime;
-      g.gain.setValueAtTime(0.0001, now);
-      g.gain.linearRampToValueAtTime(vol, now + 0.03);
-      g.gain.linearRampToValueAtTime(0.0001, now + clampedDur);
-
-      src.connect(filter);
-      filter.connect(g);
-      g.connect(audio.master);
-      src.start(now);
-      showCaption(CONTENT.SOUND_CAPTIONS.whirr);
+      osc.stop(now + d);
     }
 
     function playKeyTick() {
-      const nowMs = performance.now();
-      if (nowMs - audio.lastTickAt < 60) return;
-      audio.lastTickAt = nowMs;
+      const now = performance.now();
+      if (now - audio.lastTickAt < 60) return;
+      audio.lastTickAt = now;
       playTone(740, 0.05, 'triangle', 0.45);
-      showCaption(CONTENT.SOUND_CAPTIONS.tick);
     }
 
-    function playBootBeep() {
-      playTone(880, 0.12, 'square', 0.55);
-      showCaption(CONTENT.SOUND_CAPTIONS.boot);
-    }
-
-    function playErrorBuzz() {
-      playTone(150, 0.2, 'sawtooth', 0.6);
-      showCaption(CONTENT.SOUND_CAPTIONS.blip);
-    }
-
+    function playErrorBuzz() { playTone(150, 0.2, 'sawtooth', 0.6); }
     function playSuccessChiptune() {
       playTone(523.25, 0.18, 'triangle', 0.7);
       setTimeout(() => playTone(659.25, 0.25, 'triangle', 0.75), 140);
-      showCaption(CONTENT.SOUND_CAPTIONS.chime);
     }
 
-    /* ======================================================================
-       TIMERS & ANIMATION MANAGEMENT
-       ====================================================================== */
+    /* ==================== TIMERS, SCORE, NOTES & REWARD CARD ==================== */
     const timers = new Set();
-    let rafId = null;
+    let eqRaf = null;
+    let score = 0;
+    const unlockedNotes = new Set([1]);
 
-    function addTimer(id) {
-      timers.add(id);
-      return id;
-    }
-
+    function addTimer(id) { timers.add(id); return id; }
     function clearAllTimers() {
-      timers.forEach((id) => {
-        clearTimeout(id);
-        clearInterval(id);
-      });
+      timers.forEach((id) => { clearTimeout(id); clearInterval(id); });
       timers.clear();
-      if (rafId) {
-        cancelAnimationFrame(rafId);
-        rafId = null;
-      }
+      if (eqRaf) { cancelAnimationFrame(eqRaf); eqRaf = null; }
     }
-
     function announce(msg) {
       el.srStatus.textContent = '';
       addTimer(setTimeout(() => { el.srStatus.textContent = msg; }, 20));
     }
+    function addScore(pts) {
+      score += pts;
+      el.scorePill.textContent = `PTS: ${String(score).padStart(4, '0')}`;
+    }
 
-    /* ======================================================================
-       INITIAL DISPLAY & PROGRESS SEGMENTS
-       ====================================================================== */
+    function showRewardCard(rank = 'A') {
+      el.rewardCard.classList.remove('hidden');
+      el.rewardNotesCount.textContent = `notes found ${unlockedNotes.size}/3`;
+      el.certRank.textContent = rank;
+      el.certTime.textContent = new Date().toLocaleTimeString();
+      el.certScore.textContent = String(score);
+      el.certSector.textContent = seededSector;
+      const lines = [CONTENT.NOTE1];
+      if (unlockedNotes.has(2)) lines.push(CONTENT.NOTE2);
+      if (unlockedNotes.has(3)) lines.push(CONTENT.NOTE3);
+      el.notesCompact.textContent = lines.join('\n');
+
+      const ctx2d = el.eqCanvas.getContext('2d');
+      const startTs = performance.now();
+      function drawEq(now) {
+        const elapsed = now - startTs;
+        const w = el.eqCanvas.width, h = el.eqCanvas.height;
+        ctx2d.fillStyle = '#1a1a16';
+        ctx2d.fillRect(0, 0, w, h);
+        const active = elapsed < 12000;
+        for (let i = 0; i < 24; i++) {
+          const bw = Math.floor(w / 24) - 4;
+          const amp = active ? 0.2 + 0.75 * Math.abs(Math.sin(elapsed * 0.009 + i * 0.55)) : 0.1;
+          const bh = Math.max(4, Math.floor(amp * (h - 6)));
+          ctx2d.fillStyle = i % 3 === 0 ? '#9dff7a' : '#ffcf7b';
+          ctx2d.fillRect(i * (bw + 4) + 2, h - bh - 3, bw, bh);
+        }
+        if (active && !reducedMotion) eqRaf = requestAnimationFrame(drawEq);
+      }
+      eqRaf = requestAnimationFrame(drawEq);
+    }
+
+    /* ==================== BOOT & SURVIVING TREE ==================== */
     el.titlePath.textContent = rawPath;
     el.titlePath.title = rawPath;
     el.sectorReadout.textContent = `SECTOR: ${seededSector}`;
-    el.linerTrackName.textContent = trackTitle;
-    el.linerMeta.textContent = `Sector ${seededSector} (0x194) unreadable. Hold button to rebuild.`;
-    el.deckTrackLabel.textContent = trackTitle;
-
     for (let i = 0; i < 16; i++) {
       const seg = document.createElement('div');
       seg.className = 'seg';
       el.progressSegments.appendChild(seg);
     }
 
-    /* ======================================================================
-       BOOT SEQUENCE
-       ====================================================================== */
     let bootDone = false;
-
     function finishBoot() {
       if (bootDone) return;
       bootDone = true;
@@ -1614,7 +887,6 @@
       el.bootSection.classList.add('hidden');
       el.recoverySection.classList.remove('hidden');
       announce('Boot complete');
-      renderTree(false);
       resizeDefragCanvas();
     }
 
@@ -1624,397 +896,84 @@
       el.bootLines.replaceChildren();
       el.bootSection.classList.remove('hidden');
       el.recoverySection.classList.add('hidden');
-
-      if (reducedMotion) {
-        finishBoot();
-        return;
-      }
-
+      if (reducedMotion) { finishBoot(); return; }
       const steps = [
-        { text: 'AWARD-BIOS 1997 // MEMORY TEST: 16384K OK', cls: 'ok' },
+        { text: 'AWARD-BIOS 1997 // 16384K OK', cls: 'ok' },
         { text: 'page said brb and never came back', cls: '' },
         { text: 'Mounting Volume B... read-only', cls: 'ok' },
         { text: `vibes: corrupted [SECTOR 0x194 / ${seededSector}]`, cls: '' },
         { text: "searching... it's giving missing", cls: '' }
       ];
-
       const stepMs = Math.floor(seededBootMs / (steps.length + 1));
-      steps.forEach((step, i) => {
+      steps.forEach((s, i) => {
         addTimer(setTimeout(() => {
           const li = document.createElement('li');
-          li.className = step.cls;
-          li.textContent = `> ${step.text}`;
+          li.className = s.cls;
+          li.textContent = `> ${s.text}`;
           el.bootLines.appendChild(li);
-          playNoiseBurst(0.03, 900, 0.05);
-          if (i === steps.length - 1) {
-            addTimer(setTimeout(finishBoot, stepMs));
-          }
+          if (i === steps.length - 1) addTimer(setTimeout(finishBoot, stepMs));
         }, i * stepMs));
       });
     }
 
-    /* ======================================================================
-       DIRECTORY TREE (Levenshtein Top 4 + Corrupt Last Track)
-       ====================================================================== */
-    let treeItems = [];
-    let selectedIndex = 0;
-    let listTyping = false;
-    let recovered = false;
-
-    function buildTreeData() {
-      const ranked = [...ROUTES]
-        .sort((a, b) => levenshtein(rawPath, a.path) - levenshtein(rawPath, b.path))
-        .slice(0, 4)
-        .map((r) => ({ kind: 'route', path: r.path, label: r.label, desc: r.desc }));
-
-      ranked.push({
-        kind: 'corrupt',
-        path: rawPath,
-        label: recovered ? trackTitle : 'TRACK_??_CORRUPT.WAV',
-        desc: recovered ? 'Recovered sector' : 'Last track on Side B'
-      });
-      return ranked;
-    }
-
-    function updateSelection(newIdx) {
-      if (treeItems.length === 0) return;
-      selectedIndex = (newIdx + treeItems.length) % treeItems.length;
-      const rows = el.treeList.querySelectorAll('.tree-item');
-      rows.forEach((r, i) => {
-        const active = i === selectedIndex;
-        r.classList.toggle('is-active', active);
-        r.setAttribute('aria-selected', String(active));
-      });
-      playTone(520, 0.025, 'triangle', 0.05);
-    }
-
-    function renderTree(typewriter = true) {
-      treeItems = buildTreeData();
+    let selectedTreeIdx = 0;
+    const rankedRoutes = [...ROUTES].sort((a, b) => levenshtein(rawPath, a.path) - levenshtein(rawPath, b.path)).slice(0, 4);
+    function renderTree() {
       el.treeList.replaceChildren();
-      el.treeStatus.textContent = typewriter ? 'LISTING...' : 'MOUNTED';
-      listTyping = typewriter;
-
-      const appendRow = (item, idx) => {
-        const btn = document.createElement(item.kind === 'route' ? 'a' : 'button');
-        btn.className = 'tree-item';
-        if (item.kind === 'route') {
-          btn.href = item.path;
-        } else {
-          btn.type = 'button';
-          btn.classList.add(recovered ? 'is-recovered' : 'is-corrupt');
-          btn.addEventListener('click', () => {
-            el.btnRecover.focus();
-            playTone(640, 0.04, 'square', 0.06);
-          });
-        }
-        btn.setAttribute('role', 'option');
-        btn.setAttribute('aria-selected', String(idx === selectedIndex));
-        if (idx === selectedIndex) btn.classList.add('is-active');
-
-        const left = document.createElement('span');
-        left.textContent = item.kind === 'route' ? `${item.label} (${item.path})` : item.label;
-
-        const tag = document.createElement('span');
-        tag.className = 'tag' + (item.kind === 'route' || recovered ? ' tag-ok' : '');
-        tag.textContent = item.kind === 'route' ? '[OK]' : recovered ? '[RECOVERED]' : '[CORRUPT]';
-
-        btn.append(left, tag);
-        el.treeList.appendChild(btn);
-      };
-
-      if (!typewriter || reducedMotion) {
-        treeItems.forEach(appendRow);
-        el.treeStatus.textContent = 'MOUNTED';
-        listTyping = false;
-        return;
-      }
-
-      treeItems.forEach((item, idx) => {
-        addTimer(setTimeout(() => {
-          appendRow(item, idx);
-          playTone(760, 0.02, 'square', 0.03);
-          if (idx === treeItems.length - 1) {
-            el.treeStatus.textContent = 'MOUNTED';
-            listTyping = false;
-          }
-        }, idx * 140));
+      rankedRoutes.forEach((r, i) => {
+        const a = document.createElement('a');
+        a.href = r.path;
+        a.className = 'tree-item' + (i === selectedTreeIdx ? ' is-active' : '');
+        a.setAttribute('role', 'option');
+        a.textContent = `${r.label} (${r.path})`;
+        el.treeList.appendChild(a);
       });
     }
 
-    /* ======================================================================
-       SIGNATURE FEATURE: HOLD TO RECOVER + CASSETTE & EQUALIZER
-       ====================================================================== */
-    let holdProgress = 0;
-    let holding = false;
-    let lastAnnouncedPct = 0;
-    let lastSegmentCount = 0;
-    let score = 0;
-    let eqMode = 'bars';
-
-    function addScore(pts) {
-      score += pts;
-      el.scorePill.textContent = `PTS: ${String(score).padStart(4, '0')}`;
-    }
-
-    function updateProgressUI(pct) {
+    /* ==================== HOLD TO RECOVER (COMPACT) ==================== */
+    let holdProgress = 0, holding = false, recovered = false, holdRaf = null;
+    function updateHoldUI(pct) {
       const segs = el.progressSegments.children;
-      const filledCount = Math.round((pct / 100) * segs.length);
-      if (holding && filledCount > lastSegmentCount) {
-        lastSegmentCount = filledCount;
-        playTone(300 + filledCount * 42, 0.045, 'square', 0.18);
-        addScore(25);
-        const hexBytes = Array.from({ length: 8 }, () =>
-          Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0')
-        ).join(' ');
-        el.hexStream.textContent = `HEX: ${hexBytes} [LOCK ${filledCount}/16]`;
-      } else if (!holding && filledCount < lastSegmentCount) {
-        lastSegmentCount = filledCount;
-      }
-
+      const filled = Math.round((pct / 100) * segs.length);
       for (let i = 0; i < segs.length; i++) {
-        segs[i].classList.toggle('filled', i < filledCount && !recovered);
+        segs[i].classList.toggle('filled', i < filled && !recovered);
         segs[i].classList.toggle('done', recovered);
       }
       el.progressSegments.setAttribute('aria-valuenow', String(Math.round(pct)));
-
-      if (!reducedMotion && holding && pct > 10) {
-        const j = pct > 70 ? 'jitter-3' : pct > 35 ? 'jitter-2' : 'jitter-1';
-        el.bezel.classList.remove('jitter-1', 'jitter-2', 'jitter-3');
-        el.bezel.classList.add(j);
-      } else {
-        el.bezel.classList.remove('jitter-1', 'jitter-2', 'jitter-3');
-      }
     }
-
-    function stepRecovery() {
+    function stepHold() {
       if (recovered) return;
-
       if (holding) {
-        holdProgress = Math.min(100, holdProgress + 1.15);
-        if (Math.random() < 0.25) playNoiseBurst(0.025, 1100, 0.04);
-        if (Math.random() < 0.2) playTone(220 + holdProgress * 5, 0.04, 'triangle', 0.04);
-
-        const rounded = Math.floor(holdProgress / 20) * 20;
-        if (rounded > lastAnnouncedPct && rounded < 100) {
-          lastAnnouncedPct = rounded;
-          announce(`Recovery ${rounded}%`);
-        }
-
+        holdProgress = Math.min(100, holdProgress + 1.3);
         if (holdProgress >= 100) {
-          completeRecovery();
+          recovered = true;
+          holding = false;
+          updateHoldUI(100);
+          el.btnRecover.disabled = true;
+          el.btnRecover.textContent = 'Recovered';
+          el.recoverLabel.textContent = 'SECTOR OK:';
+          unlockedNotes.add(2);
+          addScore(250);
+          playSuccessChiptune();
+          showRewardCard('A');
+          announce('Recovered');
           return;
         }
       } else if (holdProgress > 0) {
-        holdProgress = Math.max(0, holdProgress - 2.4);
+        holdProgress = Math.max(0, holdProgress - 2.5);
       }
-
-      updateProgressUI(holdProgress);
-      if (holding || holdProgress > 0) {
-        rafId = requestAnimationFrame(stepRecovery);
-      }
+      updateHoldUI(holdProgress);
+      if (holding || holdProgress > 0) holdRaf = requestAnimationFrame(stepHold);
     }
+    function startHold() { if (!recovered && !holding) { holding = true; holdRaf = requestAnimationFrame(stepHold); } }
+    function stopHold() { if (holding) { holding = false; if (!recovered && holdProgress > 8) playErrorBuzz(); } }
 
-    function startHold() {
-      if (recovered || holding) return;
-      holding = true;
-      el.recoverHint.textContent = 'Reading sector 0x194... keep holding!';
-      rafId = requestAnimationFrame(stepRecovery);
-    }
-
-    function stopHold() {
-      if (!holding) return;
-      holding = false;
-      if (!recovered && holdProgress > 5 && holdProgress < 100) {
-        playErrorBuzz();
-        el.recoverHint.textContent = 'Released early! Sector read aborted — progress decaying.';
-      }
-    }
-
-    function completeRecovery() {
-      recovered = true;
-      holding = false;
-      holdProgress = 100;
-      updateProgressUI(100);
-      el.bezel.classList.remove('jitter-1', 'jitter-2', 'jitter-3');
-
-      el.corruptBadge.textContent = '[RECOVERED]';
-      el.corruptBadge.classList.add('tag-ok');
-      el.btnRecover.disabled = true;
-      el.btnRecover.textContent = 'Sector recovered';
-      el.hexStream.textContent = 'HEX: 4F 4B 20 53 49 44 45 42 [VERIFIED]';
-      el.recoverHint.textContent = 'Audio stream reconstructed from Side B.';
-      addScore(500);
-      unlockNote(2);
-      announce('Recovered');
-
-      renderTree(false);
-      startPlaybackAndCertificate();
-    }
-
-    function startPlaybackAndCertificate() {
-      el.deckSection.classList.remove('hidden');
-      el.certSection.classList.remove('hidden');
-      el.reelLeft.classList.add('spinning');
-      el.reelRight.classList.add('spinning');
-
-      el.certPath.textContent = rawPath;
-      el.certSector.textContent = `${seededSector} (0x194)`;
-      el.certTime.textContent = new Date().toLocaleTimeString();
-      el.certPct.textContent = `${seededRecoveryPct}%`;
-
-      playSuccessChiptune();
-
-      const ctx2d = el.eqCanvas.getContext('2d');
-      const startTs = performance.now();
-      const durationMs = 12000;
-      const sparks = reducedMotion ? [] : Array.from({ length: 28 }, () => ({
-        x: Math.random() * el.eqCanvas.width,
-        y: el.eqCanvas.height * 0.5,
-        vx: (Math.random() - 0.5) * 4,
-        vy: -1 - Math.random() * 3,
-        life: 1
-      }));
-
-      function drawEq(now) {
-        const elapsed = now - startTs;
-        const sec = Math.min(12, Math.floor(elapsed / 1000));
-        el.deckTime.textContent = `00:${String(sec).padStart(2, '0')} / 00:12`;
-
-        const w = el.eqCanvas.width;
-        const h = el.eqCanvas.height;
-        ctx2d.fillStyle = '#1a1a16';
-        ctx2d.fillRect(0, 0, w, h);
-
-        const active = elapsed < durationMs;
-        if (eqMode === 'bars') {
-          const bars = 24;
-          const bw = Math.floor(w / bars) - 4;
-          for (let i = 0; i < bars; i++) {
-            const amp = active
-              ? 0.2 + 0.78 * Math.abs(Math.sin(elapsed * 0.009 + i * 0.55))
-              : 0.08;
-            const bh = Math.max(4, Math.floor(amp * (h - 10)));
-            ctx2d.fillStyle = i % 3 === 0 ? '#9dff7a' : '#ffcf7b';
-            ctx2d.fillRect(i * (bw + 4) + 2, h - bh - 4, bw, bh);
-          }
-        } else {
-          ctx2d.strokeStyle = '#9dff7a';
-          ctx2d.lineWidth = 2;
-          ctx2d.beginPath();
-          for (let x = 0; x <= w; x += 6) {
-            const y = h / 2 + (active ? Math.sin(x * 0.04 + elapsed * 0.015) * (h * 0.34) : 0);
-            if (x === 0) ctx2d.moveTo(x, y);
-            else ctx2d.lineTo(x, y);
-          }
-          ctx2d.stroke();
-        }
-
-        sparks.forEach((s) => {
-          if (s.life <= 0) return;
-          s.x += s.vx;
-          s.y += s.vy;
-          s.vy += 0.12;
-          s.life -= 0.02;
-          ctx2d.fillStyle = s.life > 0.5 ? '#9dff7a' : '#ffcf7b';
-          ctx2d.fillRect(s.x, s.y, 4, 4);
-        });
-
-        if (elapsed < durationMs && !reducedMotion) {
-          rafId = requestAnimationFrame(drawEq);
-        } else if (elapsed >= durationMs) {
-          el.reelLeft.classList.remove('spinning');
-          el.reelRight.classList.remove('spinning');
-        }
-      }
-      rafId = requestAnimationFrame(drawEq);
-    }
-
-    /* ======================================================================
-       EASTER EGG (Konami Code or typing "HAX")
-       ====================================================================== */
-    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-    let keyBuffer = [];
-
-    function unlockEasterEgg() {
-      el.easterEggBox.textContent = `SECRET LINER NOTE UNLOCKED [${seededEggHint}]: "Side B was recorded at 2:14 AM in 1997."`;
-      el.easterEggBox.classList.remove('hidden');
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-        setTimeout(() => playTone(f, 0.14, 'square', 0.14), i * 65);
-      });
-    }
-
-    /* ======================================================================
-       B. STORY: THE LAST UNSAVED PAGE (Notes 1-3, Component State Only)
-       ====================================================================== */
-    const unlockedNotes = new Set([1]);
-    let activeNote = 1;
-
-    function getNoteText(num) {
-      if (num === 1) return CONTENT.STORY_NOTE_1;
-      if (num === 2) return CONTENT.STORY_NOTE_2;
-      return CONTENT.STORY_NOTE_3;
-    }
-
-    function unlockNote(num) {
-      if (!unlockedNotes.has(num)) {
-        unlockedNotes.add(num);
-        activeNote = num;
-      }
-      renderNotes();
-    }
-
-    function renderNotes() {
-      el.notesStatus.textContent = `Notes found ${unlockedNotes.size}/3`;
-      el.notesChips.replaceChildren();
-
-      [1, 2, 3].forEach((num) => {
-        const isUnlocked = unlockedNotes.has(num);
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'btn btn-sm' + (activeNote === num ? ' btn-primary' : '');
-        btn.disabled = !isUnlocked;
-        btn.textContent = isUnlocked ? `NOTE${num}.TXT` : `NOTE${num}.TXT [LOCKED]`;
-        btn.addEventListener('click', () => {
-          activeNote = num;
-          playKeyTick();
-          renderNotes();
-        });
-        el.notesChips.appendChild(btn);
-      });
-
-      el.noteViewer.replaceChildren();
-      el.noteViewer.textContent = getNoteText(activeNote);
-      if (activeNote === 3) {
-        const space = document.createTextNode(' ');
-        const homeLink = document.createElement('a');
-        homeLink.href = '/';
-        homeLink.textContent = 'Open home directory ↗';
-        homeLink.style.color = 'var(--inode-green)';
-        el.noteViewer.append(space, homeLink);
-      }
-    }
-
-    /* ======================================================================
-       C. MINI-GAME: DEFRAG PANIC (16x10 Real-Time Canvas Game)
-       ====================================================================== */
+    /* ==================== DEFRAG PANIC ==================== */
     const GAME_CONFIG = Object.freeze({
-      COLS: 16,
-      ROWS: 10,
-      STEPS_PER_SEC: 6,
-      ROUND_TIME: 75,
-      FRAG_TIME_BONUS: 4,
-      MAX_HP: 5,
-      TELEGRAPH_SEC: 2.0,
-      INVULN_SEC: 1.8,
-      BAD_HEAL_SEC: 10.0,
-      MAX_BAD_SECTORS: 8,
-      SAFE_RADIUS_HEAD: 3,
-      PULSE_DURATION: 3.0,
-      PULSE_COOLDOWN: 4.0,
-      WALL_DENSITY: 0.08,
-      CRAWLER_CHASE_BIAS: 0.35,
-      CRAWLER_STUN_SEC: 1.5,
-      COMBO_WINDOW_SEC: 6.0,
+      COLS: 16, ROWS: 10, STEPS_PER_SEC: 6, ROUND_TIME: 75, FRAG_TIME_BONUS: 4,
+      MAX_HP: 5, TELEGRAPH_SEC: 2.0, INVULN_SEC: 1.8, BAD_HEAL_SEC: 10.0,
+      MAX_BAD_SECTORS: 8, SAFE_RADIUS_HEAD: 3, PULSE_DURATION: 3.0, PULSE_COOLDOWN: 4.0,
+      WALL_DENSITY: 0.08, CRAWLER_CHASE_BIAS: 0.35, CRAWLER_STUN_SEC: 1.5, COMBO_WINDOW_SEC: 6.0,
       ROUNDS: [
         { crawlers: 1, spreadSec: 7.0, spawnSec: 8.0, crawlerDiv: 3 },
         { crawlers: 2, spreadSec: 5.5, spawnSec: 6.5, crawlerDiv: 3 },
@@ -2022,229 +981,98 @@
       ]
     });
 
+    const MODES = ['Normal', 'Easy', 'Zen'];
     const game = {
-      state: 'IDLE', // IDLE | PLAYING | PAUSED | ROUND_CLEAR | WON | LOST
-      active: false,
-      round: 0,
-      attempt: 0,
-      lossesInRow: 0,
-      assist: false,
-      zen: false,
-      daily: false,
-      tookDamage: false,
-      timeLeft: GAME_CONFIG.ROUND_TIME,
-      hp: GAME_CONFIG.MAX_HP,
-      invuln: 0,
-      hitFlash: 0,
-      pickupFlash: 0,
-      pulseActive: 0,
-      pulseCooldown: 0,
-      freezeTimer: 0,
-      coolantTimer: 0,
-      combo: 1,
-      comboTimer: 0,
-      maxCombo: 1,
-      nextFrag: 1,
-      runScore: 0,
-      bestScore: 0,
-      bestRank: '-',
-      stepAccum: 0,
-      stepCount: 0,
-      spreadAccum: 0,
-      spawnAccum: 0,
-      powerupAccum: 0,
-      lastSummarySec: -1,
-      head: { x: 1, y: 1, prevX: 1, prevY: 1 },
-      moveQueue: [],
-      heldDir: null,
-      trail: [],
-      walls: new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
-      badState: new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS), // 0=ok, 1=telegraph, 2=bad
-      badTimer: new Float32Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
-      badLife: new Float32Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
-      frags: [], // { x, y, num, collected }
-      crawlers: [], // { x, y, dx, dy, stun }
-      powerup: null, // { x, y, kind }
-      popups: [], // { x, y, text, color, life }
-      confetti: [], // { x, y, vx, vy, color, life }
-      achievements: { nodmg: false, speed: false, combo: false },
-      raf: null,
-      lastTs: 0,
-      roundClearTimer: null,
-      roundClearPct: 0,
-      failReason: ''
+      state: 'IDLE', active: false, modeIdx: 0, round: 0, attempt: 0, lossesInRow: 0,
+      autoAssist: false, firstRunDone: false, introOverlay: 0, timeLeft: 75, hp: 5,
+      invuln: 0, hitFlash: 0, pickupFlash: 0, pulseActive: 0, pulseCooldown: 0,
+      coolantTimer: 0, combo: 1, comboTimer: 0, nextFrag: 1, runScore: 0,
+      stepAccum: 0, stepCount: 0, spreadAccum: 0, spawnAccum: 0, powerupAccum: 0,
+      lastSummarySec: -1, head: { x: 1, y: 1, prevX: 1, prevY: 1 }, moveQueue: [],
+      heldDir: null, trail: [], walls: new Uint8Array(160), badState: new Uint8Array(160),
+      badTimer: new Float32Array(160), badLife: new Float32Array(160),
+      frags: [], crawlers: [], powerup: null, popups: [], confetti: [],
+      raf: null, lastTs: 0, roundClearTimer: null, failReason: ''
     };
 
-    try {
-      const savedBest = Number(localStorage.getItem('disk404_best') || 0);
-      const savedRank = localStorage.getItem('disk404_rank') || '-';
-      if (savedBest > 0) game.bestScore = savedBest;
-      if (savedRank) game.bestRank = savedRank;
-    } catch (_) {}
-
     const gCtx = el.defragCanvas.getContext('2d');
-    const DIRS = [
-      { dx: 1, dy: 0 },
-      { dx: -1, dy: 0 },
-      { dx: 0, dy: 1 },
-      { dx: 0, dy: -1 }
-    ];
+    const DIRS = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
+    const cellIdx = (x, y) => y * 16 + x;
+    const inBounds = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 10;
+    const makeGamePrng = (extra = 0) => mulberry32(fnv1a(`${rawPath}:game:${game.attempt}:${game.round}:${extra}`));
+    const isEasy = () => MODES[game.modeIdx] === 'Easy' || game.autoAssist;
+    const isZen = () => MODES[game.modeIdx] === 'Zen';
 
-    function cellIdx(x, y) {
-      return y * GAME_CONFIG.COLS + x;
-    }
-
-    function inBounds(x, y) {
-      return x >= 0 && x < GAME_CONFIG.COLS && y >= 0 && y < GAME_CONFIG.ROWS;
-    }
-
-    function makeGamePrng(extra = 0) {
-      const base = game.daily ? new Date().toISOString().slice(0, 10) : rawPath;
-      return mulberry32(fnv1a(`${base}:game:${game.attempt}:${game.round}:${extra}`));
-    }
-
-    function bfsDistMap(startX, startY, walls) {
-      const dist = new Int16Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS).fill(-1);
-      const qx = [startX];
-      const qy = [startY];
-      dist[cellIdx(startX, startY)] = 0;
-      let ptr = 0;
-      while (ptr < qx.length) {
-        const cx = qx[ptr];
-        const cy = qy[ptr];
-        ptr += 1;
-        const dNext = dist[cellIdx(cx, cy)] + 1;
+    function bfsDistMap(sx, sy, walls) {
+      const dist = new Int16Array(160).fill(-1);
+      const qx = [sx], qy = [sy];
+      dist[cellIdx(sx, sy)] = 0;
+      for (let p = 0; p < qx.length; p++) {
+        const cx = qx[p], cy = qy[p], nd = dist[cellIdx(cx, cy)] + 1;
         for (let i = 0; i < 4; i++) {
-          const nx = cx + DIRS[i].dx;
-          const ny = cy + DIRS[i].dy;
+          const nx = cx + DIRS[i].dx, ny = cy + DIRS[i].dy;
           if (!inBounds(nx, ny)) continue;
           const idx = cellIdx(nx, ny);
           if (walls[idx] || dist[idx] !== -1) continue;
-          dist[idx] = dNext;
-          qx.push(nx);
-          qy.push(ny);
+          dist[idx] = nd; qx.push(nx); qy.push(ny);
         }
       }
       return dist;
     }
 
     function addPopup(gx, gy, text, color = '#ffcf7b') {
-      if (reducedMotion) return;
-      game.popups.push({ x: gx, y: gy, text, color, life: 1.0 });
-    }
-
-    function addSparkles(gx, gy, color = '#9dff7a', count = 12) {
-      if (reducedMotion) return;
-      const rect = el.defragCanvas.getBoundingClientRect();
-      const w = rect.width || 640;
-      const h = (w * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS;
-      const px = ((gx + 0.5) / GAME_CONFIG.COLS) * w;
-      const py = ((gy + 0.5) / GAME_CONFIG.ROWS) * h;
-      for (let i = 0; i < count; i++) {
-        game.confetti.push({
-          x: px,
-          y: py,
-          vx: (Math.random() - 0.5) * 4.5,
-          vy: (Math.random() - 0.7) * 4.5,
-          color,
-          life: 0.7
-        });
-      }
-    }
-
-    function unlockAch(key, chipEl) {
-      if (game.achievements[key]) return;
-      game.achievements[key] = true;
-      chipEl.classList.add('unlocked');
-      playTone(660, 0.08, 'triangle', 0.14);
-      setTimeout(() => playTone(880, 0.12, 'triangle', 0.14), 80);
+      if (!reducedMotion) game.popups.push({ x: gx, y: gy, text, color, life: 1.0 });
     }
 
     function buildRoundLevel() {
       const cfg = GAME_CONFIG.ROUNDS[game.round];
-      const maxHp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
-      let attemptGen = 0;
-      while (attemptGen < 40) {
-        attemptGen += 1;
-        const gRand = makeGamePrng(attemptGen);
-        game.walls.fill(0);
-        game.badState.fill(0);
-        game.badTimer.fill(0);
-        game.badLife.fill(0);
-        game.trail.length = 0;
-        game.popups.length = 0;
-        game.powerup = null;
-
-        for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
-          for (let x = 0; x < GAME_CONFIG.COLS; x++) {
-            if (x <= 2 && y <= 2) continue;
-            if (gRand() < GAME_CONFIG.WALL_DENSITY) {
-              game.walls[cellIdx(x, y)] = 1;
-            }
-          }
+      const maxHp = isEasy() ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
+      for (let ag = 1; ag <= 35; ag++) {
+        const gRand = makeGamePrng(ag);
+        game.walls.fill(0); game.badState.fill(0); game.badTimer.fill(0); game.badLife.fill(0);
+        game.trail.length = 0; game.popups.length = 0; game.powerup = null;
+        for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) {
+          if ((x > 2 || y > 2) && gRand() < GAME_CONFIG.WALL_DENSITY) game.walls[cellIdx(x, y)] = 1;
         }
-
         const reach = bfsDistMap(1, 1, game.walls);
-        const openCells = [];
-        for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
-          for (let x = 0; x < GAME_CONFIG.COLS; x++) {
-            if (x === 1 && y === 1) continue;
-            if (reach[cellIdx(x, y)] > 0) openCells.push({ x, y });
-          }
+        const open = [];
+        for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) {
+          if ((x !== 1 || y !== 1) && reach[cellIdx(x, y)] > 0) open.push({ x, y });
         }
-        if (openCells.length < 18) continue;
+        if (open.length < 18) continue;
 
-        // Place fragments 1..5 sequentially with BFS distance <= 18 steps
-        let cx = 1, cy = 1;
+        let cx = 1, cy = 1, ok = true;
         const placed = [];
-        let okPath = true;
         for (let n = 1; n <= 5; n++) {
-          const dMap = bfsDistMap(cx, cy, game.walls);
-          const candidates = openCells.filter((c) => {
-            const d = dMap[cellIdx(c.x, c.y)];
+          const dm = bfsDistMap(cx, cy, game.walls);
+          const cand = open.filter((c) => {
+            const d = dm[cellIdx(c.x, c.y)];
             return d >= 3 && d <= 18 && !placed.some((p) => p.x === c.x && p.y === c.y);
           });
-          if (candidates.length === 0) { okPath = false; break; }
-          const pick = candidates[Math.floor(gRand() * candidates.length)];
+          if (!cand.length) { ok = false; break; }
+          const pick = cand[Math.floor(gRand() * cand.length)];
           placed.push({ x: pick.x, y: pick.y, num: n, collected: false });
-          cx = pick.x;
-          cy = pick.y;
+          cx = pick.x; cy = pick.y;
         }
-        if (!okPath) continue;
+        if (!ok) continue;
 
         game.frags = placed;
         game.crawlers = [];
-        if (!game.zen) {
-          const farCells = openCells.filter((c) => Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 6);
+        if (!isZen()) {
+          const far = open.filter((c) => Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 6);
           for (let i = 0; i < cfg.crawlers; i++) {
-            const c = farCells[Math.floor(gRand() * farCells.length)] || openCells[i];
+            const c = far[Math.floor(gRand() * far.length)] || open[i];
             const d = DIRS[Math.floor(gRand() * 4)];
             game.crawlers.push({ x: c.x, y: c.y, dx: d.dx, dy: d.dy, stun: 0 });
           }
         }
-
-        game.head.x = 1;
-        game.head.y = 1;
-        game.head.prevX = 1;
-        game.head.prevY = 1;
-        game.moveQueue.length = 0;
-        game.nextFrag = 1;
-        game.timeLeft = GAME_CONFIG.ROUND_TIME;
+        Object.assign(game.head, { x: 1, y: 1, prevX: 1, prevY: 1 });
+        game.moveQueue.length = 0; game.nextFrag = 1; game.timeLeft = GAME_CONFIG.ROUND_TIME;
         game.hp = Math.min(game.hp || maxHp, maxHp);
-        game.invuln = 0;
-        game.hitFlash = 0;
-        game.pickupFlash = 0;
-        game.pulseActive = 0;
-        game.pulseCooldown = 0;
-        game.freezeTimer = 0;
-        game.coolantTimer = 0;
-        game.combo = 1;
-        game.comboTimer = 0;
-        game.stepAccum = 0;
-        game.stepCount = 0;
-        game.spreadAccum = 0;
-        game.spawnAccum = 0;
-        game.powerupAccum = 0;
+        game.invuln = 0; game.hitFlash = 0; game.pickupFlash = 0;
+        game.pulseActive = 0; game.pulseCooldown = 0; game.coolantTimer = 0;
+        game.combo = 1; game.comboTimer = 0;
+        game.stepAccum = 0; game.stepCount = 0; game.spreadAccum = 0; game.spawnAccum = 0; game.powerupAccum = 0;
         return;
       }
     }
@@ -2252,94 +1080,54 @@
     function resizeDefragCanvas() {
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const rect = el.defragCanvas.getBoundingClientRect();
-      const cssW = Math.max(280, Math.floor(rect.width || 640));
-      const cssH = Math.floor((cssW * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS);
-      el.defragCanvas.width = Math.floor(cssW * dpr);
-      el.defragCanvas.height = Math.floor(cssH * dpr);
+      const w = Math.max(280, Math.floor(rect.width || 640));
+      const h = Math.floor((w * 10) / 16);
+      el.defragCanvas.width = Math.floor(w * dpr);
+      el.defragCanvas.height = Math.floor(h * dpr);
       gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
       renderDefrag();
     }
 
-    function updateHud(forceSummary = false) {
-      el.defragStateBadge.textContent = game.zen ? `${game.state} (ZEN)` : game.state;
-      el.hudRound.textContent = game.zen ? 'ZEN MODE' : `ROUND ${game.round + 1}/3`;
+    function updateHud(force = false) {
+      el.defragStateBadge.textContent = isZen() ? `${game.state} (ZEN)` : game.state;
       const tSec = Math.max(0, Math.ceil(game.timeLeft));
-      el.hudTime.textContent = game.zen ? 'TIME ∞' : `TIME ${tSec}s`;
-      el.hudFrags.textContent = `FRAGMENTS ${game.nextFrag - 1}/5`;
-      const maxHp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
-      el.hudHp.textContent = `INTEGRITY ${'|'.repeat(Math.max(0, game.hp))}${'.'.repeat(Math.max(0, maxHp - game.hp))}`;
-      el.hudPulse.textContent = game.pulseActive > 0
-        ? `PULSE ${game.pulseActive.toFixed(1)}s`
-        : game.pulseCooldown > 0
-          ? `PULSE CD ${Math.ceil(game.pulseCooldown)}s`
-          : 'PULSE READY [F]';
-
-      if (game.combo > 1 && game.comboTimer > 0) {
-        el.hudCombo.textContent = `COMBO x${game.combo}`;
-        el.hudCombo.classList.remove('hidden');
-      } else {
-        el.hudCombo.classList.add('hidden');
-      }
-      el.hudBest.textContent = `BEST: ${game.bestScore} (${game.bestRank})`;
-
-      if (forceSummary || tSec !== game.lastSummarySec) {
+      const mins = Math.floor(tSec / 60), secs = String(tSec % 60).padStart(2, '0');
+      const maxHp = isEasy() ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
+      const hpBars = '|'.repeat(Math.max(0, game.hp)) + '.'.repeat(Math.max(0, maxHp - game.hp));
+      const pTxt = game.pulseActive > 0 ? `PULSE ${game.pulseActive.toFixed(0)}s` : game.pulseCooldown > 0 ? `CD ${Math.ceil(game.pulseCooldown)}s` : 'PULSE';
+      el.defragHud.textContent = `${isZen() ? 'ZEN' : `R${game.round + 1}/3`} | ${mins}:${secs} | ${game.nextFrag - 1}/5 | HP ${hpBars} | ${pTxt}`;
+      if (force || tSec !== game.lastSummarySec) {
         game.lastSummarySec = tSec;
-        el.defragSummary.textContent = game.zen
-          ? `Zen Mode | Fragments ${game.nextFrag - 1}/5`
-          : `Fragments ${game.nextFrag - 1}/5 | Integrity ${game.hp}/${maxHp} | Time ${tSec}s`;
+        el.defragSrSummary.textContent = `Fragments ${game.nextFrag - 1} of 5, Integrity ${game.hp} of ${maxHp}, Time ${tSec} seconds`;
       }
     }
 
     function stopGameLoop() {
       game.active = false;
       el.defragCanvas.classList.remove('is-active');
-      if (game.raf) {
-        cancelAnimationFrame(game.raf);
-        game.raf = null;
-      }
-      if (game.roundClearTimer) {
-        clearTimeout(game.roundClearTimer);
-        game.roundClearTimer = null;
-      }
+      if (game.raf) { cancelAnimationFrame(game.raf); game.raf = null; }
+      if (game.roundClearTimer) { clearTimeout(game.roundClearTimer); game.roundClearTimer = null; }
     }
 
     function resetGameToIdle() {
       stopGameLoop();
-      game.state = 'IDLE';
-      game.round = 0;
-      game.zen = false;
-      game.hp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
-      game.runScore = 0;
-      game.tookDamage = false;
-      game.maxCombo = 1;
-      game.confetti.length = 0;
-      game.failReason = '';
-      el.defragIntro.textContent = CONTENT.DEFRAG_INTRO;
+      game.state = 'IDLE'; game.round = 0; game.runScore = 0; game.confetti.length = 0;
+      game.hp = isEasy() ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
       el.btnDefragStart.textContent = 'Start run';
-      buildRoundLevel();
-      updateHud(true);
-      renderDefrag();
+      buildRoundLevel(); updateHud(true); renderDefrag();
     }
 
-    function startOrResumeGame(zenMode = false) {
+    function startOrResumeGame() {
       if (game.state === 'PLAYING') return;
       if (game.state === 'IDLE' || game.state === 'WON' || game.state === 'LOST') {
-        if (game.state !== 'LOST') {
-          game.round = 0;
-          game.runScore = 0;
-          game.tookDamage = false;
-          game.maxCombo = 1;
-        }
-        game.zen = zenMode;
-        game.hp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
-        game.failReason = '';
+        if (game.state !== 'LOST') { game.round = 0; game.runScore = 0; }
+        game.hp = isEasy() ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
+        if (!game.firstRunDone) { game.firstRunDone = true; game.introOverlay = 10.0; }
         buildRoundLevel();
-        announce(zenMode ? 'Zen mode started' : `Round ${game.round + 1} of 3 started`);
+        announce(isZen() ? 'Zen mode started' : `Round ${game.round + 1} of 3 started`);
       }
-      game.state = 'PLAYING';
-      game.active = true;
-      el.defragCanvas.classList.add('is-active');
-      el.defragCanvas.focus();
+      game.state = 'PLAYING'; game.active = true;
+      el.defragCanvas.classList.add('is-active'); el.defragCanvas.focus();
       el.btnDefragStart.textContent = 'Pause [P]';
       game.lastTs = performance.now();
       updateHud(true);
@@ -2348,367 +1136,192 @@
 
     function pauseGame() {
       if (game.state !== 'PLAYING') return;
-      game.state = 'PAUSED';
-      game.heldDir = null;
-      stopGameLoop();
+      game.state = 'PAUSED'; game.heldDir = null; stopGameLoop();
       el.btnDefragStart.textContent = 'Resume run';
-      updateHud(true);
-      renderDefrag();
+      updateHud(true); renderDefrag();
     }
 
     function triggerPulse() {
       if (game.state !== 'PLAYING' || game.pulseCooldown > 0) return;
-      game.pulseActive = GAME_CONFIG.PULSE_DURATION;
-      game.pulseCooldown = GAME_CONFIG.PULSE_COOLDOWN;
-      // Push crawlers back 2 cells away from head
-      for (let i = 0; i < game.crawlers.length; i++) {
-        const c = game.crawlers[i];
-        for (let step = 0; step < 2; step++) {
-          let bestX = c.x, bestY = c.y;
-          let bestD = Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y);
-          for (let d = 0; d < 4; d++) {
-            const nx = c.x + DIRS[d].dx;
-            const ny = c.y + DIRS[d].dy;
+      game.pulseActive = GAME_CONFIG.PULSE_DURATION; game.pulseCooldown = GAME_CONFIG.PULSE_COOLDOWN;
+      for (const c of game.crawlers) {
+        for (let s = 0; s < 2; s++) {
+          let bx = c.x, by = c.y, bd = Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y);
+          for (const d of DIRS) {
+            const nx = c.x + d.dx, ny = c.y + d.dy;
             if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
               const dist = Math.abs(nx - game.head.x) + Math.abs(ny - game.head.y);
-              if (dist > bestD) { bestD = dist; bestX = nx; bestY = ny; }
+              if (dist > bd) { bd = dist; bx = nx; by = ny; }
             }
           }
-          c.x = bestX;
-          c.y = bestY;
+          c.x = bx; c.y = by;
         }
       }
-      playTone(880, 0.08, 'triangle', 0.14);
-      updateHud(true);
+      playTone(880, 0.08, 'triangle', 0.14); updateHud(true);
     }
 
     function damageHead() {
-      if (game.zen || game.invuln > 0 || game.state !== 'PLAYING') return;
-      game.hp -= 1;
-      game.tookDamage = true;
-      game.invuln = GAME_CONFIG.INVULN_SEC;
-      game.hitFlash = 0.25;
-      // Knockback to previous cell
+      if (isZen() || game.invuln > 0 || game.state !== 'PLAYING') return;
+      game.hp -= 1; game.invuln = GAME_CONFIG.INVULN_SEC; game.hitFlash = 0.25;
       if (!game.walls[cellIdx(game.head.prevX, game.head.prevY)]) {
-        game.head.x = game.head.prevX;
-        game.head.y = game.head.prevY;
+        game.head.x = game.head.prevX; game.head.y = game.head.prevY;
       }
       playErrorBuzz();
       if (!reducedMotion) {
         el.defragCanvas.classList.add('is-shake');
         setTimeout(() => el.defragCanvas.classList.remove('is-shake'), 150);
       }
-      if (game.hp <= 0) {
-        failRun(CONTENT.DEFRAG_CRASH);
-      }
+      if (game.hp <= 0) failRun(CONTENT.CRASH);
       updateHud(true);
     }
 
     function failRun(reason) {
-      game.state = 'LOST';
-      game.lossesInRow += 1;
-      if (game.lossesInRow >= 2 && !game.assist) {
-        game.assist = true;
-        el.btnDefragAssist.textContent = 'Assist: ON';
-        el.btnDefragAssist.setAttribute('aria-pressed', 'true');
-        reason = `${reason} — assist on, you got this`;
+      game.state = 'LOST'; game.lossesInRow += 1;
+      if (game.lossesInRow >= 2 && !game.autoAssist) {
+        game.autoAssist = true;
+        el.assistToast.classList.remove('hidden');
       }
-      game.failReason = reason;
-      stopGameLoop();
+      game.failReason = reason; stopGameLoop();
       el.defragIntro.textContent = reason;
-      el.btnDefragStart.textContent = `Retry Round ${game.round + 1}`;
-      announce(reason);
-      updateHud(true);
-      renderDefrag();
+      el.btnDefragStart.textContent = `Retry R${game.round + 1}`;
+      announce(reason); updateHud(true); renderDefrag();
     }
 
     function advanceRoundOrWin() {
-      const elapsedRound = GAME_CONFIG.ROUND_TIME - game.timeLeft;
-      if (!game.zen && elapsedRound < 45) unlockAch('speed', el.achSpeed);
-
-      const timeBonus = game.zen ? 0 : Math.ceil(game.timeLeft) * 2;
-      game.runScore += 100 + timeBonus;
-      if (!game.zen && game.round < 2) {
-        game.state = 'ROUND_CLEAR';
-        game.roundClearPct = 0;
-        stopGameLoop();
-        announce(`Round ${game.round + 1} cleared`);
-        updateHud(true);
-        renderDefrag();
-        const interval = setInterval(() => {
-          game.roundClearPct = Math.min(100, game.roundClearPct + 12);
-          renderDefrag();
-        }, 100);
+      game.runScore += 100 + (isZen() ? 0 : Math.ceil(game.timeLeft) * 2);
+      if (!isZen() && game.round < 2) {
+        game.state = 'ROUND_CLEAR'; stopGameLoop();
+        announce(`Round ${game.round + 1} cleared`); updateHud(true); renderDefrag();
         game.roundClearTimer = setTimeout(() => {
-          clearInterval(interval);
-          game.round += 1;
-          buildRoundLevel();
-          game.state = 'PLAYING';
-          game.active = true;
-          el.defragCanvas.classList.add('is-active');
-          game.lastTs = performance.now();
-          announce(`Round ${game.round + 1} of 3 started`);
-          updateHud(true);
+          game.round += 1; buildRoundLevel(); game.state = 'PLAYING'; game.active = true;
+          el.defragCanvas.classList.add('is-active'); game.lastTs = performance.now();
+          announce(`Round ${game.round + 1} of 3 started`); updateHud(true);
           game.raf = requestAnimationFrame(gameLoop);
-        }, reducedMotion ? 350 : 1100);
+        }, reducedMotion ? 350 : 1000);
       } else {
-        game.state = 'WON';
-        game.lossesInRow = 0;
-        stopGameLoop();
-        if (!game.tookDamage && !game.zen) unlockAch('nodmg', el.achNodmg);
-
-        const total = game.zen ? 150 : 300 + game.runScore + game.hp * 50;
-        const rank = game.zen ? 'Z' : (total >= 850 && game.hp >= 4) ? 'S' : total >= 650 ? 'A' : total >= 450 ? 'B' : 'C';
-        el.certRank.textContent = rank;
-
-        if (total > game.bestScore) {
-          game.bestScore = total;
-          game.bestRank = rank;
-          try {
-            localStorage.setItem('disk404_best', String(total));
-            localStorage.setItem('disk404_rank', rank);
-          } catch (_) {}
-        }
-
+        game.state = 'WON'; game.lossesInRow = 0; stopGameLoop();
+        const total = isZen() ? 150 : 300 + game.runScore + game.hp * 50;
+        const rank = isZen() ? 'Z' : (total >= 850 && game.hp >= 4) ? 'S' : total >= 650 ? 'A' : total >= 450 ? 'B' : 'C';
         if (!reducedMotion) {
           const rect = el.defragCanvas.getBoundingClientRect();
-          const w = rect.width || 640;
-          const h = (w * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS;
-          for (let i = 0; i < 60; i++) {
-            game.confetti.push({
-              x: Math.random() * w,
-              y: Math.random() * h * 0.4,
-              vx: (Math.random() - 0.5) * 5,
-              vy: -1.5 + Math.random() * 3,
-              color: i % 2 === 0 ? '#9dff7a' : '#ffcf7b',
-              life: 1.4
-            });
-          }
+          const w = rect.width || 640, h = (w * 10) / 16;
+          for (let i = 0; i < 60; i++) game.confetti.push({ x: Math.random() * w, y: Math.random() * h * 0.4, vx: (Math.random() - 0.5) * 5, vy: -1.5 + Math.random() * 3, color: i % 2 === 0 ? '#9dff7a' : '#ffcf7b', life: 1.4 });
         }
-
-        el.defragIntro.textContent = `${CONTENT.DEFRAG_WIN} Rank ${rank} | +${total} pts`;
+        el.defragIntro.textContent = `${CONTENT.WIN} Rank ${rank}`;
         el.btnDefragStart.textContent = 'Play again';
-        addScore(total);
-        playSuccessChiptune();
-        unlockNote(3);
+        addScore(total); playSuccessChiptune(); unlockedNotes.add(3);
+        showRewardCard(rank);
         announce('Defrag complete. NOTE3.TXT unlocked.');
-        updateHud(true);
-        renderDefrag();
+        updateHud(true); renderDefrag();
       }
-    }
-
-    function countDeadlySectors() {
-      let n = 0;
-      for (let i = 0; i < game.badState.length; i++) {
-        if (game.badState[i] > 0) n += 1;
-      }
-      return n;
     }
 
     function isSafeForBad(x, y) {
       const idx = cellIdx(x, y);
       if (game.walls[idx] || game.badState[idx] !== 0) return false;
-      if (Math.abs(x - game.head.x) + Math.abs(y - game.head.y) <= GAME_CONFIG.SAFE_RADIUS_HEAD) return false;
+      if (Math.abs(x - game.head.x) + Math.abs(y - game.head.y) <= 3) return false;
       if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) return false;
-
-      // Guarantee path from head to next fragment remains open
       const nextF = game.frags.find((f) => f.num === game.nextFrag);
       if (nextF) {
-        const tempWalls = new Uint8Array(game.walls);
-        for (let i = 0; i < tempWalls.length; i++) {
-          if (game.badState[i] === 2) tempWalls[i] = 1;
-        }
-        tempWalls[idx] = 1;
-        const dMap = bfsDistMap(game.head.x, game.head.y, tempWalls);
-        if (dMap[cellIdx(nextF.x, nextF.y)] === -1) return false;
+        const tw = new Uint8Array(game.walls);
+        for (let i = 0; i < 160; i++) if (game.badState[i] === 2) tw[i] = 1;
+        tw[idx] = 1;
+        if (bfsDistMap(game.head.x, game.head.y, tw)[cellIdx(nextF.x, nextF.y)] === -1) return false;
       }
       return true;
     }
 
     function spawnBadSector() {
-      if (game.zen || game.coolantTimer > 0 || countDeadlySectors() >= GAME_CONFIG.MAX_BAD_SECTORS) return;
-      const sRand = makeGamePrng(game.stepCount + 99);
-      const tSec = game.assist ? GAME_CONFIG.TELEGRAPH_SEC + 0.8 : GAME_CONFIG.TELEGRAPH_SEC;
-      for (let tries = 0; tries < 20; tries++) {
-        const x = Math.floor(sRand() * GAME_CONFIG.COLS);
-        const y = Math.floor(sRand() * GAME_CONFIG.ROWS);
-        if (!isSafeForBad(x, y)) continue;
-        const idx = cellIdx(x, y);
-        game.badState[idx] = 1;
-        game.badTimer[idx] = tSec;
-        return;
+      if (isZen() || game.coolantTimer > 0) return;
+      let cnt = 0; for (let i = 0; i < 160; i++) if (game.badState[i] > 0) cnt++;
+      if (cnt >= GAME_CONFIG.MAX_BAD_SECTORS) return;
+      const sr = makeGamePrng(game.stepCount + 99);
+      const tSec = isEasy() ? GAME_CONFIG.TELEGRAPH_SEC + 0.8 : GAME_CONFIG.TELEGRAPH_SEC;
+      for (let t = 0; t < 20; t++) {
+        const x = Math.floor(sr() * 16), y = Math.floor(sr() * 10);
+        if (isSafeForBad(x, y)) { const idx = cellIdx(x, y); game.badState[idx] = 1; game.badTimer[idx] = tSec; return; }
       }
     }
 
     function spreadBadSectors() {
-      if (game.zen || game.coolantTimer > 0 || countDeadlySectors() >= GAME_CONFIG.MAX_BAD_SECTORS) return;
-      const tSec = game.assist ? GAME_CONFIG.TELEGRAPH_SEC + 0.8 : GAME_CONFIG.TELEGRAPH_SEC;
-      const candidates = [];
-      for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
-        for (let x = 0; x < GAME_CONFIG.COLS; x++) {
-          if (game.badState[cellIdx(x, y)] !== 2) continue;
-          for (let i = 0; i < 4; i++) {
-            const nx = x + DIRS[i].dx;
-            const ny = y + DIRS[i].dy;
-            if (inBounds(nx, ny) && isSafeForBad(nx, ny)) {
-              candidates.push(cellIdx(nx, ny));
-            }
-          }
+      if (isZen() || game.coolantTimer > 0) return;
+      let cnt = 0; for (let i = 0; i < 160; i++) if (game.badState[i] > 0) cnt++;
+      if (cnt >= GAME_CONFIG.MAX_BAD_SECTORS) return;
+      const tSec = isEasy() ? GAME_CONFIG.TELEGRAPH_SEC + 0.8 : GAME_CONFIG.TELEGRAPH_SEC;
+      const cand = [];
+      for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) {
+        if (game.badState[cellIdx(x, y)] !== 2) continue;
+        for (const d of DIRS) {
+          const nx = x + d.dx, ny = y + d.dy;
+          if (inBounds(nx, ny) && isSafeForBad(nx, ny)) cand.push(cellIdx(nx, ny));
         }
       }
-      if (candidates.length > 0) {
-        const pick = candidates[Math.floor(makeGamePrng(game.stepCount + 31)() * candidates.length)];
-        game.badState[pick] = 1;
-        game.badTimer[pick] = tSec;
+      if (cand.length) {
+        const pick = cand[Math.floor(makeGamePrng(game.stepCount + 31)() * cand.length)];
+        game.badState[pick] = 1; game.badTimer[pick] = tSec;
       }
     }
 
     function respawnCrawlerFar(c) {
-      const dMap = bfsDistMap(game.head.x, game.head.y, game.walls);
+      const dm = bfsDistMap(game.head.x, game.head.y, game.walls);
       const far = [];
-      for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
-        for (let x = 0; x < GAME_CONFIG.COLS; x++) {
-          const idx = cellIdx(x, y);
-          if (!game.walls[idx] && game.badState[idx] === 0 && dMap[idx] >= 6) {
-            far.push({ x, y });
-          }
-        }
+      for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) {
+        const idx = cellIdx(x, y);
+        if (!game.walls[idx] && game.badState[idx] === 0 && dm[idx] >= 6) far.push({ x, y });
       }
-      const pick = far.length > 0
-        ? far[Math.floor(Math.random() * far.length)]
-        : { x: GAME_CONFIG.COLS - 2, y: GAME_CONFIG.ROWS - 2 };
-      c.x = pick.x;
-      c.y = pick.y;
-      c.stun = GAME_CONFIG.CRAWLER_STUN_SEC;
+      const p = far.length ? far[Math.floor(Math.random() * far.length)] : { x: 14, y: 8 };
+      c.x = p.x; c.y = p.y; c.stun = GAME_CONFIG.CRAWLER_STUN_SEC;
     }
 
     function stepCrawlers() {
-      if (game.zen || game.freezeTimer > 0) return;
-      const cRand = makeGamePrng(game.stepCount + 77);
-      for (let i = 0; i < game.crawlers.length; i++) {
-        const c = game.crawlers[i];
+      if (isZen()) return;
+      const cr = makeGamePrng(game.stepCount + 77);
+      for (const c of game.crawlers) {
         if (c.stun > 0) continue;
-        const valid = [];
-        for (let d = 0; d < 4; d++) {
-          const nx = c.x + DIRS[d].dx;
-          const ny = c.y + DIRS[d].dy;
-          if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
-            valid.push(DIRS[d]);
-          }
+        const valid = DIRS.filter((d) => inBounds(c.x + d.dx, c.y + d.dy) && !game.walls[cellIdx(c.x + d.dx, c.y + d.dy)]);
+        if (!valid.length) continue;
+        let ch = valid.find((v) => v.dx === c.dx && v.dy === c.dy);
+        if (!ch || valid.length > 2 || cr() < 0.4) {
+          valid.sort((a, b) => (Math.abs(c.x + a.dx - game.head.x) + Math.abs(c.y + a.dy - game.head.y)) - (Math.abs(c.x + b.dx - game.head.x) + Math.abs(c.y + b.dy - game.head.y)));
+          ch = cr() < GAME_CONFIG.CRAWLER_CHASE_BIAS ? valid[0] : valid[Math.floor(cr() * valid.length)];
         }
-        if (valid.length === 0) continue;
-
-        let chosen = valid.find((v) => v.dx === c.dx && v.dy === c.dy);
-        if (!chosen || valid.length > 2 || cRand() < 0.4) {
-          valid.sort((a, b) => {
-            const da = Math.abs(c.x + a.dx - game.head.x) + Math.abs(c.y + a.dy - game.head.y);
-            const db = Math.abs(c.x + b.dx - game.head.x) + Math.abs(c.y + b.dy - game.head.y);
-            return da - db;
-          });
-          chosen = cRand() < GAME_CONFIG.CRAWLER_CHASE_BIAS
-            ? valid[0]
-            : valid[Math.floor(cRand() * valid.length)];
-        }
-        c.dx = chosen.dx;
-        c.dy = chosen.dy;
-        c.x += c.dx;
-        c.y += c.dy;
-
-        if (c.x === game.head.x && c.y === game.head.y) {
-          damageHead();
-          respawnCrawlerFar(c);
-        }
-      }
-    }
-
-    function spawnPowerup() {
-      if (game.zen || game.powerup) return;
-      const pRand = makeGamePrng(game.stepCount + 123);
-      const kinds = ['COOLANT', 'BOOST', 'FREEZE'];
-      for (let tries = 0; tries < 15; tries++) {
-        const x = Math.floor(pRand() * GAME_CONFIG.COLS);
-        const y = Math.floor(pRand() * GAME_CONFIG.ROWS);
-        const idx = cellIdx(x, y);
-        if (game.walls[idx] || game.badState[idx] !== 0) continue;
-        if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) continue;
-        game.powerup = { x, y, kind: kinds[Math.floor(pRand() * kinds.length)] };
-        return;
+        c.dx = ch.dx; c.dy = ch.dy; c.x += c.dx; c.y += c.dy;
+        if (c.x === game.head.x && c.y === game.head.y) { damageHead(); respawnCrawlerFar(c); }
       }
     }
 
     function stepSimulation() {
       game.stepCount += 1;
       const move = game.moveQueue.shift() || game.heldDir;
-
       if (move) {
-        const nx = game.head.x + move.dx;
-        const ny = game.head.y + move.dy;
+        const nx = game.head.x + move.dx, ny = game.head.y + move.dy;
         if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
-          game.head.prevX = game.head.x;
-          game.head.prevY = game.head.y;
-          if (!reducedMotion) {
-            game.trail.unshift({ x: game.head.x, y: game.head.y });
-            if (game.trail.length > 6) game.trail.pop();
-          }
-          game.head.x = nx;
-          game.head.y = ny;
-          playKeyTick();
-
-          // Near-miss bonus check
-          const nearDanger =
-            game.crawlers.some((c) => Math.abs(c.x - nx) + Math.abs(c.y - ny) === 1) ||
-            DIRS.some((d) => inBounds(nx + d.dx, ny + d.dy) && game.badState[cellIdx(nx + d.dx, ny + d.dy)] === 2);
-          if (nearDanger && game.stepCount % 4 === 0) {
-            addScore(5);
-            addPopup(nx, ny, '+5 CLOSE CALL', '#ffcf7b');
-          }
+          game.head.prevX = game.head.x; game.head.prevY = game.head.y;
+          if (!reducedMotion) { game.trail.unshift({ x: game.head.x, y: game.head.y }); if (game.trail.length > 6) game.trail.pop(); }
+          game.head.x = nx; game.head.y = ny; playKeyTick();
         }
       }
 
-      // Powerup pickup
       if (game.powerup && game.powerup.x === game.head.x && game.powerup.y === game.head.y) {
-        const kind = game.powerup.kind;
-        game.powerup = null;
-        playTone(740, 0.08, 'triangle', 0.16);
-        if (kind === 'COOLANT') {
-          game.badState.fill(0);
-          game.coolantTimer = 5.0;
-          addPopup(game.head.x, game.head.y, 'COOLANT!', '#5ad2c8');
-        } else if (kind === 'BOOST') {
-          game.timeLeft += 4;
-          const maxHp = game.assist ? GAME_CONFIG.MAX_HP + 1 : GAME_CONFIG.MAX_HP;
-          if (game.hp < maxHp) game.hp += 1;
-          addPopup(game.head.x, game.head.y, '+4s / +1HP', '#ffcf7b');
-        } else {
-          game.freezeTimer = 4.0;
-          addPopup(game.head.x, game.head.y, 'FREEZE!', '#f4f1e8');
-        }
+        const k = game.powerup.kind; game.powerup = null; playTone(740, 0.08, 'triangle', 0.16);
+        if (k === 'COOLANT') { game.badState.fill(0); game.coolantTimer = 5.0; addPopup(game.head.x, game.head.y, 'COOLANT', '#5ad2c8'); }
+        else { game.timeLeft += 4; const mh = isEasy() ? 6 : 5; if (game.hp < mh) game.hp += 1; addPopup(game.head.x, game.head.y, '+4s/+1HP', '#ffcf7b'); }
       }
 
-      // Fragment pickup (wrong number = NO damage!)
-      for (let i = 0; i < game.frags.length; i++) {
-        const f = game.frags[i];
+      for (const f of game.frags) {
         if (!f.collected && f.x === game.head.x && f.y === game.head.y) {
           if (f.num === game.nextFrag) {
             f.collected = true;
             game.combo = game.comboTimer > 0 ? Math.min(4, game.combo + 1) : 1;
             game.comboTimer = GAME_CONFIG.COMBO_WINDOW_SEC;
-            game.maxCombo = Math.max(game.maxCombo, game.combo);
-            if (game.combo >= 4) unlockAch('combo', el.achCombo);
-
             const pts = 40 * game.combo;
-            addScore(pts);
-            game.runScore += pts;
-            if (!game.zen) game.timeLeft += GAME_CONFIG.FRAG_TIME_BONUS;
-            game.pickupFlash = 0.14;
-            addSparkles(f.x, f.y, '#9dff7a', 14);
-            addPopup(f.x, f.y, `+${pts}`, '#9dff7a');
+            addScore(pts); game.runScore += pts;
+            if (!isZen()) game.timeLeft += GAME_CONFIG.FRAG_TIME_BONUS;
+            game.pickupFlash = 0.12;
+            addPopup(f.x, f.y, game.combo > 1 ? `+${pts} x${game.combo}` : `+${pts}`, '#9dff7a');
             playTone(520 + f.num * 90, 0.06, 'square', 0.18);
             game.nextFrag += 1;
-            if (game.nextFrag > 5) {
-              advanceRoundOrWin();
-              return;
-            }
+            if (game.nextFrag > 5) { advanceRoundOrWin(); return; }
           } else {
             playTone(210, 0.05, 'triangle', 0.1);
             addPopup(f.x, f.y, `need #${game.nextFrag} first`, '#ffcf7b');
@@ -2716,279 +1329,133 @@
         }
       }
 
-      if (game.badState[cellIdx(game.head.x, game.head.y)] === 2) {
-        damageHead();
-      }
-
+      if (game.badState[cellIdx(game.head.x, game.head.y)] === 2) damageHead();
       const cfg = GAME_CONFIG.ROUNDS[game.round];
-      const div = (reducedMotion || game.assist) ? cfg.crawlerDiv + 1 : cfg.crawlerDiv;
-      if (game.stepCount % div === 0) {
-        stepCrawlers();
-      } else if (!game.zen && game.freezeTimer <= 0) {
-        for (let i = 0; i < game.crawlers.length; i++) {
-          const c = game.crawlers[i];
-          if (c.stun <= 0 && c.x === game.head.x && c.y === game.head.y) {
-            damageHead();
-            respawnCrawlerFar(c);
-          }
-        }
-      }
+      const div = (reducedMotion || isEasy()) ? cfg.crawlerDiv + 1 : cfg.crawlerDiv;
+      if (game.stepCount % div === 0) stepCrawlers();
+      else for (const c of game.crawlers) if (c.stun <= 0 && c.x === game.head.x && c.y === game.head.y) { damageHead(); respawnCrawlerFar(c); }
     }
 
     function gameLoop(now) {
-      if (game.state !== 'PLAYING') {
-        game.raf = null;
-        return;
-      }
+      if (game.state !== 'PLAYING') { game.raf = null; return; }
       const dt = Math.min(0.1, (now - game.lastTs) / 1000);
       game.lastTs = now;
-
-      if (!game.zen) {
-        game.timeLeft -= dt;
-        if (game.timeLeft <= 0) {
-          game.timeLeft = 0;
-          failRun(CONTENT.DEFRAG_TIMEOUT);
-          return;
-        }
-      }
-
+      if (!isZen()) { game.timeLeft -= dt; if (game.timeLeft <= 0) { game.timeLeft = 0; failRun(CONTENT.TIMEOUT); return; } }
+      if (game.introOverlay > 0) game.introOverlay = Math.max(0, game.introOverlay - dt);
       if (game.invuln > 0) game.invuln = Math.max(0, game.invuln - dt);
       if (game.hitFlash > 0) game.hitFlash = Math.max(0, game.hitFlash - dt);
       if (game.pickupFlash > 0) game.pickupFlash = Math.max(0, game.pickupFlash - dt);
       if (game.pulseActive > 0) game.pulseActive = Math.max(0, game.pulseActive - dt);
       if (game.pulseCooldown > 0) game.pulseCooldown = Math.max(0, game.pulseCooldown - dt);
-      if (game.freezeTimer > 0) game.freezeTimer = Math.max(0, game.freezeTimer - dt);
       if (game.coolantTimer > 0) game.coolantTimer = Math.max(0, game.coolantTimer - dt);
-      if (game.comboTimer > 0) {
-        game.comboTimer = Math.max(0, game.comboTimer - dt);
-        if (game.comboTimer === 0) game.combo = 1;
+      if (game.comboTimer > 0) { game.comboTimer = Math.max(0, game.comboTimer - dt); if (game.comboTimer === 0) game.combo = 1; }
+      for (const c of game.crawlers) if (c.stun > 0) c.stun = Math.max(0, c.stun - dt);
+      for (let i = 0; i < 160; i++) {
+        if (game.badState[i] === 1) { game.badTimer[i] -= dt; if (game.badTimer[i] <= 0) { game.badState[i] = 2; game.badLife[i] = GAME_CONFIG.BAD_HEAL_SEC; } }
+        else if (game.badState[i] === 2) { game.badLife[i] -= dt; if (game.badLife[i] <= 0) game.badState[i] = 0; }
       }
-
-      for (let i = 0; i < game.crawlers.length; i++) {
-        if (game.crawlers[i].stun > 0) game.crawlers[i].stun = Math.max(0, game.crawlers[i].stun - dt);
-      }
-
-      for (let i = 0; i < game.badState.length; i++) {
-        if (game.badState[i] === 1) {
-          game.badTimer[i] -= dt;
-          if (game.badTimer[i] <= 0) {
-            game.badState[i] = 2;
-            game.badLife[i] = GAME_CONFIG.BAD_HEAL_SEC;
-          }
-        } else if (game.badState[i] === 2) {
-          game.badLife[i] -= dt;
-          if (game.badLife[i] <= 0) game.badState[i] = 0;
-        }
-      }
-
-      if (game.pulseActive <= 0 && !game.zen) {
+      if (game.pulseActive <= 0 && !isZen()) {
         const cfg = GAME_CONFIG.ROUNDS[game.round];
-        game.spawnAccum += dt;
-        if (game.spawnAccum >= cfg.spawnSec) {
-          game.spawnAccum = 0;
-          spawnBadSector();
-        }
-        game.spreadAccum += dt;
-        if (game.spreadAccum >= cfg.spreadSec) {
-          game.spreadAccum = 0;
-          spreadBadSectors();
-        }
-        game.powerupAccum += dt;
-        if (game.powerupAccum >= 11) {
+        if ((game.spawnAccum += dt) >= cfg.spawnSec) { game.spawnAccum = 0; spawnBadSector(); }
+        if ((game.spreadAccum += dt) >= cfg.spreadSec) { game.spreadAccum = 0; spreadBadSectors(); }
+        if (!game.powerup && (game.powerupAccum += dt) >= 12) {
           game.powerupAccum = 0;
-          spawnPowerup();
+          const pr = makeGamePrng(game.stepCount + 123);
+          const x = Math.floor(pr() * 16), y = Math.floor(pr() * 10);
+          if (!game.walls[cellIdx(x, y)] && game.badState[cellIdx(x, y)] === 0) game.powerup = { x, y, kind: pr() < 0.5 ? 'COOLANT' : 'BOOST' };
         }
       }
-
-      for (let i = game.popups.length - 1; i >= 0; i--) {
-        game.popups[i].life -= dt * 1.1;
-        if (game.popups[i].life <= 0) game.popups.splice(i, 1);
-      }
-      for (let i = game.confetti.length - 1; i >= 0; i--) {
-        const p = game.confetti[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.12;
-        p.life -= dt;
-        if (p.life <= 0) game.confetti.splice(i, 1);
-      }
+      for (let i = game.popups.length - 1; i >= 0; i--) if ((game.popups[i].life -= dt * 1.1) <= 0) game.popups.splice(i, 1);
+      for (let i = game.confetti.length - 1; i >= 0; i--) { const p = game.confetti[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.12; if ((p.life -= dt) <= 0) game.confetti.splice(i, 1); }
 
       const stepDur = 1 / GAME_CONFIG.STEPS_PER_SEC;
       game.stepAccum += dt;
-      while (game.stepAccum >= stepDur && game.state === 'PLAYING') {
-        game.stepAccum -= stepDur;
-        stepSimulation();
-      }
-
-      updateHud(false);
-      renderDefrag(now);
-      if (game.state === 'PLAYING') {
-        game.raf = requestAnimationFrame(gameLoop);
-      }
+      while (game.stepAccum >= stepDur && game.state === 'PLAYING') { game.stepAccum -= stepDur; stepSimulation(); }
+      updateHud(false); renderDefrag(now);
+      if (game.state === 'PLAYING') game.raf = requestAnimationFrame(gameLoop);
     }
 
     function renderDefrag(now = performance.now()) {
       const rect = el.defragCanvas.getBoundingClientRect();
-      const w = rect.width || 640;
-      const h = (w * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS;
-      const cw = w / GAME_CONFIG.COLS;
-      const ch = h / GAME_CONFIG.ROWS;
-
-      gCtx.fillStyle = '#1a1a16';
-      gCtx.fillRect(0, 0, w, h);
-
-      gCtx.strokeStyle = 'rgba(255, 207, 123, 0.14)';
-      gCtx.lineWidth = 1;
-      gCtx.beginPath();
-      for (let x = 0; x <= GAME_CONFIG.COLS; x++) {
-        gCtx.moveTo(x * cw, 0);
-        gCtx.lineTo(x * cw, h);
-      }
-      for (let y = 0; y <= GAME_CONFIG.ROWS; y++) {
-        gCtx.moveTo(0, y * ch);
-        gCtx.lineTo(w, y * ch);
-      }
+      const w = rect.width || 640, h = (w * 10) / 16, cw = w / 16, ch = h / 10;
+      gCtx.fillStyle = '#1a1a16'; gCtx.fillRect(0, 0, w, h);
+      gCtx.strokeStyle = 'rgba(255, 207, 123, 0.13)'; gCtx.lineWidth = 1; gCtx.beginPath();
+      for (let x = 0; x <= 16; x++) { gCtx.moveTo(x * cw, 0); gCtx.lineTo(x * cw, h); }
+      for (let y = 0; y <= 10; y++) { gCtx.moveTo(0, y * ch); gCtx.lineTo(w, y * ch); }
       gCtx.stroke();
 
-      const blinkOn = Math.floor(now / 220) % 2 === 0;
-      const healBlink = Math.floor(now / 150) % 2 === 0;
-      for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
-        for (let x = 0; x < GAME_CONFIG.COLS; x++) {
-          const idx = cellIdx(x, y);
-          const px = x * cw;
-          const py = y * ch;
-          if (game.walls[idx]) {
-            gCtx.fillStyle = '#666258';
-            gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
-          } else if (game.badState[idx] === 1) {
-            gCtx.fillStyle = blinkOn ? 'rgba(255, 90, 77, 0.45)' : 'rgba(255, 207, 123, 0.35)';
-            gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
-          } else if (game.badState[idx] === 2) {
-            const fading = game.badLife[idx] <= 1.0 && healBlink;
-            gCtx.fillStyle = fading ? 'rgba(255, 90, 77, 0.08)' : 'rgba(255, 90, 77, 0.25)';
-            gCtx.fillRect(px + 1, py + 1, cw - 2, ch - 2);
-            gCtx.strokeStyle = '#ff5a4d';
-            const shift = reducedMotion ? 0 : Math.floor((now / 180) % 4);
-            gCtx.beginPath();
-            gCtx.moveTo(px + 3 + shift, py + 3);
-            gCtx.lineTo(px + cw - 3, py + ch - 3);
-            gCtx.moveTo(px + cw - 3, py + 3);
-            gCtx.lineTo(px + 3, py + ch - 3);
-            gCtx.stroke();
-          }
+      const blink = Math.floor(now / 220) % 2 === 0;
+      for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) {
+        const idx = cellIdx(x, y), px = x * cw, py = y * ch;
+        if (game.walls[idx]) { gCtx.fillStyle = '#666258'; gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4); }
+        else if (game.badState[idx] === 1) { gCtx.fillStyle = blink ? 'rgba(255,90,77,0.45)' : 'rgba(255,207,123,0.3)'; gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4); }
+        else if (game.badState[idx] === 2) {
+          gCtx.fillStyle = (game.badLife[idx] <= 1 && blink) ? 'rgba(255,90,77,0.08)' : 'rgba(255,90,77,0.25)';
+          gCtx.fillRect(px + 1, py + 1, cw - 2, ch - 2);
+          gCtx.strokeStyle = '#ff5a4d'; gCtx.beginPath(); gCtx.moveTo(px + 3, py + 3); gCtx.lineTo(px + cw - 3, py + ch - 3); gCtx.moveTo(px + cw - 3, py + 3); gCtx.lineTo(px + 3, py + ch - 3); gCtx.stroke();
         }
       }
 
-      // Powerup
+      gCtx.font = `bold ${Math.max(11, Math.floor(ch * 0.52))}px monospace`;
+      gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
       if (game.powerup) {
-        const px = game.powerup.x * cw;
-        const py = game.powerup.y * ch;
-        gCtx.fillStyle = game.powerup.kind === 'COOLANT' ? '#5ad2c8' : game.powerup.kind === 'BOOST' ? '#ffcf7b' : '#f4f1e8';
-        gCtx.fillRect(px + 5, py + 5, cw - 10, ch - 10);
+        const px = game.powerup.x * cw, py = game.powerup.y * ch;
+        gCtx.fillStyle = game.powerup.kind === 'COOLANT' ? '#5ad2c8' : '#ffcf7b';
+        gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
+        gCtx.fillStyle = '#1a1a16';
+        gCtx.fillText(game.powerup.kind[0], px + cw / 2, py + ch / 2 + 1);
       }
 
-      // Fragments
-      gCtx.font = `bold ${Math.max(11, Math.floor(ch * 0.55))}px monospace`;
-      gCtx.textAlign = 'center';
-      gCtx.textBaseline = 'middle';
-      for (let i = 0; i < game.frags.length; i++) {
-        const f = game.frags[i];
+      for (const f of game.frags) {
         if (f.collected) continue;
-        const px = f.x * cw;
-        const py = f.y * ch;
-        const isNext = f.num === game.nextFrag;
-        gCtx.fillStyle = isNext ? '#9dff7a' : 'rgba(157, 255, 122, 0.52)';
+        const px = f.x * cw, py = f.y * ch, isNext = f.num === game.nextFrag;
+        gCtx.fillStyle = isNext ? '#9dff7a' : 'rgba(157, 255, 122, 0.5)';
         gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
         if (isNext || game.pulseActive > 0) {
-          const pulsePad = reducedMotion ? 1 : 1 + Math.sin(now * 0.008) * 1.5;
-          gCtx.strokeStyle = isNext ? '#ffcf7b' : '#9dff7a';
-          gCtx.lineWidth = isNext ? 2 : 1;
-          gCtx.strokeRect(px + pulsePad, py + pulsePad, cw - pulsePad * 2, ch - pulsePad * 2);
-          gCtx.lineWidth = 1;
+          const pad = reducedMotion ? 1 : 1 + Math.sin(now * 0.008) * 1.5;
+          gCtx.strokeStyle = isNext ? '#ffcf7b' : '#9dff7a'; gCtx.lineWidth = isNext ? 2 : 1;
+          gCtx.strokeRect(px + pad, py + pad, cw - pad * 2, ch - pad * 2); gCtx.lineWidth = 1;
         }
-        gCtx.fillStyle = '#1a1a16';
-        gCtx.fillText(String(f.num), px + cw / 2, py + ch / 2 + 1);
+        gCtx.fillStyle = '#1a1a16'; gCtx.fillText(String(f.num), px + cw / 2, py + ch / 2 + 1);
       }
 
-      // Crawlers
-      const wiggle = reducedMotion ? 0 : (Math.floor(now / 200) % 2 === 0 ? 1 : -1);
-      for (let i = 0; i < game.crawlers.length; i++) {
-        const c = game.crawlers[i];
-        const px = c.x * cw + wiggle;
-        const py = c.y * ch;
-        gCtx.fillStyle = c.stun > 0 ? '#666258' : '#0e0e0c';
-        gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-        gCtx.strokeStyle = game.freezeTimer > 0 ? '#f4f1e8' : '#9dff7a';
-        gCtx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
-        gCtx.fillStyle = game.freezeTimer > 0 ? '#f4f1e8' : '#9dff7a';
-        gCtx.fillRect(px + cw * 0.35, py + ch * 0.35, cw * 0.3, ch * 0.3);
-        if (Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y) <= 4 && c.stun <= 0) {
-          gCtx.fillStyle = '#ff5a4d';
-          gCtx.fillText('!', px + cw / 2, py - 4);
-        }
+      const wig = reducedMotion ? 0 : (Math.floor(now / 200) % 2 === 0 ? 1 : -1);
+      for (const c of game.crawlers) {
+        const px = c.x * cw + wig, py = c.y * ch;
+        gCtx.fillStyle = c.stun > 0 ? '#666258' : '#0e0e0c'; gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
+        gCtx.strokeStyle = '#9dff7a'; gCtx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
+        gCtx.fillStyle = '#9dff7a'; gCtx.fillRect(px + cw * 0.35, py + ch * 0.35, cw * 0.3, ch * 0.3);
+        if (Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y) <= 4 && c.stun <= 0) { gCtx.fillStyle = '#ff5a4d'; gCtx.fillText('!', px + cw / 2, py - 4); }
       }
 
-      // Trail
-      if (!reducedMotion) {
-        for (let i = 0; i < game.trail.length; i++) {
-          const t = game.trail[i];
-          gCtx.fillStyle = `rgba(255, 207, 123, ${0.32 - i * 0.05})`;
-          gCtx.fillRect(t.x * cw + 6, t.y * ch + 6, cw - 12, ch - 12);
-        }
+      if (!reducedMotion) for (let i = 0; i < game.trail.length; i++) {
+        gCtx.fillStyle = `rgba(255, 207, 123, ${0.32 - i * 0.05})`;
+        gCtx.fillRect(game.trail[i].x * cw + 6, game.trail[i].y * ch + 6, cw - 12, ch - 12);
       }
 
-      // Head
-      const showHead = game.invuln <= 0 || Math.floor(now / 180) % 2 === 0;
-      if (showHead) {
-        gCtx.fillStyle = '#ffcf7b';
-        gCtx.fillRect(game.head.x * cw + 3, game.head.y * ch + 3, cw - 6, ch - 6);
+      if (game.invuln <= 0 || Math.floor(now / 180) % 2 === 0) {
+        gCtx.fillStyle = '#ffcf7b'; gCtx.fillRect(game.head.x * cw + 3, game.head.y * ch + 3, cw - 6, ch - 6);
       }
-
-      // Floating popups
+      if (game.combo > 1 && game.comboTimer > 0) {
+        gCtx.fillStyle = '#ffcf7b'; gCtx.fillText(`x${game.combo}`, (game.head.x + 0.5) * cw, game.head.y * ch - 6);
+      }
+      if (game.introOverlay > 0 && game.state === 'PLAYING') {
+        gCtx.fillStyle = 'rgba(26,26,22,0.85)'; gCtx.fillRect(8, 6, w - 16, 24);
+        gCtx.fillStyle = '#9dff7a'; gCtx.font = 'bold 11px monospace';
+        gCtx.fillText('POWERUPS: [C] COOLANT clears red zones  |  [B] BOOST +4s & +1HP', w / 2, 18);
+      }
       gCtx.font = 'bold 11px monospace';
-      for (let i = 0; i < game.popups.length; i++) {
-        const p = game.popups[i];
-        gCtx.fillStyle = p.color;
-        gCtx.fillText(p.text, (p.x + 0.5) * cw, (p.y + 0.2) * ch - (1 - p.life) * 18);
-      }
+      for (const p of game.popups) { gCtx.fillStyle = p.color; gCtx.fillText(p.text, (p.x + 0.5) * cw, (p.y + 0.2) * ch - (1 - p.life) * 18); }
+      for (const p of game.confetti) { gCtx.fillStyle = p.color; gCtx.fillRect(p.x, p.y, 4, 4); }
+      if (game.hitFlash > 0 && !reducedMotion) { gCtx.fillStyle = 'rgba(255,90,77,0.3)'; gCtx.fillRect(0, 0, w, h); }
+      else if (game.pickupFlash > 0 && !reducedMotion) { gCtx.fillStyle = 'rgba(157,255,122,0.16)'; gCtx.fillRect(0, 0, w, h); }
 
-      // Confetti / sparkles
-      for (let i = 0; i < game.confetti.length; i++) {
-        const p = game.confetti[i];
-        gCtx.fillStyle = p.color;
-        gCtx.fillRect(p.x, p.y, 4, 4);
-      }
-
-      if (game.hitFlash > 0 && !reducedMotion) {
-        gCtx.fillStyle = 'rgba(255, 90, 77, 0.32)';
-        gCtx.fillRect(0, 0, w, h);
-      } else if (game.pickupFlash > 0 && !reducedMotion) {
-        gCtx.fillStyle = 'rgba(157, 255, 122, 0.18)';
-        gCtx.fillRect(0, 0, w, h);
-      }
-
-      // State Overlays
       if (game.state !== 'PLAYING') {
-        gCtx.fillStyle = 'rgba(26, 26, 22, 0.8)';
-        gCtx.fillRect(0, 0, w, h);
+        gCtx.fillStyle = 'rgba(26, 26, 22, 0.8)'; gCtx.fillRect(0, 0, w, h);
         gCtx.fillStyle = game.state === 'WON' ? '#9dff7a' : '#ffcf7b';
         gCtx.font = `bold ${Math.max(14, Math.floor(w * 0.032))}px monospace`;
-        const banner = game.state === 'IDLE'
-          ? 'CLICK TO PLAY'
-          : game.state === 'PAUSED'
-            ? 'PAUSED — CLICK OR PRESS START'
-            : game.state === 'ROUND_CLEAR'
-              ? `round cleared, you ate — ROUND ${game.round + 2} LOADING...`
-              : game.state === 'WON'
-                ? 'FILE RESTORED'
-                : game.failReason || 'HEAD CRASH';
-        gCtx.fillText(banner, w / 2, h / 2 - 10);
-        if (game.state === 'ROUND_CLEAR') {
-          gCtx.strokeStyle = '#9dff7a';
-          gCtx.strokeRect(w * 0.25, h / 2 + 12, w * 0.5, 12);
-          gCtx.fillStyle = '#9dff7a';
-          gCtx.fillRect(w * 0.25 + 2, h / 2 + 14, (w * 0.5 - 4) * (game.roundClearPct / 100), 8);
-        }
+        const b = game.state === 'IDLE' ? 'CLICK TO PLAY' : game.state === 'PAUSED' ? 'PAUSED' : game.state === 'ROUND_CLEAR' ? `ROUND ${game.round + 2} LOADING...` : game.state === 'WON' ? 'FILE RESTORED' : 'HEAD CRASH';
+        gCtx.fillText(b, w / 2, h / 2);
       }
     }
 
@@ -2998,108 +1465,45 @@
       game.heldDir = { dx, dy };
     }
 
-    // Monitor knobs & drifting dust
-    let brightIdx = 2;
-    let contrastIdx = 1;
-    const BRIGHT_VALS = [0.85, 0.95, 1, 1.08, 1.15];
-    const CONTRAST_VALS = [0.9, 1, 1.08, 1.15];
-
-    el.btnKnobBright.addEventListener('click', () => {
-      brightIdx = (brightIdx + 1) % BRIGHT_VALS.length;
-      document.documentElement.style.setProperty('--crt-bright', String(BRIGHT_VALS[brightIdx]));
-      playKeyTick();
-    });
-    el.btnKnobContrast.addEventListener('click', () => {
-      contrastIdx = (contrastIdx + 1) % CONTRAST_VALS.length;
-      document.documentElement.style.setProperty('--crt-contrast', String(CONTRAST_VALS[contrastIdx]));
-      playKeyTick();
-    });
-
-    function initDust() {
-      el.deskDust.replaceChildren();
-      if (reducedMotion) return;
-      for (let i = 0; i < 16; i++) {
-        const s = document.createElement('div');
-        s.className = 'dust-speck';
-        s.style.left = `${(i * 6.3) % 100}%`;
-        s.style.top = `${15 + ((i * 17) % 80)}%`;
-        s.style.animationDelay = `${(i * 0.9) % 12}s`;
-        el.deskDust.appendChild(s);
-      }
-    }
-    initDust();
-
-    el.btnDefragAssist.addEventListener('click', () => {
-      game.assist = !game.assist;
-      el.btnDefragAssist.textContent = `Assist: ${game.assist ? 'ON' : 'OFF'}`;
-      el.btnDefragAssist.setAttribute('aria-pressed', String(game.assist));
-      playKeyTick();
-    });
-    el.btnDefragZen.addEventListener('click', () => {
-      stopGameLoop();
-      game.state = 'IDLE';
-      startOrResumeGame(true);
-    });
-    el.btnDefragDaily.addEventListener('click', () => {
-      game.daily = !game.daily;
-      el.btnDefragDaily.textContent = game.daily ? 'Daily disk: ON' : 'Daily disk';
-      el.btnDefragDaily.setAttribute('aria-pressed', String(game.daily));
-      resetGameToIdle();
-      playKeyTick();
-    });
-
-    /* ======================================================================
-       EVENT LISTENERS (Mouse, Touch, Keyboard)
-       ====================================================================== */
-    el.btnSound.addEventListener('click', () => {
-      setSoundEnabled(!audio.enabled);
-    });
-
-    el.btnSkipBoot.addEventListener('click', finishBoot);
-    el.bootSection.addEventListener('click', (e) => {
-      if (e.target !== el.btnSkipBoot) finishBoot();
-    });
-
-    el.btnListFiles.addEventListener('click', () => {
-      playKeyTick();
-      renderTree(true);
-    });
-
-    // Defrag Panic Controls
-    el.btnDefragStart.addEventListener('click', () => {
-      if (game.state === 'PLAYING') pauseGame();
-      else startOrResumeGame();
-    });
-    el.defragCanvas.addEventListener('click', () => {
-      if (game.state !== 'PLAYING') startOrResumeGame();
-    });
-    el.defragCanvas.addEventListener('blur', () => {
-      if (game.state === 'PLAYING') pauseGame();
-    });
-    document.addEventListener('click', (e) => {
-      if (game.state === 'PLAYING' && !el.defragSection.contains(e.target)) {
-        pauseGame();
-      }
-    });
+    /* ==================== EVENTS ==================== */
     document.addEventListener('visibilitychange', () => {
+      document.body.classList.toggle('is-hidden-tab', document.hidden);
+      if (audio.ctx) {
+        if (document.hidden && audio.ctx.state === 'running') audio.ctx.suspend();
+        else if (!document.hidden && audio.enabled && audio.ctx.state === 'suspended') audio.ctx.resume();
+      }
       if (document.hidden && game.state === 'PLAYING') pauseGame();
     });
+
+    el.btnSound.addEventListener('click', () => setSoundEnabled(!audio.enabled));
+    el.btnSkipBoot.addEventListener('click', finishBoot);
+    el.bootSection.addEventListener('click', (e) => { if (e.target !== el.btnSkipBoot) finishBoot(); });
+    el.btnListFiles.addEventListener('click', () => { playKeyTick(); renderTree(); el.treeList.classList.toggle('hidden'); });
+    el.btnBack.addEventListener('click', () => window.history.back());
+    el.footerBackLink.addEventListener('click', (e) => { e.preventDefault(); window.history.back(); });
+
+    el.btnDefragStart.addEventListener('click', () => { if (game.state === 'PLAYING') pauseGame(); else startOrResumeGame(); });
+    el.defragCanvas.addEventListener('click', () => { if (game.state !== 'PLAYING') startOrResumeGame(); });
+    el.defragCanvas.addEventListener('blur', () => { if (game.state === 'PLAYING') pauseGame(); });
+    document.addEventListener('click', (e) => { if (game.state === 'PLAYING' && !el.defragSection.contains(e.target)) pauseGame(); });
     el.btnDefragPulse.addEventListener('click', triggerPulse);
     el.btnDpadPulse.addEventListener('click', triggerPulse);
-    el.btnDefragNew.addEventListener('click', () => {
-      game.attempt += 1;
+    el.btnDefragMode.addEventListener('click', () => {
+      game.modeIdx = (game.modeIdx + 1) % MODES.length;
+      el.btnDefragMode.textContent = `Mode: ${MODES[game.modeIdx]}`;
       resetGameToIdle();
-      startOrResumeGame();
-    });
-    el.btnDefragSkip.addEventListener('click', () => {
-      stopGameLoop();
-      game.state = 'IDLE';
-      el.defragStateBadge.textContent = 'SKIPPED';
-      unlockNote(3);
       playKeyTick();
     });
+    el.btnDefragSkip.addEventListener('click', () => {
+      stopGameLoop(); game.state = 'IDLE'; el.defragStateBadge.textContent = 'SKIPPED';
+      unlockedNotes.add(3); showRewardCard('Z'); playKeyTick();
+    });
 
-    document.querySelectorAll('.defrag-dpad [data-dir]').forEach((btn) => {
+    el.defragCanvas.addEventListener('touchstart', () => {
+      if (window.matchMedia('(pointer: coarse)').matches) el.defragDpad.classList.add('is-visible');
+    }, { once: true, passive: true });
+
+    document.querySelectorAll('#defrag-dpad [data-dir]').forEach((btn) => {
       btn.addEventListener('pointerdown', (e) => {
         e.preventDefault();
         const [dx, dy] = btn.dataset.dir.split(',').map(Number);
@@ -3107,7 +1511,6 @@
         queueMove(dx, dy);
       });
       btn.addEventListener('pointerup', () => { game.heldDir = null; });
-      btn.addEventListener('pointercancel', () => { game.heldDir = null; });
     });
 
     let swipeStart = null;
@@ -3115,109 +1518,48 @@
       if (e.touches[0]) swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
       if (game.state === 'PLAYING') e.preventDefault();
     }, { passive: false });
-    el.defragCanvas.addEventListener('touchmove', (e) => {
-      if (game.state === 'PLAYING') e.preventDefault();
-    }, { passive: false });
+    el.defragCanvas.addEventListener('touchmove', (e) => { if (game.state === 'PLAYING') e.preventDefault(); }, { passive: false });
     el.defragCanvas.addEventListener('touchend', (e) => {
       if (!swipeStart || !e.changedTouches[0]) return;
-      const dx = e.changedTouches[0].clientX - swipeStart.x;
-      const dy = e.changedTouches[0].clientY - swipeStart.y;
+      const dx = e.changedTouches[0].clientX - swipeStart.x, dy = e.changedTouches[0].clientY - swipeStart.y;
       swipeStart = null;
       if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
-      if (Math.abs(dx) > Math.abs(dy)) queueMove(dx > 0 ? 1 : -1, 0);
-      else queueMove(0, dy > 0 ? 1 : -1);
+      if (Math.abs(dx) > Math.abs(dy)) queueMove(dx > 0 ? 1 : -1, 0); else queueMove(0, dy > 0 ? 1 : -1);
     });
 
-    window.addEventListener('resize', resizeDefragCanvas);
-    window.addEventListener('orientationchange', resizeDefragCanvas);
-
-    el.btnBack.addEventListener('click', () => window.history.back());
-    el.footerBackLink.addEventListener('click', (e) => {
-      e.preventDefault();
-      window.history.back();
-    });
-
-    el.btnReboot.addEventListener('click', () => {
-      recovered = false;
-      holdProgress = 0;
-      holding = false;
-      el.corruptBadge.textContent = '[CORRUPT]';
-      el.corruptBadge.classList.remove('tag-ok');
-      el.btnRecover.disabled = false;
-      el.btnRecover.textContent = 'Try to recover (Hold R / Space)';
-      el.deckSection.classList.add('hidden');
-      el.certSection.classList.add('hidden');
-      updateProgressUI(0);
-      resetGameToIdle();
-      startBoot();
-    });
-
-    // Hold-to-recover mouse & touch
-    el.btnRecover.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      startHold();
-    });
+    el.btnRecover.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
     window.addEventListener('pointerup', stopHold);
     window.addEventListener('pointercancel', stopHold);
 
     el.btnCopyCert.addEventListener('click', async () => {
-      const summary = [
-        'INSERT DISK 404 — RECOVERY CERTIFICATE',
-        `Path: ${rawPath}`,
-        `Sector: ${seededSector} (0x194)`,
-        `Recovered: ${seededRecoveryPct}%`,
-        `Track: ${trackTitle}`
-      ].join('\n');
       try {
-        await navigator.clipboard.writeText(summary);
+        await navigator.clipboard.writeText(`INSERT DISK 404 | Path: ${rawPath} | Sector: ${seededSector} | Score: ${score}`);
         el.btnCopyCert.textContent = 'Copied!';
-        playTone(880, 0.08, 'square', 0.1);
         setTimeout(() => { el.btnCopyCert.textContent = 'Copy certificate'; }, 1500);
       } catch (_) {}
     });
 
-    el.btnReplayTrack.addEventListener('click', () => {
-      playNoiseBurst(0.18, 2200, 0.5);
-      addScore(50);
-      startPlaybackAndCertificate();
+    el.btnReboot.addEventListener('click', () => {
+      recovered = false; holdProgress = 0; holding = false;
+      el.btnRecover.disabled = false; el.btnRecover.textContent = 'Hold to recover [R]';
+      el.recoverLabel.textContent = 'SECTOR 0x194:'; el.rewardCard.classList.add('hidden');
+      updateHoldUI(0); resetGameToIdle(); startBoot();
     });
 
-    el.btnEqMode.addEventListener('click', () => {
-      eqMode = eqMode === 'bars' ? 'wave' : 'bars';
-      el.btnEqMode.textContent = `EQ: ${eqMode === 'bars' ? 'Bars' : 'Wave'}`;
-      playTone(680, 0.04, 'square', 0.16);
-    });
-
-    el.btnHelp.addEventListener('click', () => {
-      el.helpModal.classList.remove('hidden');
-      el.btnCloseHelp.focus();
-    });
+    el.btnHelp.addEventListener('click', () => { el.helpModal.classList.remove('hidden'); el.btnCloseHelp.focus(); });
     el.btnCloseHelp.addEventListener('click', () => el.helpModal.classList.add('hidden'));
+    window.addEventListener('resize', resizeDefragCanvas);
 
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let keyBuffer = [];
     document.addEventListener('keydown', (e) => {
-      // Track Konami / "HAX"
       keyBuffer.push(e.key);
       if (keyBuffer.length > 10) keyBuffer.shift();
-      const joined = keyBuffer.slice(-3).join('').toUpperCase();
-      if (joined === 'HAX' || keyBuffer.join(',') === KONAMI.join(',')) {
-        unlockEasterEgg();
-        keyBuffer = [];
+      if (keyBuffer.slice(-3).join('').toUpperCase() === 'HAX' || keyBuffer.join(',') === KONAMI.join(',')) {
+        addScore(100); announce('Secret unlocked'); keyBuffer = [];
       }
-
-      if (!bootDone) {
-        finishBoot();
-        return;
-      }
-
-      if (e.key === 'Escape') {
-        if (game.active) {
-          pauseGame();
-          return;
-        }
-        el.helpModal.classList.add('hidden');
-        return;
-      }
-
+      if (!bootDone) { finishBoot(); return; }
+      if (e.key === 'Escape') { if (game.active) pauseGame(); else el.helpModal.classList.add('hidden'); return; }
       if (game.active) {
         const gk = e.key.toLowerCase();
         if (e.key === 'ArrowUp' || gk === 'w') { e.preventDefault(); queueMove(0, -1); return; }
@@ -3227,40 +1569,21 @@
         if (gk === 'f') { e.preventDefault(); triggerPulse(); return; }
         if (gk === 'p') { e.preventDefault(); pauseGame(); return; }
       }
-
-      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
-        e.preventDefault();
-        el.helpModal.classList.toggle('hidden');
-        return;
-      }
-
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); el.helpModal.classList.toggle('hidden'); return; }
       const k = e.key.toLowerCase();
       if (k === 'm') setSoundEnabled(!audio.enabled);
       else if (k === 'h') window.location.assign('/');
       else if (k === 'b') window.history.back();
-      else if (k === 'l') renderTree(true);
-      else if (e.key === 'ArrowDown') { e.preventDefault(); updateSelection(selectedIndex + 1); }
-      else if (e.key === 'ArrowUp') { e.preventDefault(); updateSelection(selectedIndex - 1); }
-      else if (k === 'r' || ((e.key === ' ' || e.key === 'Enter') && document.activeElement === el.btnRecover)) {
-        e.preventDefault();
-        startHold();
-      } else if (e.key === 'Enter') {
-        const item = treeItems[selectedIndex];
-        if (item && item.kind === 'route') window.location.assign(item.path);
-        else if (item && item.kind === 'corrupt') el.btnRecover.focus();
-      }
+      else if (k === 'r') { e.preventDefault(); startHold(); }
+      else if (e.key === 'ArrowDown' && !el.treeList.classList.contains('hidden')) { e.preventDefault(); selectedTreeIdx = (selectedTreeIdx + 1) % rankedRoutes.length; renderTree(); }
+      else if (e.key === 'ArrowUp' && !el.treeList.classList.contains('hidden')) { e.preventDefault(); selectedTreeIdx = (selectedTreeIdx - 1 + rankedRoutes.length) % rankedRoutes.length; renderTree(); }
     });
-
     document.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
-      if (game.active && (e.key.startsWith('Arrow') || k === 'w' || k === 'a' || k === 's' || k === 'd')) {
-        game.heldDir = null;
-      }
-      if (k === 'r' || e.key === ' ' || e.key === 'Enter') stopHold();
+      if (game.active && (e.key.startsWith('Arrow') || k === 'w' || k === 'a' || k === 's' || k === 'd')) game.heldDir = null;
+      if (k === 'r') stopHold();
     });
 
-    // Start
-    renderNotes();
     resetGameToIdle();
     startBoot();
   })();

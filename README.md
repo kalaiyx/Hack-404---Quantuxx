@@ -119,13 +119,19 @@ Content-Type: text/html; charset=utf-8
 
 ---
 
-## DEFRAG PANIC Mini-Game (Controls, Assist Mode & Tuning)
+## DEFRAG PANIC Mini-Game (Controls, Modes & Tuning)
+
+### Structure (4 Focused Features)
+1. **BIOS Boot** — Skippable 3s max sequence with CRT power-on flash.
+2. **404 Hero & Compact Hold-to-Recover** — Surviving routes drawer + 16-segment recovery bar.
+3. **DEFRAG PANIC** — 16x10 canvas game directly under the hero (`Normal → Easy → Zen` mode toggle, `COOLANT` and `BOOST` power-ups, auto-assist after 2 losses, `skip game` link).
+4. **Win Reward Card** — Unified card with Rank (`S/A/B/C/Z`), Time, Score, 12s equalizer strip, `notes found 1/3..3/3`, and `Copy certificate`.
 
 ### Controls
-- **Move:** `WASD` or `Arrow Keys` (while game is active), swipe on canvas, or `52px` touch D-pad.
-- **Scan Pulse:** `F` or **Scan Pulse [F]** button (reveals all fragments in order, freezes corruption for 3s, pushes crawlers back 2 cells).
+- **Move:** `Arrows` or `WASD` (while game is active), swipe on canvas, or touch D-pad (appears on first touch).
+- **Scan Pulse:** `F` or **Scan Pulse [F]** button.
 - **Pause:** `P`, `Esc`, clicking outside the game panel, or switching tabs.
-- **Modes:** **Assist: ON/OFF** (auto-enables after 2 consecutive losses for `+1 HP`, slower crawlers, and longer telegraphs), **Zen mode** (no crawlers, no timer), and **Daily disk** (date-seeded layout).
+- **Other:** `R` (hold to recover), `M` (mute), `?` (help).
 
 ### `GAME_CONFIG` Tuning Table
 
