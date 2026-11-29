@@ -7,1370 +7,1102 @@
 <title>INSERT DISK 404 - Side B Recovery Utility</title>
 <!-- VERCEL 404: Place at project root; Vercel serves /404.html with HTTP 404 for unknown routes. -->
 <style>
-:root {
---crt-charcoal: #1a1a16;
---amber: #ffcf7b;
---amber-dim: rgba(255, 207, 123, 0.2);
---amber-soft: rgba(255, 207, 123, 0.72);
---bezel-ridge: #666258;
---inode-green: #9dff7a;
---inode-dim: rgba(157, 255, 122, 0.16);
---bad: #ff5a4d;
---coolant: #5ad2c8;
---glow-strength: 10px;
---scanline-alpha: 0.12;
---font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
-}
-*, *::before, *::after { box-sizing: border-box; }
-::selection { background: var(--amber); color: var(--crt-charcoal); }
-html, body {
-margin: 0;
-padding: 0;
-min-height: 100%;
-background: #070705;
-color: var(--amber);
-font-family: var(--font-mono);
-font-size: 15px;
-line-height: 1.5;
-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23ffcf7b' stroke='%231a1a16' d='M1 1l5 13 2-5 5-2z'/%3E%3C/svg%3E") 1 1, auto;
-}
-.hidden { display: none !important; }
-.sr-only {
-position: absolute;
-width: 1px;
-height: 1px;
-overflow: hidden;
-clip: rect(0, 0, 0, 0);
-white-space: nowrap;
-border: 0;
-}
-:focus-visible { outline: 2px solid var(--inode-green); outline-offset: 2px; }
-/* Dim Room & Monitor Shell */
-.bezel-wrap {
-min-height: 100vh;
-padding: 20px 14px;
-display: flex;
-justify-content: center;
-align-items: center;
-background:
-radial-gradient(ellipse 68% 55% at 50% 42%, rgba(255, 207, 123, 0.08) 0%, rgba(26, 26, 22, 0.25) 48%, rgba(6, 6, 5, 0.96) 100%),
-linear-gradient(180deg, #100f0c 0%, #070705 100%);
-}
-.room-noise {
-position: fixed;
-inset: 0;
-width: 100%;
-height: 100%;
-pointer-events: none;
-opacity: 0.04;
-z-index: 1;
-}
-.monitor-shell {
-width: 100%;
-max-width: 820px;
-padding: 16px 16px 10px;
-border-radius: 20px;
-border: 2px solid #4e4a40;
-background: linear-gradient(168deg, #3c3931 0%, #2b2923 58%, #1e1c18 100%);
-box-shadow: inset 0 2px 3px rgba(255, 240, 210, 0.08), 0 24px 60px rgba(0, 0, 0, 0.85);
-position: relative;
-z-index: 2;
-display: flex;
-flex-direction: column;
-gap: 10px;
-}
-.bezel-frame {
-width: 100%;
-border: 4px solid var(--bezel-ridge);
-border-radius: 18px;
-background: var(--crt-charcoal);
-display: flex;
-flex-direction: column;
-overflow: hidden;
-position: relative;
-text-shadow: 0 0 var(--glow-strength) var(--amber-dim);
-animation: crt-on 0.5s ease-out 1, degauss 1s ease-out 0.5s 1, crt-flicker 0.04s steps(2) infinite, tear-glitch 14s steps(1) infinite;
-}
-/* Glass reflection, barrel vignette & scanlines */
-.bezel-frame::before {
-content: "";
-pointer-events: none;
-position: absolute;
-inset: 0;
-background:
-linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 32%),
-radial-gradient(ellipse at center, transparent 60%, rgba(0, 0, 0, 0.55) 100%);
-z-index: 21;
-}
-.bezel-frame::after {
-content: "";
-pointer-events: none;
-position: absolute;
-inset: 0;
-background: repeating-linear-gradient(to bottom, transparent 0px, transparent 2px, rgba(0, 0, 0, var(--scanline-alpha)) 3px, rgba(0, 0, 0, var(--scanline-alpha)) 4px);
-z-index: 20;
-}
-.crt-rollbar {
-pointer-events: none;
-position: absolute;
-left: 0;
-right: 0;
-height: 44px;
-background: linear-gradient(to bottom, transparent, rgba(255, 207, 123, 0.04), transparent);
-z-index: 19;
-animation: crt-roll 9s linear infinite;
-}
-.static-burst {
-pointer-events: none;
-position: absolute;
-inset: 0;
-background: repeating-linear-gradient(0deg, rgba(255, 207, 123, 0.14) 0 2px, transparent 2px 5px);
-opacity: 0;
-z-index: 25;
-}
-.static-burst.is-active { opacity: 0.85; }
-@keyframes crt-on { 0% { transform: scaleY(0.02); opacity: 0.3; } 100% { transform: scaleY(1); opacity: 1; } }
-@keyframes degauss { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.01, 0.99); } 60% { transform: scale(0.995, 1.005); } }
-@keyframes crt-flicker { 0% { opacity: 0.985; } 100% { opacity: 1; } }
-@keyframes crt-roll { 0% { transform: translateY(-50px); } 100% { transform: translateY(720px); } }
-@keyframes tear-glitch { 0%, 98%, 100% { transform: translateX(0); } 99% { transform: translateX(3px); } }
-.monitor-chin {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 2px 10px 0;
-font-size: 11px;
-letter-spacing: 0.08em;
-color: #8f897b;
-flex-wrap: wrap;
-gap: 8px;
-}
-.leds { display: inline-flex; gap: 12px; align-items: center; }
-.led { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 5px; }
-.led-pwr { background: var(--inode-green); animation: led-pulse 3.2s ease-in-out infinite; }
-.led-hdd { background: #4a3d24; }
-.led-hdd.is-busy { background: var(--amber); }
-@keyframes led-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
-/* Title Bar */
-.title-bar {
-display: flex;
-align-items: center;
-justify-content: space-between;
-gap: 10px;
-padding: 10px 14px;
-border-bottom: 1px solid var(--bezel-ridge);
-background: rgba(0, 0, 0, 0.25);
-flex-wrap: wrap;
-}
-.title-left { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 200px; }
-.http-badge {
-background: var(--amber);
-color: var(--crt-charcoal);
-font-weight: 700;
-font-size: 12px;
-padding: 2px 6px;
-border-radius: 2px;
-flex-shrink: 0;
-}
-.floppy-ico {
-width: 13px;
-height: 14px;
-border: 1px solid var(--amber);
-position: relative;
-flex-shrink: 0;
-}
-.floppy-ico::before { content: ""; position: absolute; top: 0; left: 3px; width: 5px; height: 4px; background: var(--amber); }
-.path-display {
-color: var(--inode-green);
-font-size: 13px;
-overflow: hidden;
-text-overflow: ellipsis;
-white-space: nowrap;
-}
-.title-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.clock { font-size: 12px; color: var(--amber-soft); }
-/* Buttons */
-.btn, .nav-link {
-font-family: var(--font-mono);
-font-size: 13px;
-font-weight: 700;
-min-height: 44px;
-min-width: 44px;
-padding: 8px 12px;
-border: 1px solid var(--amber);
-border-radius: 3px;
-background: var(--crt-charcoal);
-color: var(--amber);
-cursor: inherit;
-text-decoration: none;
-display: inline-flex;
-align-items: center;
-justify-content: center;
-user-select: none;
-touch-action: manipulation;
-}
-.btn:hover, .nav-link:hover { background: var(--amber); color: var(--crt-charcoal); }
-.btn-sm { padding: 6px 10px; font-size: 12px; border-color: var(--bezel-ridge); }
-.btn-green { border-color: var(--inode-green); color: var(--inode-green); }
-.btn-green:hover { background: var(--inode-green); color: var(--crt-charcoal); }
-.dos-key {
-border: none;
-background: transparent;
-color: var(--amber);
-font-family: var(--font-mono);
-font-size: 15px;
-font-weight: 700;
-min-height: 44px;
-padding: 8px 12px;
-cursor: inherit;
-}
-.dos-key:hover { background: var(--amber); color: var(--crt-charcoal); }
-/* Main Content */
-.screen-body {
-padding: 24px 18px;
-min-height: 390px;
-display: flex;
-justify-content: center;
-align-items: center;
-}
-.center-panel {
-width: 100%;
-max-width: 720px;
-display: flex;
-flex-direction: column;
-gap: 14px;
-}
-.boot-lines { margin: 0 0 12px; padding: 0; list-style: none; line-height: 1.65; font-size: 14px; }
-.boot-lines li.ok { color: var(--inode-green); }
-.inv-err { display: inline-block; background: var(--amber); color: var(--crt-charcoal); font-weight: 700; padding: 2px 8px; }
-.ascii-wrap { position: relative; display: inline-block; }
-.ascii-404 {
-margin: 0;
-font-size: clamp(11px, 2.3vw, 15px);
-line-height: 1.15;
-color: var(--amber);
-text-shadow: -1px 0 rgba(255, 90, 77, 0.6), 1px 0 rgba(90, 210, 200, 0.5), 0 0 12px var(--amber-dim);
-}
-.ascii-ghost {
-position: absolute;
-inset: 0;
-transform: translate(2px, 1px);
-opacity: 0.08;
-pointer-events: none;
-}
-h1 { margin: 0; font-size: clamp(22px, 4vw, 28px); }
-.dim { color: var(--amber-soft); margin: 0; font-size: 13px; }
-.dos-dialog { text-align: center; padding: 10px 0; border-top: 1px dashed var(--bezel-ridge); border-bottom: 1px dashed var(--bezel-ridge); }
-.dos-actions { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-.dos-prompt { font-size: 14px; color: var(--inode-green); word-break: break-all; }
-.cursor-block {
-display: inline-block;
-width: 9px;
-height: 15px;
-background: var(--amber);
-vertical-align: text-bottom;
-animation: blink 1s steps(1) infinite;
-}
-@keyframes blink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
-.launcher-row { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 4px; }
-.launch-btn {
-background: none;
-border: 1px dashed var(--bezel-ridge);
-color: var(--amber);
-font-family: var(--font-mono);
-font-size: 13px;
-min-height: 44px;
-padding: 8px 12px;
-cursor: inherit;
-}
-.launch-btn:hover { border-color: var(--amber); background: var(--amber-dim); }
+:root{--crt-charcoal:#1a1a16;--amber:#ffcf7b;--amber-dim:rgba(255,207,123,0.2);--amber-soft:rgba(255,207,123,0.72);--bezel-ridge:#666258;--inode-green:#9dff7a;--inode-dim:rgba(157,255,122,0.16);--bad:#ff5a4d;--coolant:#5ad2c8;--lcd-bg:#a9bf8a;--lcd-ink:#1d2b1a;--lcd-off:rgba(29,43,26,0.10);--glow-strength:10px;--scanline-alpha:0.12;--font-mono:ui-monospace,"Cascadia Mono","Consolas","Courier New",monospace}
+*,*::before,*::after{box-sizing:border-box}
+::selection{background:var(--amber);color:var(--crt-charcoal)}
+html,body{margin:0;padding:0;min-height:100%;background:#070705;color:var(--amber);font-family:var(--font-mono);font-size:15px;line-height:1.5;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16'%3E%3Cpath fill='%23ffcf7b' stroke='%231a1a16' d='M1 1l5 13 2-5 5-2z'/%3E%3C/svg%3E") 1 1,auto}
+.hidden{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+:focus-visible{outline:2px solid var(--inode-green);outline-offset:2px}
+.bezel-wrap{min-height:100vh;padding:20px 14px;display:flex;justify-content:center;align-items:center;background:radial-gradient(ellipse 68% 55% at 50% 42%,rgba(255,207,123,0.08) 0%,rgba(26,26,22,0.25) 48%,rgba(6,6,5,0.96) 100%),linear-gradient(180deg,#100f0c 0%,#070705 100%)}
+.room-noise{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;opacity:.04;z-index:1}
+.monitor-shell{width:100%;max-width:820px;padding:16px 16px 10px;border-radius:20px;border:2px solid #4e4a40;background:linear-gradient(168deg,#3c3931 0%,#2b2923 58%,#1e1c18 100%);box-shadow:inset 0 2px 3px rgba(255,240,210,0.08),0 24px 60px rgba(0,0,0,0.85);position:relative;z-index:2;display:flex;flex-direction:column;gap:10px}
+.bezel-frame{width:100%;border:4px solid var(--bezel-ridge);border-radius:18px;background:var(--crt-charcoal);display:flex;flex-direction:column;overflow:hidden;position:relative;text-shadow:0 0 var(--glow-strength) var(--amber-dim);animation:crt-on .5s ease-out 1,degauss 1s ease-out .5s 1,crt-flicker .04s steps(2) infinite,tear-glitch 14s steps(1) infinite}
+.bezel-frame::before{content:"";pointer-events:none;position:absolute;inset:0;background:linear-gradient(135deg,rgba(255,255,255,0.05) 0%,transparent 32%),radial-gradient(ellipse at center,transparent 60%,rgba(0,0,0,0.55) 100%);z-index:21}
+.bezel-frame::after{content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(to bottom,transparent 0,transparent 2px,rgba(0,0,0,var(--scanline-alpha)) 3px,rgba(0,0,0,var(--scanline-alpha)) 4px);z-index:20}
+.crt-rollbar{pointer-events:none;position:absolute;left:0;right:0;height:44px;background:linear-gradient(to bottom,transparent,rgba(255,207,123,0.04),transparent);z-index:19;animation:crt-roll 9s linear infinite}
+.static-burst{pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(255,207,123,0.14) 0 2px,transparent 2px 5px);opacity:0;z-index:25}
+.static-burst.is-active{opacity:.85}
+@keyframes crt-on{0%{transform:scaleY(.02);opacity:.3}100%{transform:scaleY(1);opacity:1}}
+@keyframes degauss{0%,100%{transform:scale(1)}30%{transform:scale(1.01,.99)}60%{transform:scale(.995,1.005)}}
+@keyframes crt-flicker{0%{opacity:.985}100%{opacity:1}}
+@keyframes crt-roll{0%{transform:translateY(-50px)}100%{transform:translateY(720px)}}
+@keyframes tear-glitch{0%,98%,100%{transform:translateX(0)}99%{transform:translateX(3px)}}
+.monitor-chin{display:flex;justify-content:space-between;align-items:center;padding:2px 10px 0;font-size:11px;letter-spacing:.08em;color:#8f897b;flex-wrap:wrap;gap:8px}
+.leds{display:inline-flex;gap:12px;align-items:center}
+.led{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.led-pwr{background:var(--inode-green);animation:led-pulse 3.2s ease-in-out infinite}
+.led-hdd{background:#4a3d24}
+.led-hdd.is-busy{background:var(--amber)}
+@keyframes led-pulse{0%,100%{opacity:1}50%{opacity:.45}}
+.title-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bezel-ridge);background:rgba(0,0,0,0.25);flex-wrap:wrap}
+.title-left{display:flex;align-items:center;gap:8px;min-width:0;flex:1 1 200px}
+.http-badge{background:var(--amber);color:var(--crt-charcoal);font-weight:700;font-size:12px;padding:2px 6px;border-radius:2px;flex-shrink:0}
+.floppy-ico{width:13px;height:14px;border:1px solid var(--amber);position:relative;flex-shrink:0}
+.floppy-ico::before{content:"";position:absolute;top:0;left:3px;width:5px;height:4px;background:var(--amber)}
+.path-display{color:var(--inode-green);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.title-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.clock{font-size:12px;color:var(--amber-soft)}
+.btn,.nav-link{font-family:var(--font-mono);font-size:13px;font-weight:700;min-height:44px;min-width:44px;padding:8px 12px;border:1px solid var(--amber);border-radius:3px;background:var(--crt-charcoal);color:var(--amber);cursor:inherit;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;user-select:none;touch-action:manipulation}
+.btn:hover,.nav-link:hover{background:var(--amber);color:var(--crt-charcoal)}
+.btn-sm{padding:6px 10px;font-size:12px;border-color:var(--bezel-ridge)}
+.btn-green{border-color:var(--inode-green);color:var(--inode-green)}
+.btn-green:hover{background:var(--inode-green);color:var(--crt-charcoal)}
+.dos-key{border:none;background:transparent;color:var(--amber);font-family:var(--font-mono);font-size:15px;font-weight:700;min-height:44px;padding:8px 12px;cursor:inherit}
+.dos-key:hover{background:var(--amber);color:var(--crt-charcoal)}
+.screen-body{padding:24px 18px;min-height:390px;display:flex;justify-content:center;align-items:center}
+.center-panel{width:100%;max-width:720px;display:flex;flex-direction:column;gap:14px}
+.boot-lines{margin:0 0 12px;padding:0;list-style:none;line-height:1.65;font-size:14px}
+.boot-lines li.ok{color:var(--inode-green)}
+.inv-err{display:inline-block;background:var(--amber);color:var(--crt-charcoal);font-weight:700;padding:2px 8px}
+.ascii-wrap{position:relative;display:inline-block}
+.ascii-404{margin:0;font-size:clamp(11px,2.3vw,15px);line-height:1.15;color:var(--amber);text-shadow:-1px 0 rgba(255,90,77,0.6),1px 0 rgba(90,210,200,0.5),0 0 12px var(--amber-dim)}
+.ascii-ghost{position:absolute;inset:0;transform:translate(2px,1px);opacity:.08;pointer-events:none}
+h1{margin:0;font-size:clamp(22px,4vw,28px)}
+.dim{color:var(--amber-soft);margin:0;font-size:13px}
+.dos-dialog{text-align:center;padding:10px 0;border-top:1px dashed var(--bezel-ridge);border-bottom:1px dashed var(--bezel-ridge)}
+.dos-actions{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.dos-prompt{font-size:14px;color:var(--inode-green);word-break:break-all}
+.cursor-block{display:inline-block;width:9px;height:15px;background:var(--amber);vertical-align:text-bottom;animation:blink 1s steps(1) infinite}
+@keyframes blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+.launcher-row{display:flex;flex-wrap:wrap;gap:14px;margin-top:4px}
+.launch-btn{background:none;border:1px dashed var(--bezel-ridge);color:var(--amber);font-family:var(--font-mono);font-size:13px;min-height:44px;padding:8px 12px;cursor:inherit}
+.launch-btn:hover{border-color:var(--amber);background:var(--amber-dim)}
+
+/* Phone LCD Snake Shell */
+.snake-wrap{display:flex;flex-direction:column;align-items:center;gap:8px;margin:4px 0}
+.phone-shell{width:100%;max-width:420px;background:var(--crt-charcoal);border:3px solid var(--bezel-ridge);border-radius:16px;padding:10px 14px 12px;box-shadow:inset 0 0 12px rgba(0,0,0,0.7),0 4px 12px rgba(0,0,0,0.5);touch-action:none;display:flex;flex-direction:column;gap:8px;transition:max-height .18s steps(6)}
+.phone-shell.is-idle{max-height:110px}
+.phone-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;letter-spacing:.14em;color:#9d9686}
+.speaker-dots{letter-spacing:2px}
+.lcd-frame{position:relative;background:var(--lcd-bg);border:2px solid #303a2a;border-radius:4px;padding:4px;box-shadow:inset 0 2px 6px rgba(0,0,0,0.35);overflow:hidden}
+.lcd-frame::after{content:"";pointer-events:none;position:absolute;inset:0;background:repeating-linear-gradient(0deg,rgba(29,43,26,0.06) 0 1px,transparent 1px 4px),repeating-linear-gradient(90deg,rgba(29,43,26,0.06) 0 1px,transparent 1px 4px)}
+.snake-canvas{display:block;width:100%;aspect-ratio:84 / 48;image-rendering:pixelated;image-rendering:crisp-edges}
+.skip-link{background:none;border:none;color:var(--amber-soft);font-family:var(--font-mono);font-size:12px;text-decoration:underline;padding:4px 0;cursor:inherit;min-height:44px;display:inline-flex;align-items:center}
+.reward-card{width:100%;border:1px solid var(--inode-green);background:var(--inode-dim);padding:12px;border-radius:4px;display:flex;flex-direction:column;gap:8px}
+
 /* Retro Windows */
-.win-backdrop {
-position: fixed;
-inset: 0;
-background: rgba(0, 0, 0, 0.78);
-z-index: 40;
-display: flex;
-align-items: center;
-justify-content: center;
-padding: 12px;
-}
-.retro-win {
-width: 100%;
-max-width: 680px;
-max-height: 92vh;
-overflow-y: auto;
-background: var(--crt-charcoal);
-border: 2px solid var(--amber);
-box-shadow: 6px 6px 0 #000;
-animation: win-open 0.12s steps(3) 1;
-}
-.retro-win.is-sm { max-width: 440px; }
-@keyframes win-open { 0% { transform: scale(0.92); opacity: 0.4; } 100% { transform: scale(1); opacity: 1; } }
-.win-bar {
-display: flex;
-justify-content: space-between;
-align-items: center;
-padding: 6px 12px;
-background: var(--amber);
-color: var(--crt-charcoal);
-font-weight: 700;
-font-size: 13px;
-}
-.win-close {
-background: var(--crt-charcoal);
-color: var(--amber);
-border: 1px solid var(--crt-charcoal);
-font-family: var(--font-mono);
-font-weight: 700;
-min-width: 44px;
-min-height: 44px;
-cursor: inherit;
-}
-.win-body { padding: 14px; display: flex; flex-direction: column; gap: 12px; }
-.defrag-hud { font-size: 12px; font-weight: 700; padding: 6px 10px; background: rgba(0, 0, 0, 0.35); overflow-x: auto; white-space: nowrap; }
-.defrag-canvas { display: block; width: 100%; aspect-ratio: 16 / 10; border: 2px solid var(--bezel-ridge); background: var(--crt-charcoal); }
-.defrag-canvas.is-active { border-color: var(--amber); }
-.defrag-canvas.is-shake { transform: translate(3px, -2px); }
-.defrag-dpad { display: none; grid-template-columns: repeat(3, 52px); gap: 6px; }
-.defrag-dpad.is-visible { display: grid; }
-.defrag-dpad .btn { width: 52px; min-height: 52px; padding: 4px; }
-.progress-segments { display: grid; grid-template-columns: repeat(16, 1fr); gap: 3px; padding: 4px; border: 1px solid var(--bezel-ridge); }
-.seg { height: 14px; background: rgba(255, 207, 123, 0.12); }
-.seg.filled { background: var(--amber); }
-.seg.done { background: var(--inode-green); }
-.eq-canvas { width: 100%; height: 40px; border: 1px solid var(--bezel-ridge); background: var(--crt-charcoal); display: block; }
-.action-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.skip-link { background: none; border: none; color: var(--amber-soft); font-family: var(--font-mono); font-size: 12px; text-decoration: underline; padding: 4px 0; cursor: inherit; align-self: flex-start; }
-.footer-bar {
-padding: 8px 14px;
-border-top: 1px solid var(--bezel-ridge);
-font-size: 12px;
-color: var(--amber-soft);
-text-align: center;
-}
-body.is-hidden-tab *, body.is-hidden-tab *::before, body.is-hidden-tab *::after { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) {
-.bezel-frame, .crt-rollbar, .led-pwr, .cursor-block, .retro-win { animation: none !important; }
-.crt-rollbar { display: none !important; }
-.defrag-canvas.is-shake { transform: none !important; }
-}
-@media (max-width: 640px) {
-.bezel-wrap { padding: 6px; }
-.monitor-shell { padding: 10px 10px 8px; }
-.screen-body { padding: 16px 12px; }
-}
+.win-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.78);z-index:40;display:flex;align-items:center;justify-content:center;padding:12px}
+.retro-win{width:100%;max-width:440px;max-height:92vh;overflow-y:auto;background:var(--crt-charcoal);border:2px solid var(--amber);box-shadow:6px 6px 0 #000;animation:win-open .12s steps(3) 1}
+@keyframes win-open{0%{transform:scale(.92);opacity:.4}100%{transform:scale(1);opacity:1}}
+.win-bar{display:flex;justify-content:space-between;align-items:center;padding:6px 12px;background:var(--amber);color:var(--crt-charcoal);font-weight:700;font-size:13px}
+.win-close{background:var(--crt-charcoal);color:var(--amber);border:1px solid var(--crt-charcoal);font-family:var(--font-mono);font-weight:700;min-width:44px;min-height:44px;cursor:inherit}
+.win-body{padding:14px;display:flex;flex-direction:column;gap:12px}
+.progress-segments{display:grid;grid-template-columns:repeat(16,1fr);gap:3px;padding:4px;border:1px solid var(--bezel-ridge)}
+.seg{height:14px;background:rgba(255,207,123,0.12)}
+.seg.filled{background:var(--amber)}
+.seg.done{background:var(--inode-green)}
+.eq-canvas{width:100%;height:40px;border:1px solid var(--bezel-ridge);background:var(--crt-charcoal);display:block}
+.action-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.footer-bar{padding:8px 14px;border-top:1px solid var(--bezel-ridge);font-size:12px;color:var(--amber-soft);text-align:center}
+body.is-hidden-tab *,body.is-hidden-tab *::before,body.is-hidden-tab *::after{animation-play-state:paused!important}
+@media (prefers-reduced-motion:reduce){.bezel-frame,.crt-rollbar,.led-pwr,.cursor-block,.retro-win{animation:none!important}.crt-rollbar{display:none!important}.phone-shell{transition:none!important}}
+@media (max-width:640px){.bezel-wrap{padding:6px}.monitor-shell{padding:10px 10px 8px}.screen-body{padding:16px 12px}}
 </style>
 </head>
 <body>
 <noscript>
-<div style="padding:20px;background:#1a1a16;color:#ffcf7b;font-family:monospace;">
-<h1>File not found</h1>
-<p>The page you asked for is missing from this disk.</p>
-<p><a href="/" style="color:#9dff7a;">[A]bort to Home ↗</a></p>
-</div>
+  <div style="padding:20px;background:#1a1a16;color:#ffcf7b;font-family:monospace;">
+    <h1>File not found</h1>
+    <p>The page you asked for is missing from this disk.</p>
+    <p><a href="/" style="color:#9dff7a;">[A]bort to Home ↗</a></p>
+  </div>
 </noscript>
+
 <div class="bezel-wrap">
-<svg class="room-noise" aria-hidden="true">
-<filter id="crt-noise"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch" /></filter>
-<rect width="100%" height="100%" filter="url(#crt-noise)" />
-</svg>
-<div class="monitor-shell">
-<div id="bezel-frame" class="bezel-frame">
-<div class="crt-rollbar" aria-hidden="true"></div>
-<div id="static-burst" class="static-burst" aria-hidden="true"></div>
-<header class="title-bar">
-<div class="title-left">
-<span class="http-badge">HTTP 404</span>
-<span class="floppy-ico" aria-hidden="true"></span>
-<span id="title-path" class="path-display" title="">/</span>
-</div>
-<div class="title-right">
-<span id="clock" class="clock" aria-hidden="true">12:00 AM</span>
-<button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false" aria-label="Sound toggle">SOUND: OFF</button>
-<button type="button" id="btn-help" class="btn btn-sm">HELP</button>
-</div>
-</header>
-<main class="screen-body">
-<div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
-<!-- BOOT -->
-<section id="boot-section" class="center-panel" aria-label="BIOS Boot">
-<div class="dim">AMBER-BIOS (C) 1997 SIDE B SYSTEMS // <span id="boot-mem">0K</span> / 640K</div>
-<ul id="boot-lines" class="boot-lines"></ul>
-<div id="boot-err" class="inv-err hidden">ERR 0x194 SECTOR NOT FOUND — FILE NOT FOUND</div>
-<div class="action-row">
-<button type="button" id="btn-skip-boot" class="btn btn-sm">Skip boot [Any key]</button>
-</div>
-</section>
-<!-- MINIMAL MAIN SCREEN -->
-<section id="main-panel" class="center-panel hidden" aria-label="404 Error">
-<div class="ascii-wrap" aria-hidden="true">
-<pre class="ascii-404"> ██╗  ██╗ ██████╗ ██╗  ██╗
+  <svg class="room-noise" aria-hidden="true">
+    <filter id="crt-noise"><feTurbulence type="fractalNoise" baseFrequency="0.85" numOctaves="2" stitchTiles="stitch"/></filter>
+    <rect width="100%" height="100%" filter="url(#crt-noise)"/>
+  </svg>
+
+  <div id="monitor-shell" class="monitor-shell">
+    <div id="bezel-frame" class="bezel-frame">
+      <div class="crt-rollbar" aria-hidden="true"></div>
+      <div id="static-burst" class="static-burst" aria-hidden="true"></div>
+
+      <header class="title-bar">
+        <div class="title-left">
+          <span class="http-badge">HTTP 404</span>
+          <span class="floppy-ico" aria-hidden="true"></span>
+          <span id="title-path" class="path-display" title="">/</span>
+        </div>
+        <div class="title-right">
+          <span id="clock" class="clock" aria-hidden="true">12:00 AM</span>
+          <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false" aria-label="Sound toggle">SOUND: OFF</button>
+          <button type="button" id="btn-help" class="btn btn-sm">HELP</button>
+        </div>
+      </header>
+
+      <main class="screen-body">
+        <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- BOOT -->
+        <section id="boot-section" class="center-panel" aria-label="BIOS Boot">
+          <div class="dim">AMBER-BIOS (C) 1997 SIDE B SYSTEMS // <span id="boot-mem">0K</span> / 640K</div>
+          <ul id="boot-lines" class="boot-lines"></ul>
+          <div id="boot-err" class="inv-err hidden">ERR 0x194 SECTOR NOT FOUND — FILE NOT FOUND</div>
+          <div class="action-row">
+            <button type="button" id="btn-skip-boot" class="btn btn-sm">Skip boot [Any key]</button>
+          </div>
+        </section>
+
+        <!-- MINIMAL MAIN SCREEN -->
+        <section id="main-panel" class="center-panel hidden" aria-label="404 Error">
+          <div class="ascii-wrap" aria-hidden="true">
+<pre class="ascii-404">██╗  ██╗ ██████╗ ██╗  ██╗
 ██║  ██║██╔═████╗██║  ██║
 ███████║██║██╔██║███████║
 ╚════██║████╔╝██║╚════██║
-██║╚██████╔╝     ██║
-╚═╝ ╚═════╝      ╚═╝</pre>
-<pre class="ascii-404 ascii-ghost"> ██╗  ██╗ ██████╗ ██╗  ██╗
+     ██║╚██████╔╝     ██║
+     ╚═╝ ╚═════╝      ╚═╝</pre>
+<pre class="ascii-404 ascii-ghost">██╗  ██╗ ██████╗ ██╗  ██╗
 ██║  ██║██╔═████╗██║  ██║
 ███████║██║██╔██║███████║
 ╚════██║████╔╝██║╚════██║
-██║╚██████╔╝     ██║
-╚═╝ ╚═════╝      ╚═╝</pre>
+     ██║╚██████╔╝     ██║
+     ╚═╝ ╚═════╝      ╚═╝</pre>
+          </div>
+
+          <h1>File not found</h1>
+          <p id="typed-line" class="dim"></p>
+          <p class="dim">This page ghosted you. Not your fault. <span id="err-code"></span></p>
+          <p id="did-you-mean" class="dim hidden"></p>
+
+          <div class="dos-dialog">
+            <div style="margin-bottom:6px;">Abort, Retry, Fail?</div>
+            <div class="dos-actions">
+              <button type="button" id="btn-abort" class="dos-key">[A]bort</button>
+              <button type="button" id="btn-retry" class="dos-key">[R]etry</button>
+              <button type="button" id="btn-fail" class="dos-key">[F]ail</button>
+            </div>
+          </div>
+
+          <div class="dos-prompt">
+            <span id="prompt-cmd">C:\SIDE_B&gt; open /</span> <span class="cursor-block" aria-hidden="true"></span>
+          </div>
+          <p id="note1-line" class="dim hidden">NOTE1: I swear I clicked Save before the breaker tripped.</p>
+          <p id="egg-line" class="dim hidden" style="color:var(--inode-green);"></p>
+
+          <!-- SNAKE DINO-STYLE LCD -->
+          <section id="snake-wrap" class="snake-wrap" aria-label="Snake mini-game">
+            <div id="phone-shell" class="phone-shell is-idle" tabindex="0" role="group" aria-label="Snake game. Press Space or tap to play.">
+              <div class="phone-top" aria-hidden="true">
+                <span>SNAKE</span>
+                <span class="speaker-dots">• • • • •</span>
+              </div>
+              <div class="lcd-frame">
+                <canvas id="snake-canvas" class="snake-canvas" width="84" height="48" role="img" aria-label="Snake LCD display"></canvas>
+              </div>
+            </div>
+            <p id="snake-caption" class="dim">tap, swipe or press space</p>
+            <div id="snake-sr" class="sr-only" aria-live="polite"></div>
+            <button type="button" id="btn-snake-skip" class="skip-link">skip game</button>
+
+            <div id="reward-card" class="reward-card hidden">
+              <div style="color:var(--inode-green);font-weight:700;">
+                FILE RESTORED — RANK <span id="cert-rank">A</span> | <span id="cert-time">00:00</span> | SCORE <span id="cert-score">0</span> | <span id="reward-notes">notes found 1/3</span>
+              </div>
+              <canvas id="eq-canvas" class="eq-canvas" width="560" height="40" aria-label="Recovered track equalizer"></canvas>
+              <p id="notes-text" class="dim" style="white-space:pre-line;"></p>
+              <div class="action-row">
+                <button type="button" id="btn-copy-cert" class="btn btn-green btn-sm">Copy certificate</button>
+                <a href="/" class="nav-link btn-sm">Take me home ↗</a>
+              </div>
+            </div>
+          </section>
+
+          <div class="launcher-row">
+            <button type="button" id="launch-recover" class="launch-btn">[ H ] hold to recover sector</button>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer-bar">(C) 1997 SIDE B SYSTEMS &nbsp; MEM 640K OK</footer>
+    </div>
+
+    <div class="monitor-chin" aria-hidden="true">
+      <span>Please insert disk 404 in drive A:</span>
+      <span class="leds">
+        <span><span class="led led-pwr"></span>PWR</span>
+        <span><span id="hdd-led" class="led led-hdd"></span>HDD</span>
+      </span>
+    </div>
+  </div>
 </div>
-<h1>File not found</h1>
-<p id="typed-line" class="dim"></p>
-<p class="dim">This page ghosted you. Not your fault. <span id="err-code"></span></p>
-<p id="did-you-mean" class="dim hidden"></p>
-<div class="dos-dialog">
-<div style="margin-bottom:6px;">Abort, Retry, Fail?</div>
-<div class="dos-actions">
-<button type="button" id="btn-abort" class="dos-key">[A]bort</button>
-<button type="button" id="btn-retry" class="dos-key">[R]etry</button>
-<button type="button" id="btn-fail" class="dos-key">[F]ail</button>
-</div>
-</div>
-<div class="dos-prompt">
-<span id="prompt-cmd">C:\SIDE_B&gt; open /</span> <span class="cursor-block" aria-hidden="true"></span>
-</div>
-<p id="note1-line" class="dim hidden">NOTE1: I swear I clicked Save before the breaker tripped.</p>
-<p id="egg-line" class="dim hidden" style="color:var(--inode-green);"></p>
-<div class="launcher-row">
-<button type="button" id="launch-defrag" class="launch-btn">[ P ] play DEFRAG.EXE</button>
-<button type="button" id="launch-recover" class="launch-btn">[ H ] hold to recover sector</button>
-</div>
-</section>
-</main>
-<footer class="footer-bar">(C) 1997 SIDE B SYSTEMS &nbsp; MEM 640K OK</footer>
-</div>
-<div class="monitor-chin" aria-hidden="true">
-<span>Please insert disk 404 in drive A:</span>
-<span class="leds">
-<span><span class="led led-pwr"></span>PWR</span>
-<span><span id="hdd-led" class="led led-hdd"></span>HDD</span>
-</span>
-</div>
-</div>
-</div>
-<!-- WINDOW A: DEFRAG.EXE -->
-<div id="win-defrag" class="win-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-defrag-title">
-<div class="retro-win">
-<div class="win-bar">
-<span id="win-defrag-title">DEFRAG.EXE — SECTOR REPAIR</span>
-<button type="button" id="close-defrag" class="win-close" aria-label="Close DEFRAG.EXE">[X]</button>
-</div>
-<div class="win-body">
-<p id="defrag-msg" class="dim">Grab fragments 1 to 5 in order. Dodge red zones. Press F for Scan Pulse.</p>
-<div id="defrag-hud" class="defrag-hud" aria-hidden="true">R1/3 | 1:15 | 0/5 | HP ||||| | PULSE</div>
-<canvas id="defrag-canvas" class="defrag-canvas" tabindex="0" aria-label="Defrag Panic 16 by 10 board"></canvas>
-<div id="defrag-sr" class="sr-only" aria-live="off"></div>
-<div id="defrag-dpad" class="defrag-dpad" aria-label="Touch D-pad">
-<span></span><button type="button" class="btn btn-sm" data-dir="0,-1" aria-label="Up">↑</button><span></span>
-<button type="button" class="btn btn-sm" data-dir="-1,0" aria-label="Left">←</button>
-<button type="button" id="btn-dpad-pulse" class="btn btn-sm btn-green" aria-label="Pulse">F</button>
-<button type="button" class="btn btn-sm" data-dir="1,0" aria-label="Right">→</button>
-<span></span><button type="button" class="btn btn-sm" data-dir="0,1" aria-label="Down">↓</button><span></span>
-</div>
-<div class="action-row">
-<button type="button" id="btn-defrag-start" class="btn">Start run</button>
-<button type="button" id="btn-defrag-pulse" class="btn btn-green">Pulse [F]</button>
-<button type="button" id="btn-defrag-mode" class="btn btn-sm">Mode: Normal</button>
-</div>
-<button type="button" id="btn-defrag-skip" class="skip-link">skip game</button>
-<div id="assist-toast" class="dim hidden" style="color:var(--inode-green);">assist on, you got this</div>
-<!-- Reward Card inside DEFRAG window -->
-<div id="reward-card" class="hidden" style="border-top:1px dashed var(--inode-green);padding-top:12px;">
-<div style="color:var(--inode-green);font-weight:700;margin-bottom:6px;">
-FILE RESTORED — RANK <span id="cert-rank">A</span> | <span id="cert-time">00:00</span> | SCORE <span id="cert-score">0</span> | <span id="reward-notes">notes found 1/3</span>
-</div>
-<canvas id="eq-canvas" class="eq-canvas" width="560" height="40" aria-label="Recovered track equalizer"></canvas>
-<p id="notes-text" class="dim" style="white-space:pre-line;margin:8px 0;"></p>
-<div class="action-row">
-<button type="button" id="btn-copy-cert" class="btn btn-green btn-sm">Copy certificate</button>
-<a href="/" class="nav-link btn-sm">Take me home ↗</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-<!-- WINDOW B: RECOVER.EXE -->
+
+<!-- RECOVER.EXE WINDOW -->
 <div id="win-recover" class="win-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-recover-title">
-<div class="retro-win is-sm">
-<div class="win-bar">
-<span id="win-recover-title">RECOVER.EXE — SECTOR 0x194</span>
-<button type="button" id="close-recover" class="win-close" aria-label="Close RECOVER.EXE">[X]</button>
+  <div class="retro-win">
+    <div class="win-bar">
+      <span id="win-recover-title">RECOVER.EXE — SECTOR 0x194</span>
+      <button type="button" id="close-recover" class="win-close" aria-label="Close RECOVER.EXE">[X]</button>
+    </div>
+    <div class="win-body">
+      <p id="recover-status" class="dim">Hold button or [R] to rebuild sector.</p>
+      <div id="progress-segments" class="progress-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
+      <div class="action-row">
+        <button type="button" id="btn-recover-hold" class="btn">Hold to recover</button>
+      </div>
+    </div>
+  </div>
 </div>
-<div class="win-body">
-<p id="recover-status" class="dim">Hold button or [R] to rebuild sector.</p>
-<div id="progress-segments" class="progress-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></div>
-<div class="action-row">
-<button type="button" id="btn-recover-hold" class="btn">Hold to recover</button>
-</div>
-</div>
-</div>
-</div>
+
 <!-- HELP WINDOW -->
 <div id="win-help" class="win-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="win-help-title">
-<div class="retro-win is-sm">
-<div class="win-bar">
-<span id="win-help-title">HELP.TXT</span>
-<button type="button" id="close-help" class="win-close" aria-label="Close HELP">[X]</button>
+  <div class="retro-win">
+    <div class="win-bar">
+      <span id="win-help-title">HELP.TXT</span>
+      <button type="button" id="close-help" class="win-close" aria-label="Close HELP">[X]</button>
+    </div>
+    <div class="win-body">
+      <ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;">
+        <li><strong>Space / tap / swipe</strong> — start Snake</li>
+        <li><strong>Arrows / WASD / swipe</strong> — steer</li>
+        <li><strong>P / Esc</strong> — pause</li>
+        <li><strong>A / R / F / H</strong> — only when not playing</li>
+      </ul>
+      <div class="action-row">
+        <button type="button" id="btn-reboot" class="btn btn-sm">Reboot system</button>
+      </div>
+    </div>
+  </div>
 </div>
-<div class="win-body">
-<ul style="margin:0;padding-left:18px;font-size:13px;line-height:1.7;">
-<li><strong>A / R / F</strong> — Abort (Home), Retry (Reload), Fail (Back)</li>
-<li><strong>P / H</strong> — Open DEFRAG.EXE or RECOVER.EXE</li>
-<li><strong>Arrows / WASD / F</strong> — Move &amp; Pulse inside DEFRAG.EXE</li>
-<li><strong>Esc</strong> — Close active window</li>
-</ul>
-<div class="action-row">
-<button type="button" id="btn-reboot" class="btn btn-sm">Reboot system</button>
-</div>
-</div>
-</div>
-</div>
+
 <script>
 (() => {
-'use strict';
-const ROUTES = ['/', '/about', '/projects', '/blog', '/contact'];
-const NOTES = [
-'NOTE1: I swear I clicked Save before the breaker tripped.',
-'NOTE2: Half the mixtape survived; sector 0x194 is still warm.',
-'NOTE3: Side B cleared. Thanks for rescuing the last track!'
-];
-function fnv1a(s) {
-let h = 0x811c9dc5;
-for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
-return h >>> 0;
-}
-function mulberry32(seed) {
-let a = seed >>> 0;
-return () => {
-a |= 0; a = (a + 0x6d2b79f5) | 0;
-let t = Math.imul(a ^ (a >>> 15), 1 | a);
-t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
-return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-};
-}
-function lev(a, b) {
-const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
-for (let j = 1; j <= b.length; j++) dp[0][j] = j;
-for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
-dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
-}
-return dp[a.length][b.length];
-}
-const rawPath = window.location.pathname || '/404';
-const rand = mulberry32(fnv1a(rawPath));
-const seededSector = '0x' + (0x100 + Math.floor(rand() * 0x8ff)).toString(16).toUpperCase();
-const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-const el = {
-titlePath: document.getElementById('title-path'),
-clock: document.getElementById('clock'),
-btnSound: document.getElementById('btn-sound'),
-btnHelp: document.getElementById('btn-help'),
-staticBurst: document.getElementById('static-burst'),
-hddLed: document.getElementById('hdd-led'),
-srStatus: document.getElementById('sr-status'),
-bootSection: document.getElementById('boot-section'),
-bootMem: document.getElementById('boot-mem'),
-bootLines: document.getElementById('boot-lines'),
-bootErr: document.getElementById('boot-err'),
-btnSkipBoot: document.getElementById('btn-skip-boot'),
-mainPanel: document.getElementById('main-panel'),
-typedLine: document.getElementById('typed-line'),
-errCode: document.getElementById('err-code'),
-didYouMean: document.getElementById('did-you-mean'),
-promptCmd: document.getElementById('prompt-cmd'),
-note1Line: document.getElementById('note1-line'),
-eggLine: document.getElementById('egg-line'),
-btnAbort: document.getElementById('btn-abort'),
-btnRetry: document.getElementById('btn-retry'),
-btnFail: document.getElementById('btn-fail'),
-launchDefrag: document.getElementById('launch-defrag'),
-launchRecover: document.getElementById('launch-recover'),
-winDefrag: document.getElementById('win-defrag'),
-closeDefrag: document.getElementById('close-defrag'),
-defragMsg: document.getElementById('defrag-msg'),
-defragHud: document.getElementById('defrag-hud'),
-defragCanvas: document.getElementById('defrag-canvas'),
-defragSr: document.getElementById('defrag-sr'),
-defragDpad: document.getElementById('defrag-dpad'),
-btnDefragStart: document.getElementById('btn-defrag-start'),
-btnDefragPulse: document.getElementById('btn-defrag-pulse'),
-btnDpadPulse: document.getElementById('btn-dpad-pulse'),
-btnDefragMode: document.getElementById('btn-defrag-mode'),
-btnDefragSkip: document.getElementById('btn-defrag-skip'),
-assistToast: document.getElementById('assist-toast'),
-rewardCard: document.getElementById('reward-card'),
-certRank: document.getElementById('cert-rank'),
-certTime: document.getElementById('cert-time'),
-certScore: document.getElementById('cert-score'),
-rewardNotes: document.getElementById('reward-notes'),
-eqCanvas: document.getElementById('eq-canvas'),
-notesText: document.getElementById('notes-text'),
-btnCopyCert: document.getElementById('btn-copy-cert'),
-winRecover: document.getElementById('win-recover'),
-closeRecover: document.getElementById('close-recover'),
-recoverStatus: document.getElementById('recover-status'),
-progressSegments: document.getElementById('progress-segments'),
-btnRecoverHold: document.getElementById('btn-recover-hold'),
-winHelp: document.getElementById('win-help'),
-closeHelp: document.getElementById('close-help'),
-btnReboot: document.getElementById('btn-reboot')
-};
-/* ==================== SOUND ENGINE (3 BUSES + AMBIENT) ==================== */
-const AC = window.AudioContext || window.webkitAudioContext;
-const SOUND_LEVELS = ['OFF', 'LOW', 'ON'];
-const SOUND_GAINS = [0, 0.06, 0.12];
-const audio = { ctx: null, master: null, comp: null, busAmb: null, busUi: null, busGame: null, level: 0, ambNodes: [], chirpTimer: null, lastTick: 0 };
-if (!AC) { el.btnSound.disabled = true; el.btnSound.textContent = 'SOUND: N/A'; }
-function duckAmbient() {
-if (!audio.busAmb || !audio.ctx || audio.level === 0) return;
-const t = audio.ctx.currentTime;
-audio.busAmb.gain.cancelScheduledValues(t);
-audio.busAmb.gain.setValueAtTime(audio.busAmb.gain.value, t);
-audio.busAmb.gain.linearRampToValueAtTime(0.5, t + 0.02);
-audio.busAmb.gain.linearRampToValueAtTime(1.0, t + 0.32);
-}
-function startAmbient() {
-if (!audio.ctx || audio.ambNodes.length || audio.level === 0) return;
-const t = audio.ctx.currentTime;
-audio.busAmb.gain.setValueAtTime(0.0001, t);
-audio.busAmb.gain.linearRampToValueAtTime(1.0, t + 1.5);
-[60, 120].forEach((f, idx) => {
-const o = audio.ctx.createOscillator();
-const g = audio.ctx.createGain();
-o.type = 'sine'; o.frequency.value = f; g.gain.value = idx === 0 ? 0.12 : 0.04;
-o.connect(g); g.connect(audio.busAmb); o.start();
-audio.ambNodes.push(o);
-});
-// Soft 2kHz shimmer
-const len = audio.ctx.sampleRate * 2;
-const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
-const d = buf.getChannelData(0);
-for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-const src = audio.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-const bp = audio.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2000; bp.Q.value = 2;
-const sg = audio.ctx.createGain(); sg.gain.value = 0.03;
-src.connect(bp); bp.connect(sg); sg.connect(audio.busAmb); src.start();
-audio.ambNodes.push(src);
-const scheduleChirp = () => {
-audio.chirpTimer = setTimeout(() => {
-if (audio.level > 0 && !document.hidden && !activeWin) {
-blinkHdd(); noise(0.06, 1800, 0.12, audio.busAmb);
-}
-scheduleChirp();
-}, 6000 + Math.random() * 9000);
-};
-scheduleChirp();
-}
-function stopAmbient() {
-clearTimeout(audio.chirpTimer);
-audio.ambNodes.forEach((n) => { try { n.stop(); n.disconnect(); } catch (_) {} });
-audio.ambNodes = [];
-}
-function setSoundLevel(lvl) {
-if (!AC) return;
-audio.level = lvl % 3;
-try { localStorage.setItem('disk404_sound', SOUND_LEVELS[audio.level]); } catch (_) {}
-if (audio.level > 0 && !audio.ctx) {
-audio.ctx = new AC();
-audio.comp = audio.ctx.createDynamicsCompressor();
-audio.master = audio.ctx.createGain();
-audio.busAmb = audio.ctx.createGain();
-audio.busUi = audio.ctx.createGain();
-audio.busGame = audio.ctx.createGain();
-audio.master.gain.value = 0;
-audio.busAmb.connect(audio.comp); audio.busUi.connect(audio.comp); audio.busGame.connect(audio.comp);
-audio.comp.connect(audio.master); audio.master.connect(audio.ctx.destination);
-}
-el.btnSound.textContent = `SOUND: ${SOUND_LEVELS[audio.level]}`;
-el.btnSound.setAttribute('aria-pressed', String(audio.level > 0));
-if (audio.ctx && audio.master) {
-const t = audio.ctx.currentTime;
-audio.master.gain.cancelScheduledValues(t);
-audio.master.gain.setValueAtTime(audio.master.gain.value, t);
-audio.master.gain.linearRampToValueAtTime(SOUND_GAINS[audio.level], t + 0.03);
-if (audio.level > 0) {
-if (audio.ctx.state === 'suspended') audio.ctx.resume();
-startAmbient();
-tone(880, 0.12, 'square', 0.45, audio.busUi);
-} else {
-stopAmbient();
-setTimeout(() => { if (audio.level === 0 && audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend(); }, 40);
-}
-}
-}
-function tone(freq, dur, type = 'triangle', vol = 0.5, bus = audio.busUi) {
-if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
-duckAmbient();
-const d = Math.min(0.85, dur), t = audio.ctx.currentTime;
-const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
-o.type = type; o.frequency.setValueAtTime(freq, t);
-g.gain.setValueAtTime(0.0001, t);
-g.gain.linearRampToValueAtTime(vol, t + 0.015);
-g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-o.connect(g); g.connect(bus || audio.busUi); o.start(t); o.stop(t + d);
-}
-function noise(dur, freq = 1400, vol = 0.3, bus = audio.busUi) {
-if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
-const d = Math.min(0.85, dur), len = Math.floor(audio.ctx.sampleRate * d);
-const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
-const ch = buf.getChannelData(0);
-for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
-const src = audio.ctx.createBufferSource(); src.buffer = buf;
-const f = audio.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
-const g = audio.ctx.createGain(); const t = audio.ctx.currentTime;
-g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-src.connect(f); f.connect(g); g.connect(bus || audio.busUi); src.start(t);
-}
-function sweep(f1, f2, dur, type = 'sine', vol = 0.4, bus = audio.busUi) {
-if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
-duckAmbient();
-const d = Math.min(0.85, dur), t = audio.ctx.currentTime;
-const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
-o.type = type; o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
-g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
-o.connect(g); g.connect(bus || audio.busUi); o.start(t); o.stop(t + d);
-}
-function arpeggio(freqs, step = 0.07, bus = audio.busGame) {
-freqs.forEach((f, i) => setTimeout(() => tone(f, 0.16, 'triangle', 0.5, bus), i * step * 1000));
-}
-function click(pitch = 600) {
-const now = performance.now();
-if (now - audio.lastTick < 60) return;
-audio.lastTick = now;
-noise(0.025, 2200, 0.18, audio.busUi);
-tone(pitch, 0.04, 'triangle', 0.3, audio.busUi);
-}
-/* ==================== CLOCK, LED, STATIC & WINDOWS ==================== */
-function updateClock() {
-const d = new Date();
-let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0');
-const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
-el.clock.textContent = `${h}:${m} ${ap}`;
-}
-updateClock();
-setInterval(updateClock, 15000);
-function blinkHdd() {
-el.hddLed.classList.add('is-busy');
-setTimeout(() => el.hddLed.classList.remove('is-busy'), 120);
-}
-function triggerStatic() {
-if (reducedMotion) return;
-el.staticBurst.classList.add('is-active');
-noise(0.15, 1600, 0.25, audio.busUi);
-setTimeout(() => el.staticBurst.classList.remove('is-active'), 150);
-}
-let activeWin = null, lastLauncher = null;
-function openWindow(winEl, launcher) {
-if (activeWin) closeWindow();
-lastLauncher = launcher || document.activeElement;
-activeWin = winEl;
-winEl.classList.remove('hidden');
-el.note1Line.classList.remove('hidden');
-triggerStatic();
-noise(0.05, 900, 0.2, audio.busUi); tone(120, 0.07, 'sine', 0.4, audio.busUi);
-const focusable = winEl.querySelector('button, [href], canvas');
-if (focusable) focusable.focus();
-}
-function closeWindow() {
-if (!activeWin) return;
-if (activeWin === el.winDefrag) resetGameToIdle();
-if (activeWin === el.winRecover) stopHold();
-activeWin.classList.add('hidden');
-activeWin = null;
-tone(520, 0.05, 'triangle', 0.25, audio.busUi);
-if (lastLauncher) lastLauncher.focus();
-}
-/* ==================== BOOT & MAIN SCREEN ==================== */
-el.titlePath.textContent = rawPath; el.titlePath.title = rawPath;
-el.errCode.textContent = `ERR ${seededSector} SECTOR NOT FOUND`;
-el.promptCmd.textContent = `C:\\SIDE_B> open ${rawPath}`;
-for (let i = 0; i < 16; i++) {
-const s = document.createElement('div'); s.className = 'seg'; el.progressSegments.appendChild(s);
-}
-const near = ROUTES.filter((r) => r !== rawPath && lev(rawPath, r) <= 4).slice(0, 3);
-if (near.length) { el.didYouMean.textContent = `did you mean: ${near.join('  ')} ?`; el.didYouMean.classList.remove('hidden'); }
-const timers = new Set();
-let bootDone = false, eqRaf = null;
-const unlockedNotes = new Set([1]);
-function addTimer(id) { timers.add(id); return id; }
-function clearTimers() { timers.forEach((id) => { clearTimeout(id); clearInterval(id); }); timers.clear(); if (eqRaf) { cancelAnimationFrame(eqRaf); eqRaf = null; } }
-function announce(m) { el.srStatus.textContent = ''; addTimer(setTimeout(() => { el.srStatus.textContent = m; }, 20)); }
-function typeMainSentence() {
-const msg = 'The page you asked for is missing from this disk.';
-if (reducedMotion) { el.typedLine.textContent = msg; return; }
-el.typedLine.textContent = '';
-let idx = 0;
-const iv = addTimer(setInterval(() => {
-el.typedLine.textContent += msg[idx];
-if (idx % 2 === 0) tone(700 + (Math.random() - 0.5) * 80, 0.025, 'triangle', 0.18, audio.busUi);
-idx += 1;
-if (idx >= msg.length) clearInterval(iv);
-}, 22));
-}
-function finishBoot() {
-if (bootDone) return;
-bootDone = true; clearTimers();
-el.bootSection.classList.add('hidden');
-el.mainPanel.classList.remove('hidden');
-triggerStatic();
-typeMainSentence();
-announce('File not found');
-}
-function startBoot() {
-bootDone = false; clearTimers();
-el.bootLines.replaceChildren(); el.bootErr.classList.add('hidden');
-el.bootSection.classList.remove('hidden'); el.mainPanel.classList.add('hidden');
-if (reducedMotion) { el.bootMem.textContent = '640K'; finishBoot(); return; }
-let mem = 0;
-const memIv = addTimer(setInterval(() => {
-mem = Math.min(640, mem + 64);
-el.bootMem.textContent = `${mem}K`;
-tone(420 + mem * 0.6, 0.02, 'triangle', 0.15, audio.busUi);
-if (mem >= 640) clearInterval(memIv);
-}, 65));
-const lines = [
-{ t: 'CPU: 486DX2-66 OK  //  MEM: 640K OK', c: 'ok' },
-{ t: 'DRIVE A: 1.44M FLOPPY  //  DRIVE B: SIDE_B', c: '' },
-{ t: `READING SECTOR ${seededSector}...`, c: '' },
-{ t: 'VIDEO: AMBER CRT-1497 READY', c: 'ok' }
-];
-lines.forEach((l, i) => {
-addTimer(setTimeout(() => {
-const li = document.createElement('li'); li.className = l.c; li.textContent = `> ${l.t}`;
-el.bootLines.appendChild(li); blinkHdd(); noise(0.03, 1200, 0.18, audio.busUi);
-if (i === lines.length - 1) {
-addTimer(setTimeout(() => {
-el.bootErr.classList.remove('hidden');
-tone(150, 0.2, 'sawtooth', 0.4, audio.busUi);
-addTimer(setTimeout(finishBoot, 650));
-}, 350));
-}
-}, 280 + i * 420));
-});
-}
-/* ==================== RECOVER.EXE ==================== */
-let holdProg = 0, holding = false, recovered = false, holdRaf = null;
-function updateHoldUI(pct) {
-const segs = el.progressSegments.children, filled = Math.round((pct / 100) * 16);
-for (let i = 0; i < 16; i++) { segs[i].classList.toggle('filled', i < filled && !recovered); segs[i].classList.toggle('done', recovered); }
-el.progressSegments.setAttribute('aria-valuenow', String(Math.round(pct)));
-}
-function stepHold() {
-if (recovered) return;
-if (holding) {
-holdProg = Math.min(100, holdProg + 1.3);
-if (Math.random() < 0.2) tone(240 + holdProg * 4, 0.04, 'triangle', 0.25, audio.busGame);
-if (holdProg >= 100) {
-recovered = true; holding = false; updateHoldUI(100);
-el.btnRecoverHold.disabled = true; el.btnRecoverHold.textContent = 'Sector recovered';
-el.recoverStatus.textContent = 'NOTE2 unlocked!';
-unlockedNotes.add(2);
-arpeggio([523.25, 659.25, 783.99, 1046.5]);
-announce('Sector recovered. NOTE2 unlocked.');
-return;
-}
-} else if (holdProg > 0) holdProg = Math.max(0, holdProg - 2.5);
-updateHoldUI(holdProg);
-if (holding || holdProg > 0) holdRaf = requestAnimationFrame(stepHold);
-}
-function startHold() { if (!recovered && !holding) { holding = true; el.recoverStatus.textContent = 'Reading sector...'; holdRaf = requestAnimationFrame(stepHold); } }
-function stopHold() { if (holding) { holding = false; if (!recovered && holdProg > 8) { el.recoverStatus.textContent = 'read aborted'; sweep(300, 120, 0.2, 'sawtooth', 0.35, audio.busGame); } } }
-/* ==================== DEFRAG.EXE (16x10 EASY BALANCE) ==================== */
-const GAME_CONFIG = Object.freeze({
-COLS: 16, ROWS: 10, STEPS_PER_SEC: 6, ROUND_TIME: 75, FRAG_TIME_BONUS: 4, MAX_HP: 5,
-TELEGRAPH_SEC: 2.0, INVULN_SEC: 1.8, BAD_HEAL_SEC: 10.0, MAX_BAD_SECTORS: 8,
-PULSE_DURATION: 3.0, PULSE_COOLDOWN: 4.0, WALL_DENSITY: 0.08, CRAWLER_CHASE_BIAS: 0.35,
-ROUNDS: [
-{ crawlers: 1, spreadSec: 7.0, spawnSec: 8.0, crawlerDiv: 3 },
-{ crawlers: 2, spreadSec: 5.5, spawnSec: 6.5, crawlerDiv: 3 },
-{ crawlers: 3, spreadSec: 4.5, spawnSec: 5.5, crawlerDiv: 3 }
-]
-});
-const MODES = ['Normal', 'Easy', 'Zen'];
-const game = {
-state: 'IDLE', active: false, modeIdx: 0, round: 0, attempt: 0, lossesInRow: 0, autoAssist: false,
-firstRunDone: false, introOverlay: 0, timeLeft: 75, hp: 5, invuln: 0, hitFlash: 0,
-pulseActive: 0, pulseCooldown: 0, coolantTimer: 0, combo: 1, comboTimer: 0, nextFrag: 1, runScore: 0,
-stepAccum: 0, stepCount: 0, spreadAccum: 0, spawnAccum: 0, powerupAccum: 0, lastSummarySec: -1,
-head: { x: 1, y: 1, prevX: 1, prevY: 1 }, moveQueue: [], heldDir: null, trail: [],
-walls: new Uint8Array(160), badState: new Uint8Array(160), badTimer: new Float32Array(160), badLife: new Float32Array(160),
-frags: [], crawlers: [], powerup: null, popups: [], confetti: [], raf: null, lastTs: 0, roundClearTimer: null
-};
-const gCtx = el.defragCanvas.getContext('2d');
-const DIRS = [{ dx: 1, dy: 0 }, { dx: -1, dy: 0 }, { dx: 0, dy: 1 }, { dx: 0, dy: -1 }];
-const cellIdx = (x, y) => y * 16 + x;
-const inBounds = (x, y) => x >= 0 && x < 16 && y >= 0 && y < 10;
-const isEasy = () => MODES[game.modeIdx] === 'Easy' || game.autoAssist;
-const isZen = () => MODES[game.modeIdx] === 'Zen';
-const makeGamePrng = (ex = 0) => mulberry32(fnv1a(`${rawPath}:game:${game.attempt}:${game.round}:${ex}`));
-function bfsDist(sx, sy, walls) {
-const dist = new Int16Array(160).fill(-1), qx = [sx], qy = [sy];
-dist[cellIdx(sx, sy)] = 0;
-for (let p = 0; p < qx.length; p++) {
-const cx = qx[p], cy = qy[p], nd = dist[cellIdx(cx, cy)] + 1;
-for (const d of DIRS) {
-const nx = cx + d.dx, ny = cy + d.dy;
-if (inBounds(nx, ny) && !walls[cellIdx(nx, ny)] && dist[cellIdx(nx, ny)] === -1) {
-dist[cellIdx(nx, ny)] = nd; qx.push(nx); qy.push(ny);
-}
-}
-}
-return dist;
-}
-function buildRoundLevel() {
-const cfg = GAME_CONFIG.ROUNDS[game.round], maxHp = isEasy() ? 6 : 5;
-for (let ag = 1; ag <= 35; ag++) {
-const gr = makeGamePrng(ag);
-game.walls.fill(0); game.badState.fill(0); game.badTimer.fill(0); game.badLife.fill(0);
-game.trail.length = 0; game.popups.length = 0; game.powerup = null;
-for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) if ((x > 2 || y > 2) && gr() < GAME_CONFIG.WALL_DENSITY) game.walls[cellIdx(x, y)] = 1;
-const reach = bfsDist(1, 1, game.walls), open = [];
-for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) if ((x !== 1 || y !== 1) && reach[cellIdx(x, y)] > 0) open.push({ x, y });
-if (open.length < 18) continue;
-let cx = 1, cy = 1, ok = true; const placed = [];
-for (let n = 1; n <= 5; n++) {
-const dm = bfsDist(cx, cy, game.walls);
-const cand = open.filter((c) => { const d = dm[cellIdx(c.x, c.y)]; return d >= 3 && d <= 18 && !placed.some((p) => p.x === c.x && p.y === c.y); });
-if (!cand.length) { ok = false; break; }
-const pick = cand[Math.floor(gr() * cand.length)];
-placed.push({ x: pick.x, y: pick.y, num: n, collected: false }); cx = pick.x; cy = pick.y;
-}
-if (!ok) continue;
-game.frags = placed; game.crawlers = [];
-if (!isZen()) {
-const far = open.filter((c) => Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 6);
-for (let i = 0; i < cfg.crawlers; i++) {
-const c = far[Math.floor(gr() * far.length)] || open[i], d = DIRS[Math.floor(gr() * 4)];
-game.crawlers.push({ x: c.x, y: c.y, dx: d.dx, dy: d.dy, stun: 0 });
-}
-}
-Object.assign(game.head, { x: 1, y: 1, prevX: 1, prevY: 1 });
-game.moveQueue.length = 0; game.nextFrag = 1; game.timeLeft = GAME_CONFIG.ROUND_TIME;
-game.hp = Math.min(game.hp || maxHp, maxHp);
-game.invuln = 0; game.hitFlash = 0; game.pulseActive = 0; game.pulseCooldown = 0;
-game.coolantTimer = 0; game.combo = 1; game.comboTimer = 0;
-game.stepAccum = 0; game.stepCount = 0; game.spreadAccum = 0; game.spawnAccum = 0; game.powerupAccum = 0;
-return;
-}
-}
-function resizeDefragCanvas() {
-const dpr = Math.min(window.devicePixelRatio || 1, 2);
-const w = Math.max(260, Math.floor(el.defragCanvas.getBoundingClientRect().width || 600));
-const h = Math.floor((w * 10) / 16);
-el.defragCanvas.width = Math.floor(w * dpr); el.defragCanvas.height = Math.floor(h * dpr);
-gCtx.setTransform(dpr, 0, 0, dpr, 0, 0); renderDefrag();
-}
-function updateHud(force = false) {
-const tSec = Math.max(0, Math.ceil(game.timeLeft)), mins = Math.floor(tSec / 60), secs = String(tSec % 60).padStart(2, '0');
-const maxHp = isEasy() ? 6 : 5, hp = '|'.repeat(Math.max(0, game.hp)) + '.'.repeat(Math.max(0, maxHp - game.hp));
-el.defragHud.textContent = `${isZen() ? 'ZEN' : `R${game.round + 1}/3`} | ${mins}:${secs} | ${game.nextFrag - 1}/5 | HP ${hp} | ${game.pulseCooldown > 0 ? `CD ${Math.ceil(game.pulseCooldown)}s` : 'PULSE'}`;
-if (force || tSec !== game.lastSummarySec) {
-game.lastSummarySec = tSec;
-el.defragSr.textContent = `Fragments ${game.nextFrag - 1} of 5, Integrity ${game.hp} of ${maxHp}, Time ${tSec} seconds`;
-}
-}
-function stopGameLoop() {
-game.active = false; el.defragCanvas.classList.remove('is-active');
-if (game.raf) { cancelAnimationFrame(game.raf); game.raf = null; }
-if (game.roundClearTimer) { clearTimeout(game.roundClearTimer); game.roundClearTimer = null; }
-}
-function resetGameToIdle() {
-stopGameLoop(); game.state = 'IDLE'; game.round = 0; game.runScore = 0; game.confetti.length = 0;
-game.hp = isEasy() ? 6 : 5; el.btnDefragStart.textContent = 'Start run';
-el.rewardCard.classList.add('hidden');
-buildRoundLevel(); updateHud(true); renderDefrag();
-}
-function startOrResumeGame() {
-if (game.state === 'PLAYING') return;
-if (game.state === 'IDLE' || game.state === 'WON' || game.state === 'LOST') {
-if (game.state !== 'LOST') { game.round = 0; game.runScore = 0; }
-game.hp = isEasy() ? 6 : 5;
-if (!game.firstRunDone) { game.firstRunDone = true; game.introOverlay = 10.0; }
-el.rewardCard.classList.add('hidden');
-buildRoundLevel();
-announce(isZen() ? 'Zen mode started' : `Round ${game.round + 1} started`);
-}
-game.state = 'PLAYING'; game.active = true;
-el.defragCanvas.classList.add('is-active'); el.defragCanvas.focus();
-el.btnDefragStart.textContent = 'Pause [P]';
-game.lastTs = performance.now(); updateHud(true);
-if (!game.raf) game.raf = requestAnimationFrame(gameLoop);
-}
-function pauseGame() {
-if (game.state !== 'PLAYING') return;
-game.state = 'PAUSED'; game.heldDir = null; stopGameLoop();
-el.btnDefragStart.textContent = 'Resume'; updateHud(true); renderDefrag();
-}
-function triggerPulse() {
-if (game.state !== 'PLAYING' || game.pulseCooldown > 0) return;
-game.pulseActive = GAME_CONFIG.PULSE_DURATION; game.pulseCooldown = GAME_CONFIG.PULSE_COOLDOWN;
-for (const c of game.crawlers) {
-for (let s = 0; s < 2; s++) {
-let bx = c.x, by = c.y, bd = Math.abs(c.x - game.head.x) + Math.abs(c.y - game.head.y);
-for (const d of DIRS) {
-const nx = c.x + d.dx, ny = c.y + d.dy;
-if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
-const dist = Math.abs(nx - game.head.x) + Math.abs(ny - game.head.y);
-if (dist > bd) { bd = dist; bx = nx; by = ny; }
-}
-}
-c.x = bx; c.y = by;
-}
-}
-sweep(440, 1200, 0.14, 'triangle', 0.35, audio.busGame); updateHud(true);
-}
-function damageHead() {
-if (isZen() || game.invuln > 0 || game.state !== 'PLAYING') return;
-game.hp -= 1; game.invuln = GAME_CONFIG.INVULN_SEC; game.hitFlash = 0.25;
-if (!game.walls[cellIdx(game.head.prevX, game.head.prevY)]) { game.head.x = game.head.prevX; game.head.y = game.head.prevY; }
-tone(140, 0.2, 'sawtooth', 0.5, audio.busGame);
-if (!reducedMotion) { el.defragCanvas.classList.add('is-shake'); setTimeout(() => el.defragCanvas.classList.remove('is-shake'), 150); }
-if (game.hp <= 0) failRun("that's a L, run it back — head crash! tip: use Scan Pulse before crossing red zones");
-updateHud(true);
-}
-function failRun(reason) {
-game.state = 'LOST'; game.lossesInRow += 1;
-if (game.lossesInRow >= 2 && !game.autoAssist) { game.autoAssist = true; el.assistToast.classList.remove('hidden'); }
-stopGameLoop(); el.defragMsg.textContent = reason;
-el.btnDefragStart.textContent = `Retry R${game.round + 1}`;
-arpeggio([320, 240, 160], 0.12, audio.busGame);
-announce(reason); updateHud(true); renderDefrag();
-}
-function showRewardCard(rank, total) {
-el.rewardCard.classList.remove('hidden');
-el.certRank.textContent = rank; el.certTime.textContent = new Date().toLocaleTimeString();
-el.certScore.textContent = String(total); el.rewardNotes.textContent = `notes found ${unlockedNotes.size}/3`;
-const lines = [NOTES[0]];
-if (unlockedNotes.has(2)) lines.push(NOTES[1]);
-if (unlockedNotes.has(3)) lines.push(NOTES[2]);
-el.notesText.textContent = lines.join('\n');
-const ctx2 = el.eqCanvas.getContext('2d'), st = performance.now();
-function drawEq(now) {
-const e = now - st, w = el.eqCanvas.width, h = el.eqCanvas.height;
-ctx2.fillStyle = '#1a1a16'; ctx2.fillRect(0, 0, w, h);
-const active = e < 12000;
-for (let i = 0; i < 24; i++) {
-const bw = Math.floor(w / 24) - 4, amp = active ? 0.2 + 0.75 * Math.abs(Math.sin(e * 0.009 + i * 0.55)) : 0.1;
-const bh = Math.max(4, Math.floor(amp * (h - 6)));
-ctx2.fillStyle = i % 3 === 0 ? '#9dff7a' : '#ffcf7b';
-ctx2.fillRect(i * (bw + 4) + 2, h - bh - 3, bw, bh);
-}
-if (active && !reducedMotion) eqRaf = requestAnimationFrame(drawEq);
-}
-eqRaf = requestAnimationFrame(drawEq);
-}
-function advanceRoundOrWin() {
-game.runScore += 100 + (isZen() ? 0 : Math.ceil(game.timeLeft) * 2);
-if (!isZen() && game.round < 2) {
-game.state = 'ROUND_CLEAR'; stopGameLoop();
-arpeggio([440, 554, 659, 880], 0.07, audio.busGame);
-announce(`Round ${game.round + 1} cleared`); updateHud(true); renderDefrag();
-game.roundClearTimer = setTimeout(() => {
-game.round += 1; buildRoundLevel(); game.state = 'PLAYING'; game.active = true;
-el.defragCanvas.classList.add('is-active'); game.lastTs = performance.now();
-announce(`Round ${game.round + 1} started`); updateHud(true);
-game.raf = requestAnimationFrame(gameLoop);
-}, reducedMotion ? 350 : 1000);
-} else {
-game.state = 'WON'; game.lossesInRow = 0; stopGameLoop();
-const total = isZen() ? 150 : 300 + game.runScore + game.hp * 50;
-const rank = isZen() ? 'Z' : (total >= 850 && game.hp >= 4) ? 'S' : total >= 650 ? 'A' : total >= 450 ? 'B' : 'C';
-if (!reducedMotion) {
-const w = el.defragCanvas.getBoundingClientRect().width || 600, h = (w * 10) / 16;
-for (let i = 0; i < 60; i++) game.confetti.push({ x: Math.random() * w, y: Math.random() * h * 0.4, vx: (Math.random() - 0.5) * 5, vy: -1.5 + Math.random() * 3, color: i % 2 === 0 ? '#9dff7a' : '#ffcf7b', life: 1.4 });
-}
-el.defragMsg.textContent = 'W recovery, no cap — FILE RESTORED!';
-el.btnDefragStart.textContent = 'Play again';
-unlockedNotes.add(3);
-arpeggio([523.25, 659.25, 783.99, 1046.5], 0.08, audio.busGame);
-showRewardCard(rank, total);
-announce('Defrag complete. NOTE3 unlocked.');
-updateHud(true); renderDefrag();
-}
-}
-function isSafeForBad(x, y) {
-const idx = cellIdx(x, y);
-if (game.walls[idx] || game.badState[idx] !== 0) return false;
-if (Math.abs(x - game.head.x) + Math.abs(y - game.head.y) <= 3) return false;
-if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) return false;
-const nf = game.frags.find((f) => f.num === game.nextFrag);
-if (nf) {
-const tw = new Uint8Array(game.walls);
-for (let i = 0; i < 160; i++) if (game.badState[i] === 2) tw[i] = 1;
-tw[idx] = 1;
-if (bfsDist(game.head.x, game.head.y, tw)[cellIdx(nf.x, nf.y)] === -1) return false;
-}
-return true;
-}
-function spawnBadSector() {
-if (isZen() || game.coolantTimer > 0) return;
-let cnt = 0; for (let i = 0; i < 160; i++) if (game.badState[i] > 0) cnt++;
-if (cnt >= 8) return;
-const sr = makeGamePrng(game.stepCount + 99), tSec = isEasy() ? 2.8 : 2.0;
-for (let t = 0; t < 20; t++) {
-const x = Math.floor(sr() * 16), y = Math.floor(sr() * 10);
-if (isSafeForBad(x, y)) { game.badState[cellIdx(x, y)] = 1; game.badTimer[cellIdx(x, y)] = tSec; return; }
-}
-}
-function spreadBadSectors() {
-if (isZen() || game.coolantTimer > 0) return;
-let cnt = 0; for (let i = 0; i < 160; i++) if (game.badState[i] > 0) cnt++;
-if (cnt >= 8) return;
-const tSec = isEasy() ? 2.8 : 2.0, cand = [];
-for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) if (game.badState[cellIdx(x, y)] === 2) {
-for (const d of DIRS) { const nx = x + d.dx, ny = y + d.dy; if (inBounds(nx, ny) && isSafeForBad(nx, ny)) cand.push(cellIdx(nx, ny)); }
-}
-if (cand.length) { const p = cand[Math.floor(makeGamePrng(game.stepCount + 31)() * cand.length)]; game.badState[p] = 1; game.badTimer[p] = tSec; }
-}
-function stepCrawlers() {
-if (isZen()) return;
-const cr = makeGamePrng(game.stepCount + 77);
-for (const c of game.crawlers) {
-if (c.stun > 0) continue;
-const valid = DIRS.filter((d) => inBounds(c.x + d.dx, c.y + d.dy) && !game.walls[cellIdx(c.x + d.dx, c.y + d.dy)]);
-if (!valid.length) continue;
-let ch = valid.find((v) => v.dx === c.dx && v.dy === c.dy);
-if (!ch || valid.length > 2 || cr() < 0.4) {
-valid.sort((a, b) => (Math.abs(c.x + a.dx - game.head.x) + Math.abs(c.y + a.dy - game.head.y)) - (Math.abs(c.x + b.dx - game.head.x) + Math.abs(c.y + b.dy - game.head.y)));
-ch = cr() < 0.35 ? valid[0] : valid[Math.floor(cr() * valid.length)];
-}
-c.dx = ch.dx; c.dy = ch.dy; c.x += c.dx; c.y += c.dy;
-if (c.x === game.head.x && c.y === game.head.y) { damageHead(); c.x = 14; c.y = 8; c.stun = 1.5; }
-}
-}
-function stepSimulation() {
-game.stepCount += 1;
-const move = game.moveQueue.shift() || game.heldDir;
-if (move) {
-const nx = game.head.x + move.dx, ny = game.head.y + move.dy;
-if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
-game.head.prevX = game.head.x; game.head.prevY = game.head.y;
-if (!reducedMotion) { game.trail.unshift({ x: game.head.x, y: game.head.y }); if (game.trail.length > 6) game.trail.pop(); }
-game.head.x = nx; game.head.y = ny; click(640);
-}
-}
-if (game.powerup && game.powerup.x === game.head.x && game.powerup.y === game.head.y) {
-const k = game.powerup.kind; game.powerup = null; arpeggio([660, 880], 0.05, audio.busGame);
-if (k === 'COOLANT') { game.badState.fill(0); game.coolantTimer = 5.0; }
-else { game.timeLeft += 4; const mh = isEasy() ? 6 : 5; if (game.hp < mh) game.hp += 1; }
-}
-for (const f of game.frags) {
-if (!f.collected && f.x === game.head.x && f.y === game.head.y) {
-if (f.num === game.nextFrag) {
-f.collected = true; game.combo = game.comboTimer > 0 ? Math.min(4, game.combo + 1) : 1;
-game.comboTimer = 6.0; const pts = 40 * game.combo; game.runScore += pts;
-if (!isZen()) game.timeLeft += 4;
-tone(520 + f.num * 90, 0.06, 'square', 0.35, audio.busGame);
-game.nextFrag += 1; if (game.nextFrag > 5) { advanceRoundOrWin(); return; }
-} else {
-tone(210, 0.05, 'triangle', 0.2, audio.busGame);
-if (!reducedMotion) game.popups.push({ x: f.x, y: f.y, text: `need #${game.nextFrag} first`, color: '#ffcf7b', life: 1.0 });
-}
-}
-}
-if (game.badState[cellIdx(game.head.x, game.head.y)] === 2) damageHead();
-const div = (reducedMotion || isEasy()) ? 4 : 3;
-if (game.stepCount % div === 0) stepCrawlers();
-else for (const c of game.crawlers) if (c.stun <= 0 && c.x === game.head.x && c.y === game.head.y) { damageHead(); c.x = 14; c.y = 8; c.stun = 1.5; }
-}
-function gameLoop(now) {
-if (game.state !== 'PLAYING') { game.raf = null; return; }
-const dt = Math.min(0.1, (now - game.lastTs) / 1000); game.lastTs = now;
-if (!isZen()) { game.timeLeft -= dt; if (game.timeLeft <= 0) { game.timeLeft = 0; failRun("that's a L, run it back — time's up! tip: grab the glowing ring first"); return; } }
-if (game.introOverlay > 0) game.introOverlay = Math.max(0, game.introOverlay - dt);
-if (game.invuln > 0) game.invuln = Math.max(0, game.invuln - dt);
-if (game.hitFlash > 0) game.hitFlash = Math.max(0, game.hitFlash - dt);
-if (game.pulseActive > 0) game.pulseActive = Math.max(0, game.pulseActive - dt);
-if (game.pulseCooldown > 0) game.pulseCooldown = Math.max(0, game.pulseCooldown - dt);
-if (game.coolantTimer > 0) game.coolantTimer = Math.max(0, game.coolantTimer - dt);
-if (game.comboTimer > 0) { game.comboTimer = Math.max(0, game.comboTimer - dt); if (game.comboTimer === 0) game.combo = 1; }
-for (const c of game.crawlers) if (c.stun > 0) c.stun = Math.max(0, c.stun - dt);
-for (let i = 0; i < 160; i++) {
-if (game.badState[i] === 1) { game.badTimer[i] -= dt; if (game.badTimer[i] <= 0) { game.badState[i] = 2; game.badLife[i] = 10.0; } }
-else if (game.badState[i] === 2) { game.badLife[i] -= dt; if (game.badLife[i] <= 0) game.badState[i] = 0; }
-}
-if (game.pulseActive <= 0 && !isZen()) {
-const cfg = GAME_CONFIG.ROUNDS[game.round];
-if ((game.spawnAccum += dt) >= cfg.spawnSec) { game.spawnAccum = 0; spawnBadSector(); }
-if ((game.spreadAccum += dt) >= cfg.spreadSec) { game.spreadAccum = 0; spreadBadSectors(); }
-if (!game.powerup && (game.powerupAccum += dt) >= 12) {
-game.powerupAccum = 0; const pr = makeGamePrng(game.stepCount + 123);
-const x = Math.floor(pr() * 16), y = Math.floor(pr() * 10);
-if (!game.walls[cellIdx(x, y)] && game.badState[cellIdx(x, y)] === 0) game.powerup = { x, y, kind: pr() < 0.5 ? 'COOLANT' : 'BOOST' };
-}
-}
-for (let i = game.popups.length - 1; i >= 0; i--) if ((game.popups[i].life -= dt * 1.1) <= 0) game.popups.splice(i, 1);
-for (let i = game.confetti.length - 1; i >= 0; i--) { const p = game.confetti[i]; p.x += p.vx; p.y += p.vy; p.vy += 0.12; if ((p.life -= dt) <= 0) game.confetti.splice(i, 1); }
-const stepDur = 1 / 6; game.stepAccum += dt;
-while (game.stepAccum >= stepDur && game.state === 'PLAYING') { game.stepAccum -= stepDur; stepSimulation(); }
-updateHud(false); renderDefrag(now);
-if (game.state === 'PLAYING') game.raf = requestAnimationFrame(gameLoop);
-}
-function renderDefrag(now = performance.now()) {
-const w = el.defragCanvas.getBoundingClientRect().width || 600, h = (w * 10) / 16, cw = w / 16, ch = h / 10;
-gCtx.fillStyle = '#1a1a16'; gCtx.fillRect(0, 0, w, h);
-gCtx.strokeStyle = 'rgba(255,207,123,0.12)'; gCtx.beginPath();
-for (let x = 0; x <= 16; x++) { gCtx.moveTo(x * cw, 0); gCtx.lineTo(x * cw, h); }
-for (let y = 0; y <= 10; y++) { gCtx.moveTo(0, y * ch); gCtx.lineTo(w, y * ch); }
-gCtx.stroke();
-const blink = Math.floor(now / 220) % 2 === 0;
-for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) {
-const idx = cellIdx(x, y), px = x * cw, py = y * ch;
-if (game.walls[idx]) { gCtx.fillStyle = '#666258'; gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4); }
-else if (game.badState[idx] === 1) { gCtx.fillStyle = blink ? 'rgba(255,90,77,0.45)' : 'rgba(255,207,123,0.3)'; gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4); }
-else if (game.badState[idx] === 2) {
-gCtx.fillStyle = (game.badLife[idx] <= 1 && blink) ? 'rgba(255,90,77,0.08)' : 'rgba(255,90,77,0.25)';
-gCtx.fillRect(px + 1, py + 1, cw - 2, ch - 2);
-gCtx.strokeStyle = '#ff5a4d'; gCtx.beginPath(); gCtx.moveTo(px + 3, py + 3); gCtx.lineTo(px + cw - 3, py + ch - 3); gCtx.moveTo(px + cw - 3, py + 3); gCtx.lineTo(px + 3, py + ch - 3); gCtx.stroke();
-}
-}
-gCtx.font = `bold ${Math.max(11, Math.floor(ch * 0.52))}px monospace`; gCtx.textAlign = 'center'; gCtx.textBaseline = 'middle';
-if (game.powerup) {
-const px = game.powerup.x * cw, py = game.powerup.y * ch;
-gCtx.fillStyle = game.powerup.kind === 'COOLANT' ? '#5ad2c8' : '#ffcf7b';
-gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8); gCtx.fillStyle = '#1a1a16';
-gCtx.fillText(game.powerup.kind[0], px + cw / 2, py + ch / 2 + 1);
-}
-for (const f of game.frags) {
-if (f.collected) continue;
-const px = f.x * cw, py = f.y * ch, isNext = f.num === game.nextFrag;
-gCtx.fillStyle = isNext ? '#9dff7a' : 'rgba(157,255,122,0.5)'; gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-if (isNext || game.pulseActive > 0) {
-const pad = reducedMotion ? 1 : 1 + Math.sin(now * 0.008) * 1.5;
-gCtx.strokeStyle = isNext ? '#ffcf7b' : '#9dff7a'; gCtx.strokeRect(px + pad, py + pad, cw - pad * 2, ch - pad * 2);
-}
-gCtx.fillStyle = '#1a1a16'; gCtx.fillText(String(f.num), px + cw / 2, py + ch / 2 + 1);
-}
-for (const c of game.crawlers) {
-const px = c.x * cw, py = c.y * ch;
-gCtx.fillStyle = c.stun > 0 ? '#666258' : '#0e0e0c'; gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
-gCtx.strokeStyle = '#9dff7a'; gCtx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
-gCtx.fillStyle = '#9dff7a'; gCtx.fillRect(px + cw * 0.35, py + ch * 0.35, cw * 0.3, ch * 0.3);
-}
-if (!reducedMotion) for (let i = 0; i < game.trail.length; i++) {
-gCtx.fillStyle = `rgba(255,207,123,${0.3 - i * 0.05})`; gCtx.fillRect(game.trail[i].x * cw + 6, game.trail[i].y * ch + 6, cw - 12, ch - 12);
-}
-if (game.invuln <= 0 || Math.floor(now / 180) % 2 === 0) { gCtx.fillStyle = '#ffcf7b'; gCtx.fillRect(game.head.x * cw + 3, game.head.y * ch + 3, cw - 6, ch - 6); }
-if (game.combo > 1 && game.comboTimer > 0) { gCtx.fillStyle = '#ffcf7b'; gCtx.fillText(`x${game.combo}`, (game.head.x + 0.5) * cw, game.head.y * ch - 6); }
-if (game.introOverlay > 0 && game.state === 'PLAYING') {
-gCtx.fillStyle = 'rgba(26,26,22,0.86)'; gCtx.fillRect(8, 6, w - 16, 22);
-gCtx.fillStyle = '#9dff7a'; gCtx.font = 'bold 11px monospace';
-gCtx.fillText('[C] COOLANT clears red zones  |  [B] BOOST +4s & +1HP', w / 2, 17);
-}
-gCtx.font = 'bold 11px monospace';
-for (const p of game.popups) { gCtx.fillStyle = p.color; gCtx.fillText(p.text, (p.x + 0.5) * cw, (p.y + 0.2) * ch - (1 - p.life) * 18); }
-for (const p of game.confetti) { gCtx.fillStyle = p.color; gCtx.fillRect(p.x, p.y, 4, 4); }
-if (game.state !== 'PLAYING') {
-gCtx.fillStyle = 'rgba(26,26,22,0.8)'; gCtx.fillRect(0, 0, w, h);
-gCtx.fillStyle = game.state === 'WON' ? '#9dff7a' : '#ffcf7b';
-gCtx.font = `bold ${Math.max(14, Math.floor(w * 0.032))}px monospace`;
-const b = game.state === 'IDLE' ? 'CLICK TO PLAY' : game.state === 'PAUSED' ? 'PAUSED' : game.state === 'ROUND_CLEAR' ? `ROUND ${game.round + 2} LOADING...` : game.state === 'WON' ? 'FILE RESTORED' : 'HEAD CRASH';
-gCtx.fillText(b, w / 2, h / 2);
-}
-}
-function queueMove(dx, dy) {
-if (game.state !== 'PLAYING') return;
-if (game.moveQueue.length < 2) game.moveQueue.push({ dx, dy });
-game.heldDir = { dx, dy };
-}
-/* ==================== EVENTS ==================== */
-document.addEventListener('visibilitychange', () => {
-document.body.classList.toggle('is-hidden-tab', document.hidden);
-if (audio.ctx) {
-if (document.hidden && audio.ctx.state === 'running') audio.ctx.suspend();
-else if (!document.hidden && audio.level > 0 && audio.ctx.state === 'suspended') audio.ctx.resume();
-}
-if (document.hidden && game.state === 'PLAYING') pauseGame();
-});
-el.btnSound.addEventListener('click', () => setSoundLevel(audio.level + 1));
-el.btnSkipBoot.addEventListener('click', finishBoot);
-el.bootSection.addEventListener('click', (e) => { if (e.target !== el.btnSkipBoot) finishBoot(); });
-const goAbort = () => { arpeggio([440, 320], 0.06); window.location.assign('/'); };
-const goRetry = () => { sweep(220, 660, 0.18, 'triangle', 0.3); window.location.reload(); };
-const goFail = () => { tone(130, 0.16, 'sawtooth', 0.35); window.history.back(); };
-el.btnAbort.addEventListener('click', goAbort);
-el.btnRetry.addEventListener('click', goRetry);
-el.btnFail.addEventListener('click', goFail);
-el.launchDefrag.addEventListener('click', () => { openWindow(el.winDefrag, el.launchDefrag); resizeDefragCanvas(); });
-el.launchRecover.addEventListener('click', () => openWindow(el.winRecover, el.launchRecover));
-el.btnHelp.addEventListener('click', () => openWindow(el.winHelp, el.btnHelp));
-el.closeDefrag.addEventListener('click', closeWindow);
-el.closeRecover.addEventListener('click', closeWindow);
-el.closeHelp.addEventListener('click', closeWindow);
-el.btnDefragStart.addEventListener('click', () => { if (game.state === 'PLAYING') pauseGame(); else startOrResumeGame(); });
-el.defragCanvas.addEventListener('click', () => { if (game.state !== 'PLAYING') startOrResumeGame(); });
-el.btnDefragPulse.addEventListener('click', triggerPulse);
-el.btnDpadPulse.addEventListener('click', triggerPulse);
-el.btnDefragMode.addEventListener('click', () => { game.modeIdx = (game.modeIdx + 1) % 3; el.btnDefragMode.textContent = `Mode: ${MODES[game.modeIdx]}`; resetGameToIdle(); click(); });
-el.btnDefragSkip.addEventListener('click', () => { stopGameLoop(); unlockedNotes.add(3); showRewardCard('Z', 150); click(); });
-el.defragCanvas.addEventListener('touchstart', () => { if (window.matchMedia('(pointer: coarse)').matches) el.defragDpad.classList.add('is-visible'); }, { once: true, passive: true });
-document.querySelectorAll('#defrag-dpad [data-dir]').forEach((b) => {
-b.addEventListener('pointerdown', (e) => { e.preventDefault(); const [dx, dy] = b.dataset.dir.split(',').map(Number); if (game.state !== 'PLAYING') startOrResumeGame(); queueMove(dx, dy); });
-b.addEventListener('pointerup', () => { game.heldDir = null; });
-});
-let swipeStart = null;
-el.defragCanvas.addEventListener('touchstart', (e) => { if (e.touches[0]) swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY }; if (game.state === 'PLAYING') e.preventDefault(); }, { passive: false });
-el.defragCanvas.addEventListener('touchmove', (e) => { if (game.state === 'PLAYING') e.preventDefault(); }, { passive: false });
-el.defragCanvas.addEventListener('touchend', (e) => {
-if (!swipeStart || !e.changedTouches[0]) return;
-const dx = e.changedTouches[0].clientX - swipeStart.x, dy = e.changedTouches[0].clientY - swipeStart.y;
-swipeStart = null; if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
-if (Math.abs(dx) > Math.abs(dy)) queueMove(dx > 0 ? 1 : -1, 0); else queueMove(0, dy > 0 ? 1 : -1);
-});
-el.btnRecoverHold.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
-window.addEventListener('pointerup', stopHold);
-window.addEventListener('pointercancel', stopHold);
-el.btnCopyCert.addEventListener('click', async () => {
-try { await navigator.clipboard.writeText(`INSERT DISK 404 | Path: ${rawPath} | Sector: ${seededSector}`); el.btnCopyCert.textContent = 'Copied!'; setTimeout(() => { el.btnCopyCert.textContent = 'Copy certificate'; }, 1500); } catch (_) {}
-});
-el.btnReboot.addEventListener('click', () => {
-closeWindow(); stopAmbient(); clearTimers();
-recovered = false; holdProg = 0; holding = false; el.btnRecoverHold.disabled = false; el.btnRecoverHold.textContent = 'Hold to recover';
-updateHoldUI(0); resetGameToIdle(); startBoot();
-});
-window.addEventListener('resize', resizeDefragCanvas);
-const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
-let keyBuf = [];
-document.addEventListener('keydown', (e) => {
-keyBuf.push(e.key); if (keyBuf.length > 10) keyBuf.shift();
-if (keyBuf.join(',') === KONAMI.join(',') || keyBuf.slice(-3).join('').toUpperCase() === 'HAX') {
-arpeggio([523, 659, 784, 880, 1046], 0.06, audio.busGame);
-el.eggLine.textContent = 'SECRET UNLOCKED: Side B recorded at 2:14 AM, 1997.';
-el.eggLine.classList.remove('hidden'); keyBuf = [];
-}
-if (!bootDone) { finishBoot(); return; }
-if (e.key === 'Escape') { if (game.active) pauseGame(); else if (activeWin) closeWindow(); return; }
-if (game.active) {
-const gk = e.key.toLowerCase();
-if (e.key === 'ArrowUp' || gk === 'w') { e.preventDefault(); queueMove(0, -1); return; }
-if (e.key === 'ArrowDown' || gk === 's') { e.preventDefault(); queueMove(0, 1); return; }
-if (e.key === 'ArrowLeft' || gk === 'a') { e.preventDefault(); queueMove(-1, 0); return; }
-if (e.key === 'ArrowRight' || gk === 'd') { e.preventDefault(); queueMove(1, 0); return; }
-if (gk === 'f') { e.preventDefault(); triggerPulse(); return; }
-if (gk === 'p') { e.preventDefault(); pauseGame(); return; }
-}
-const k = e.key.toLowerCase();
-if (activeWin === el.winRecover && k === 'r') { e.preventDefault(); startHold(); return; }
-if (activeWin) return;
-if (k === 'a') goAbort();
-else if (k === 'r') goRetry();
-else if (k === 'f') goFail();
-else if (k === 'p') { openWindow(el.winDefrag, el.launchDefrag); resizeDefragCanvas(); }
-else if (k === 'h') openWindow(el.winRecover, el.launchRecover);
-else if (k === 'm') setSoundLevel(audio.level + 1);
-else if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); openWindow(el.winHelp, el.btnHelp); }
-});
-document.addEventListener('keyup', (e) => {
-const k = e.key.toLowerCase();
-if (game.active && (e.key.startsWith('Arrow') || k === 'w' || k === 'a' || k === 's' || k === 'd')) game.heldDir = null;
-if (k === 'r') stopHold();
-});
-resetGameToIdle();
-startBoot();
+  'use strict';
+
+  const ROUTES = ['/', '/about', '/projects', '/blog', '/contact'];
+  const NOTES = [
+    'NOTE1: I swear I clicked Save before the breaker tripped.',
+    'NOTE2: Half the mixtape survived; sector 0x194 is still warm.',
+    'NOTE3: Side B cleared. Thanks for rescuing the last track!'
+  ];
+  const SNAKE_CFG = Object.freeze({
+    COLS: 21, ROWS: 10, STEP_MS_START: 190, STEP_MS_MIN: 95,
+    LEVEL_EVERY: 5, GOAL: 12, BONUS_EVERY: 7, BONUS_SECONDS: 5
+  });
+
+  function fnv1a(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return h >>> 0;
+  }
+
+  function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+      a |= 0; a = (a + 0x6d2b79f5) | 0;
+      let t = Math.imul(a ^ (a >>> 15), 1 | a);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function lev(a, b) {
+    const dp = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+    for (let j = 1; j <= b.length; j++) dp[0][j] = j;
+    for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) {
+      dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    return dp[a.length][b.length];
+  }
+
+  const rawPath = window.location.pathname || '/404';
+  const rand = mulberry32(fnv1a(rawPath));
+  const seededSector = '0x' + (0x100 + Math.floor(rand() * 0x8ff)).toString(16).toUpperCase();
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const el = {
+    monitorShell: document.getElementById('monitor-shell'),
+    titlePath: document.getElementById('title-path'),
+    clock: document.getElementById('clock'),
+    btnSound: document.getElementById('btn-sound'),
+    btnHelp: document.getElementById('btn-help'),
+    staticBurst: document.getElementById('static-burst'),
+    hddLed: document.getElementById('hdd-led'),
+    srStatus: document.getElementById('sr-status'),
+    bootSection: document.getElementById('boot-section'),
+    bootMem: document.getElementById('boot-mem'),
+    bootLines: document.getElementById('boot-lines'),
+    bootErr: document.getElementById('boot-err'),
+    btnSkipBoot: document.getElementById('btn-skip-boot'),
+    mainPanel: document.getElementById('main-panel'),
+    typedLine: document.getElementById('typed-line'),
+    errCode: document.getElementById('err-code'),
+    didYouMean: document.getElementById('did-you-mean'),
+    promptCmd: document.getElementById('prompt-cmd'),
+    note1Line: document.getElementById('note1-line'),
+    eggLine: document.getElementById('egg-line'),
+    btnAbort: document.getElementById('btn-abort'),
+    btnRetry: document.getElementById('btn-retry'),
+    btnFail: document.getElementById('btn-fail'),
+    snakeWrap: document.getElementById('snake-wrap'),
+    phoneShell: document.getElementById('phone-shell'),
+    snakeCanvas: document.getElementById('snake-canvas'),
+    snakeCaption: document.getElementById('snake-caption'),
+    snakeSr: document.getElementById('snake-sr'),
+    btnSnakeSkip: document.getElementById('btn-snake-skip'),
+    rewardCard: document.getElementById('reward-card'),
+    certRank: document.getElementById('cert-rank'),
+    certTime: document.getElementById('cert-time'),
+    certScore: document.getElementById('cert-score'),
+    rewardNotes: document.getElementById('reward-notes'),
+    eqCanvas: document.getElementById('eq-canvas'),
+    notesText: document.getElementById('notes-text'),
+    btnCopyCert: document.getElementById('btn-copy-cert'),
+    launchRecover: document.getElementById('launch-recover'),
+    winRecover: document.getElementById('win-recover'),
+    closeRecover: document.getElementById('close-recover'),
+    recoverStatus: document.getElementById('recover-status'),
+    progressSegments: document.getElementById('progress-segments'),
+    btnRecoverHold: document.getElementById('btn-recover-hold'),
+    winHelp: document.getElementById('win-help'),
+    closeHelp: document.getElementById('close-help'),
+    btnReboot: document.getElementById('btn-reboot')
+  };
+
+  /* ==================== SOUND ENGINE + DTMF + PIEZO ==================== */
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const SOUND_LEVELS = ['OFF', 'LOW', 'ON'];
+  const SOUND_GAINS = [0, 0.06, 0.12];
+  let storedSoundIdx = 0;
+  try {
+    const sv = localStorage.getItem('disk404_sound');
+    if (sv === 'LOW') storedSoundIdx = 1;
+    else if (sv === 'ON') storedSoundIdx = 2;
+  } catch (_) {}
+
+  const audio = {
+    ctx: null, master: null, comp: null, busAmb: null, busUi: null, busGame: null,
+    level: 0, restored: false, ambNodes: [], chirpTimer: null, lastTick: 0,
+    lastDtmf: 0, voices: 0, pulseWave: null
+  };
+  if (!AC) { el.btnSound.disabled = true; el.btnSound.textContent = 'SOUND: N/A'; }
+
+  const DTMF = {
+    '1': [697, 1209], '2': [697, 1336], '3': [697, 1477],
+    '4': [770, 1209], '5': [770, 1336], '6': [770, 1477],
+    '8': [852, 1336], '*': [941, 1209], '0': [941, 1336], '#': [941, 1477]
+  };
+
+  function getPulseWave() {
+    if (!audio.ctx) return null;
+    if (audio.pulseWave) return audio.pulseWave;
+    try {
+      const n = 32, real = new Float32Array(n), imag = new Float32Array(n);
+      for (let k = 1; k < n; k++) imag[k] = (2 / (k * Math.PI)) * (1 - Math.cos(k * Math.PI * 0.5));
+      audio.pulseWave = audio.ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+    } catch (_) { audio.pulseWave = null; }
+    return audio.pulseWave;
+  }
+
+  function duckAmbient() {
+    if (!audio.busAmb || !audio.ctx || audio.level === 0) return;
+    const t = audio.ctx.currentTime;
+    audio.busAmb.gain.cancelScheduledValues(t);
+    audio.busAmb.gain.setValueAtTime(audio.busAmb.gain.value, t);
+    audio.busAmb.gain.linearRampToValueAtTime(0.5, t + 0.02);
+    audio.busAmb.gain.linearRampToValueAtTime(1.0, t + 0.32);
+  }
+
+  function startAmbient() {
+    if (!audio.ctx || audio.ambNodes.length || audio.level === 0) return;
+    const t = audio.ctx.currentTime;
+    audio.busAmb.gain.setValueAtTime(0.0001, t);
+    audio.busAmb.gain.linearRampToValueAtTime(1.0, t + 1.5);
+    [60, 120].forEach((f, idx) => {
+      const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+      o.type = 'sine'; o.frequency.value = f; g.gain.value = idx === 0 ? 0.12 : 0.04;
+      o.connect(g); g.connect(audio.busAmb); o.start(); audio.ambNodes.push(o);
+    });
+    const len = audio.ctx.sampleRate * 2, buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
+    const d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = audio.ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+    const bp = audio.ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 2000; bp.Q.value = 2;
+    const sg = audio.ctx.createGain(); sg.gain.value = 0.03;
+    src.connect(bp); bp.connect(sg); sg.connect(audio.busAmb); src.start(); audio.ambNodes.push(src);
+
+    const scheduleChirp = () => {
+      audio.chirpTimer = setTimeout(() => {
+        if (audio.level > 0 && !document.hidden && !activeWin) { blinkHdd(); noise(0.06, 1800, 0.12, audio.busAmb); }
+        scheduleChirp();
+      }, 6000 + Math.random() * 9000);
+    };
+    scheduleChirp();
+  }
+
+  function stopAmbient() {
+    clearTimeout(audio.chirpTimer);
+    audio.ambNodes.forEach((n) => { try { n.stop(); n.disconnect(); } catch (_) {} });
+    audio.ambNodes = [];
+  }
+
+  async function setSoundLevel(lvl, silent = false) {
+    if (!AC) return;
+    audio.level = lvl % 3;
+    audio.restored = true;
+    try { localStorage.setItem('disk404_sound', SOUND_LEVELS[audio.level]); } catch (_) {}
+    if (audio.level > 0 && !audio.ctx) {
+      audio.ctx = new AC();
+      audio.comp = audio.ctx.createDynamicsCompressor();
+      audio.master = audio.ctx.createGain();
+      audio.busAmb = audio.ctx.createGain(); audio.busUi = audio.ctx.createGain(); audio.busGame = audio.ctx.createGain();
+      audio.master.gain.value = 0;
+      audio.busAmb.connect(audio.comp); audio.busUi.connect(audio.comp); audio.busGame.connect(audio.comp);
+      audio.comp.connect(audio.master); audio.master.connect(audio.ctx.destination);
+    }
+    el.btnSound.textContent = `SOUND: ${SOUND_LEVELS[audio.level]}`;
+    el.btnSound.setAttribute('aria-pressed', String(audio.level > 0));
+    if (audio.ctx && audio.master) {
+      const t = audio.ctx.currentTime;
+      audio.master.gain.cancelScheduledValues(t);
+      audio.master.gain.setValueAtTime(audio.master.gain.value, t);
+      audio.master.gain.linearRampToValueAtTime(SOUND_GAINS[audio.level], t + 0.03);
+      if (audio.level > 0) {
+        if (audio.ctx.state !== 'running') await audio.ctx.resume();
+        startAmbient();
+        if (!silent) tone(880, 0.12, 'square', 0.45, audio.busUi);
+      } else {
+        stopAmbient();
+        setTimeout(() => { if (audio.level === 0 && audio.ctx && audio.ctx.state === 'running') audio.ctx.suspend(); }, 40);
+      }
+    }
+  }
+
+  function restoreSoundOnFirstGesture() {
+    if (audio.restored || !AC) return;
+    audio.restored = true;
+    if (storedSoundIdx > 0) setSoundLevel(storedSoundIdx, true);
+  }
+
+  function tone(freq, dur, type = 'triangle', vol = 0.5, bus = audio.busUi) {
+    if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
+    duckAmbient();
+    const d = Math.min(0.85, dur), t = audio.ctx.currentTime;
+    const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+    if (type === 'pulse') { const pw = getPulseWave(); if (pw) o.setPeriodicWave(pw); else o.type = 'square'; }
+    else o.type = type;
+    o.frequency.setValueAtTime(freq, t);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(bus || audio.busUi); o.start(t); o.stop(t + d);
+  }
+
+  function noise(dur, freq = 1400, vol = 0.25, bus = audio.busUi) {
+    if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
+    const d = Math.min(0.85, dur), len = Math.floor(audio.ctx.sampleRate * d);
+    const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate), ch = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
+    const src = audio.ctx.createBufferSource(); src.buffer = buf;
+    const f = audio.ctx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = freq;
+    const g = audio.ctx.createGain(), t = audio.ctx.currentTime;
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.005); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    src.connect(f); f.connect(g); g.connect(bus || audio.busUi); src.start(t);
+  }
+
+  function sweep(f1, f2, dur, type = 'pulse', vol = 0.4, bus = audio.busGame) {
+    if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
+    duckAmbient();
+    const d = Math.min(0.85, dur), t = audio.ctx.currentTime;
+    const o = audio.ctx.createOscillator(), g = audio.ctx.createGain();
+    if (type === 'pulse') { const pw = getPulseWave(); if (pw) o.setPeriodicWave(pw); else o.type = 'square'; } else o.type = type;
+    o.frequency.setValueAtTime(f1, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + d);
+    g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    o.connect(g); g.connect(bus || audio.busGame); o.start(t); o.stop(t + d);
+  }
+
+  function arpeggio(freqs, step = 0.07, bus = audio.busGame, type = 'pulse') {
+    freqs.forEach((f, i) => setTimeout(() => tone(f, 0.14, type, 0.45, bus), i * step * 1000));
+  }
+
+  function playDtmf(digit, vol = 0.25, bus = audio.busUi) {
+    if (!audio.ctx || audio.level === 0 || audio.ctx.state !== 'running') return;
+    const now = performance.now();
+    if (now - audio.lastDtmf < 35 || audio.voices >= 6) return;
+    audio.lastDtmf = now;
+    const pair = DTMF[digit] || DTMF['5'];
+    audio.voices += 2;
+    pair.forEach((f) => tone(f, 0.045, 'sine', vol, bus));
+    noise(0.012, 2400, 0.16, bus);
+    setTimeout(() => { audio.voices = Math.max(0, audio.voices - 2); }, 50);
+  }
+
+  function vib(ms) {
+    if (audio.level > 0 && !reducedMotion && navigator.vibrate) {
+      try { navigator.vibrate(ms); } catch (_) {}
+    }
+  }
+
+  /* ==================== CLOCK, LED, STATIC & MODAL TRAP ==================== */
+  function updateClock() {
+    const d = new Date(); let h = d.getHours(); const m = String(d.getMinutes()).padStart(2, '0');
+    const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+    el.clock.textContent = `${h}:${m} ${ap}`;
+  }
+  updateClock(); setInterval(updateClock, 15000);
+
+  function blinkHdd() { el.hddLed.classList.add('is-busy'); setTimeout(() => el.hddLed.classList.remove('is-busy'), 120); }
+  function triggerStatic() {
+    if (reducedMotion) return;
+    el.staticBurst.classList.add('is-active'); noise(0.15, 1600, 0.22, audio.busUi);
+    setTimeout(() => el.staticBurst.classList.remove('is-active'), 150);
+  }
+
+  let activeWin = null, lastLauncher = null;
+  function openWindow(winEl, launcher) {
+    if (activeWin) closeWindow();
+    if (snake.state === 'PLAYING') pauseSnake();
+    lastLauncher = launcher || document.activeElement;
+    activeWin = winEl;
+    el.monitorShell.setAttribute('inert', '');
+    el.monitorShell.setAttribute('aria-hidden', 'true');
+    winEl.classList.remove('hidden');
+    el.note1Line.classList.remove('hidden');
+    triggerStatic(); noise(0.05, 900, 0.2, audio.busUi); tone(120, 0.07, 'sine', 0.4, audio.busUi);
+    const f = winEl.querySelector('button, [href]');
+    if (f) f.focus();
+  }
+
+  function closeWindow() {
+    if (!activeWin) return;
+    if (activeWin === el.winRecover) stopHold();
+    activeWin.classList.add('hidden');
+    activeWin = null;
+    el.monitorShell.removeAttribute('inert');
+    el.monitorShell.removeAttribute('aria-hidden');
+    tone(520, 0.05, 'triangle', 0.25, audio.busUi);
+    if (lastLauncher) lastLauncher.focus();
+  }
+
+  /* ==================== BOOT & MAIN SCREEN ==================== */
+  el.titlePath.textContent = rawPath; el.titlePath.title = rawPath;
+  el.errCode.textContent = `ERR ${seededSector} SECTOR NOT FOUND`;
+  el.promptCmd.textContent = `C:\\SIDE_B> open ${rawPath}`;
+  for (let i = 0; i < 16; i++) { const s = document.createElement('div'); s.className = 'seg'; el.progressSegments.appendChild(s); }
+  const near = ROUTES.filter((r) => r !== rawPath && lev(rawPath, r) <= 4).slice(0, 3);
+  if (near.length) { el.didYouMean.textContent = `did you mean: ${near.join('  ')} ?`; el.didYouMean.classList.remove('hidden'); }
+
+  const timers = new Set();
+  let bootDone = false, eqRaf = null;
+  const unlockedNotes = new Set([1]);
+  function addTimer(id) { timers.add(id); return id; }
+  function clearTimers() { timers.forEach((id) => { clearTimeout(id); clearInterval(id); }); timers.clear(); if (eqRaf) { cancelAnimationFrame(eqRaf); eqRaf = null; } }
+  function announce(m) { el.srStatus.textContent = ''; addTimer(setTimeout(() => { el.srStatus.textContent = m; }, 20)); }
+
+  function typeMainSentence() {
+    const msg = 'The page you asked for is missing from this disk.';
+    if (reducedMotion) { el.typedLine.textContent = msg; return; }
+    el.typedLine.textContent = ''; let idx = 0;
+    const iv = addTimer(setInterval(() => {
+      el.typedLine.textContent += msg[idx];
+      if (idx % 2 === 0) tone(700 + (Math.random() - 0.5) * 80, 0.025, 'triangle', 0.16, audio.busUi);
+      if (++idx >= msg.length) clearInterval(iv);
+    }, 22));
+  }
+
+  function finishBoot() {
+    if (bootDone) return;
+    bootDone = true; clearTimers();
+    el.bootSection.classList.add('hidden'); el.mainPanel.classList.remove('hidden');
+    triggerStatic(); typeMainSentence(); announce('File not found');
+    startSnakeIdleLoop();
+  }
+
+  function startBoot() {
+    bootDone = false; clearTimers();
+    el.bootLines.replaceChildren(); el.bootErr.classList.add('hidden');
+    el.bootSection.classList.remove('hidden'); el.mainPanel.classList.add('hidden');
+    if (reducedMotion) { el.bootMem.textContent = '640K'; finishBoot(); return; }
+    let mem = 0;
+    const memIv = addTimer(setInterval(() => {
+      mem = Math.min(640, mem + 64); el.bootMem.textContent = `${mem}K`;
+      tone(420 + mem * 0.6, 0.02, 'triangle', 0.15, audio.busUi);
+      if (mem >= 640) clearInterval(memIv);
+    }, 65));
+    const lines = [
+      { t: 'CPU: 486DX2-66 OK  //  MEM: 640K OK', c: 'ok' },
+      { t: 'DRIVE A: 1.44M FLOPPY  //  DRIVE B: SIDE_B', c: '' },
+      { t: `READING SECTOR ${seededSector}...`, c: '' },
+      { t: 'VIDEO: AMBER CRT-1497 READY', c: 'ok' }
+    ];
+    lines.forEach((l, i) => {
+      addTimer(setTimeout(() => {
+        const li = document.createElement('li'); li.className = l.c; li.textContent = `> ${l.t}`;
+        el.bootLines.appendChild(li); blinkHdd(); noise(0.03, 1200, 0.18, audio.busUi);
+        if (i === lines.length - 1) addTimer(setTimeout(() => {
+          el.bootErr.classList.remove('hidden'); tone(150, 0.2, 'sawtooth', 0.4, audio.busUi);
+          addTimer(setTimeout(finishBoot, 650));
+        }, 350));
+      }, 280 + i * 420));
+    });
+  }
+
+  /* ==================== RECOVER.EXE ==================== */
+  let holdProg = 0, holding = false, recovered = false, holdRaf = null;
+  function updateHoldUI(pct) {
+    const segs = el.progressSegments.children, filled = Math.round((pct / 100) * 16);
+    for (let i = 0; i < 16; i++) { segs[i].classList.toggle('filled', i < filled && !recovered); segs[i].classList.toggle('done', recovered); }
+    el.progressSegments.setAttribute('aria-valuenow', String(Math.round(pct)));
+  }
+  function stepHold() {
+    if (recovered) return;
+    if (holding) {
+      holdProg = Math.min(100, holdProg + 1.3);
+      if (Math.random() < 0.2) tone(240 + holdProg * 4, 0.04, 'triangle', 0.25, audio.busGame);
+      if (holdProg >= 100) {
+        recovered = true; holding = false; updateHoldUI(100);
+        el.btnRecoverHold.disabled = true; el.btnRecoverHold.textContent = 'Sector recovered';
+        el.recoverStatus.textContent = 'NOTE2 unlocked!'; unlockedNotes.add(2);
+        arpeggio([523.25, 659.25, 783.99, 1046.5]); announce('Sector recovered. NOTE2 unlocked.'); return;
+      }
+    } else if (holdProg > 0) holdProg = Math.max(0, holdProg - 2.5);
+    updateHoldUI(holdProg);
+    if (holding || holdProg > 0) holdRaf = requestAnimationFrame(stepHold);
+  }
+  function startHold() { if (!recovered && !holding) { holding = true; el.recoverStatus.textContent = 'Reading sector...'; holdRaf = requestAnimationFrame(stepHold); } }
+  function stopHold() { if (holding) { holding = false; if (!recovered && holdProg > 8) { el.recoverStatus.textContent = 'read aborted'; sweep(300, 120, 0.2, 'sawtooth', 0.35, audio.busGame); } } }
+
+  /* ==================== SNAKE LCD (84x48, 21x10 GRID) ==================== */
+  const FONT_3X5 = {
+    A:[2,5,7,5,5],B:[6,5,6,5,6],C:[3,4,4,4,3],D:[6,5,5,5,6],E:[7,4,6,4,7],F:[7,4,6,4,4],
+    G:[3,4,5,5,3],H:[5,5,7,5,5],I:[7,2,2,2,7],J:[1,1,1,5,2],K:[5,5,6,5,5],L:[4,4,4,4,7],
+    M:[5,7,7,5,5],N:[5,7,7,7,5],O:[2,5,5,5,2],P:[6,5,6,4,4],Q:[2,5,5,7,3],R:[6,5,6,5,5],
+    S:[3,4,2,1,6],T:[7,2,2,2,2],U:[5,5,5,5,7],V:[5,5,5,5,2],W:[5,5,7,7,5],X:[5,5,2,5,5],
+    Y:[5,5,2,2,2],Z:[7,1,2,4,7],'0':[7,5,5,5,7],'1':[2,6,2,2,7],'2':[7,1,7,4,7],'3':[7,1,7,1,7],
+    '4':[5,5,7,1,1],'5':[7,4,7,1,7],'6':[7,4,7,5,7],'7':[7,1,1,2,2],'8':[7,5,7,5,7],'9':[7,5,7,1,7],
+    ' ':[0,0,0,0,0],':':[0,2,0,2,0],'-':[0,0,7,0,0],'!':[2,2,2,0,2]
+  };
+  const sCtx = el.snakeCanvas.getContext('2d');
+  let hiScore = 0;
+  try { hiScore = Number(localStorage.getItem('disk404_snake_hi') || 0); } catch (_) {}
+
+  const snake = {
+    state: 'IDLE', body: [], dir: { x: 1, y: 0 }, queue: [], food: { x: 10, y: 5 },
+    bonus: null, bonusLeft: 0, eaten: 0, score: 0, lv: 1, stepMs: 190,
+    accum: 0, lastTs: 0, raf: null, idleTimer: null, idleX: 2,
+    graceUsed: false, lvFlash: 0, goalFlash: 0, invertTimer: 0, lockoutUntil: 0,
+    startTs: 0, goalDone: false, newHi: false, lastAriaSec: -1
+  };
+
+  function drawBitmapText(text, x, y, ink = '#1d2b1a') {
+    sCtx.fillStyle = ink;
+    for (let i = 0; i < text.length; i++) {
+      const g = FONT_3X5[text[i]] || FONT_3X5[' '];
+      for (let r = 0; r < 5; r++) for (let c = 0; c < 3; c++) {
+        if ((g[r] >> (2 - c)) & 1) sCtx.fillRect(x + i * 4 + c, y + r, 1, 1);
+      }
+    }
+  }
+
+  function spawnFood() {
+    const h = snake.body[0], cand = [];
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 21; x++) {
+      if (Math.abs(x - h.x) + Math.abs(y - h.y) <= 3) continue;
+      if (snake.body.some((s) => s.x === x && s.y === y)) continue;
+      if (snake.bonus && snake.bonus.x === x && snake.bonus.y === y) continue;
+      cand.push({ x, y });
+    }
+    if (!cand.length) for (let y = 0; y < 10; y++) for (let x = 0; x < 21; x++) if (!snake.body.some((s) => s.x === x && s.y === y)) cand.push({ x, y });
+    snake.food = cand[Math.floor(Math.random() * cand.length)] || { x: 15, y: 5 };
+  }
+
+  function spawnBonus() {
+    const cand = [];
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 21; x++) {
+      if (snake.food.x === x && snake.food.y === y) continue;
+      if (!snake.body.some((s) => s.x === x && s.y === y)) cand.push({ x, y });
+    }
+    if (cand.length) { snake.bonus = cand[Math.floor(Math.random() * cand.length)]; snake.bonusLeft = SNAKE_CFG.BONUS_SECONDS; }
+  }
+
+  function resetSnakeState(initDir = { x: 1, y: 0 }) {
+    snake.body = [{ x: 5, y: 5 }, { x: 4, y: 5 }, { x: 3, y: 5 }, { x: 2, y: 5 }];
+    snake.dir = (initDir.x === -1 && initDir.y === 0) ? { x: 1, y: 0 } : { ...initDir };
+    snake.queue.length = 0; snake.bonus = null; snake.bonusLeft = 0;
+    snake.eaten = 0; snake.score = 0; snake.lv = 1; snake.stepMs = SNAKE_CFG.STEP_MS_START;
+    snake.accum = 0; snake.graceUsed = false; snake.lvFlash = 0; snake.goalFlash = 0;
+    snake.invertTimer = 0; snake.goalDone = false; snake.newHi = false;
+    spawnFood();
+  }
+
+  function startSnakeIdleLoop() {
+    clearInterval(snake.idleTimer);
+    snake.state = 'IDLE'; el.phoneShell.classList.add('is-idle');
+    el.snakeCaption.textContent = 'tap, swipe or press space';
+    renderSnake();
+    if (!reducedMotion) snake.idleTimer = setInterval(() => {
+      if (snake.state === 'IDLE') { snake.idleX = (snake.idleX + 1) % 21; renderSnake(); }
+    }, 400);
+  }
+
+  function stopSnakeLoop() {
+    if (snake.raf) { cancelAnimationFrame(snake.raf); snake.raf = null; }
+  }
+
+  function startOrResumeSnake(initDir) {
+    if (performance.now() < snake.lockoutUntil) return;
+    clearInterval(snake.idleTimer);
+    if (snake.state === 'IDLE' || snake.state === 'OVER') {
+      resetSnakeState(initDir || { x: 1, y: 0 });
+      snake.startTs = performance.now();
+      el.phoneShell.classList.remove('is-idle');
+      if (window.innerWidth <= 640) el.phoneShell.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+      arpeggio([440, 554.37, 659.25], 0.06, audio.busGame, 'pulse');
+      el.snakeSr.textContent = 'Snake started';
+    } else if (snake.state === 'PAUSED') {
+      if (initDir) queueSnakeDir(initDir.x, initDir.y, false);
+      tone(660, 0.08, 'pulse', 0.4, audio.busGame);
+      el.snakeSr.textContent = 'Snake resumed';
+    }
+    snake.state = 'PLAYING';
+    el.snakeCaption.textContent = 'arrows / WASD / swipe';
+    snake.lastTs = performance.now();
+    if (!snake.raf) snake.raf = requestAnimationFrame(snakeLoop);
+  }
+
+  function pauseSnake() {
+    if (snake.state !== 'PLAYING') return;
+    snake.state = 'PAUSED'; stopSnakeLoop();
+    tone(330, 0.08, 'pulse', 0.4, audio.busGame);
+    el.snakeSr.textContent = 'Snake paused';
+    renderSnake();
+  }
+
+  function queueSnakeDir(dx, dy, playToneFlag = true) {
+    const last = snake.queue.length ? snake.queue[snake.queue.length - 1] : snake.dir;
+    if ((dx === -last.x && dy === -last.y) || (dx === last.x && dy === last.y)) return;
+    if (snake.queue.length < 2) {
+      snake.queue.push({ x: dx, y: dy });
+      if (playToneFlag) {
+        const d = dy === -1 ? '2' : dx === -1 ? '4' : dx === 1 ? '6' : '8';
+        playDtmf(d, 0.14, audio.busGame);
+      }
+    }
+  }
+
+  function showRewardCard(rank, total) {
+    el.rewardCard.classList.remove('hidden');
+    el.certRank.textContent = rank; el.certTime.textContent = new Date().toLocaleTimeString();
+    el.certScore.textContent = String(total); el.rewardNotes.textContent = `notes found ${unlockedNotes.size}/3`;
+    const lines = [NOTES[0]]; if (unlockedNotes.has(2)) lines.push(NOTES[1]); if (unlockedNotes.has(3)) lines.push(NOTES[2]);
+    el.notesText.textContent = lines.join('\n');
+    const ctx2 = el.eqCanvas.getContext('2d'), st = performance.now();
+    function drawEq(now) {
+      const e = now - st, w = el.eqCanvas.width, h = el.eqCanvas.height;
+      ctx2.fillStyle = '#1a1a16'; ctx2.fillRect(0, 0, w, h);
+      const act = e < 12000;
+      for (let i = 0; i < 24; i++) {
+        const bw = Math.floor(w / 24) - 4, amp = act ? 0.2 + 0.75 * Math.abs(Math.sin(e * 0.009 + i * 0.55)) : 0.1;
+        const bh = Math.max(4, Math.floor(amp * (h - 6)));
+        ctx2.fillStyle = i % 3 === 0 ? '#9dff7a' : '#ffcf7b';
+        ctx2.fillRect(i * (bw + 4) + 2, h - bh - 3, bw, bh);
+      }
+      if (act && !reducedMotion) eqRaf = requestAnimationFrame(drawEq);
+    }
+    eqRaf = requestAnimationFrame(drawEq);
+  }
+
+  function endSnakeRun() {
+    snake.state = 'OVER'; stopSnakeLoop();
+    snake.invertTimer = reducedMotion ? 0 : 0.3;
+    snake.lockoutUntil = performance.now() + 500;
+    if (snake.score > hiScore) {
+      hiScore = snake.score; snake.newHi = true;
+      try { localStorage.setItem('disk404_snake_hi', String(hiScore)); } catch (_) {}
+      arpeggio([440, 523, 587, 659, 784, 880], 0.06, audio.busGame, 'pulse');
+    } else {
+      arpeggio([659, 523, 440, 330], 0.11, audio.busGame, 'pulse');
+    }
+    vib(60);
+    el.snakeCaption.textContent = 'tap, swipe or press space';
+    el.snakeSr.textContent = `Game over. Score ${snake.score}`;
+    renderSnake();
+  }
+
+  function stepSnake() {
+    if (snake.queue.length) snake.dir = snake.queue.shift();
+    const h = snake.body[0];
+    const nx = (h.x + snake.dir.x + 21) % 21;
+    const ny = (h.y + snake.dir.y + 10) % 10;
+    const willEat = (nx === snake.food.x && ny === snake.food.y);
+    const bodyCheck = willEat ? snake.body : snake.body.slice(0, -1);
+    if (bodyCheck.some((s) => s.x === nx && s.y === ny)) {
+      if (!snake.graceUsed) { snake.graceUsed = true; tone(200, 0.04, 'pulse', 0.25, audio.busGame); return; }
+      endSnakeRun(); return;
+    }
+    snake.graceUsed = false;
+    snake.body.unshift({ x: nx, y: ny });
+
+    if (snake.bonus && nx === snake.bonus.x && ny === snake.bonus.y) {
+      snake.bonus = null; snake.score += 5;
+      arpeggio([1318, 1568, 1318, 2093], 0.045, audio.busGame, 'pulse');
+    }
+
+    if (willEat) {
+      snake.eaten += 1; snake.score += 1; vib(10);
+      arpeggio([880, 1318], 0.045, audio.busGame, 'pulse');
+      if (snake.eaten % SNAKE_CFG.LEVEL_EVERY === 0) {
+        snake.lv += 1; snake.stepMs = Math.max(SNAKE_CFG.STEP_MS_MIN, snake.stepMs - 12);
+        snake.lvFlash = 0.6; sweep(440, 1320, 0.22, 'pulse', 0.35, audio.busGame);
+        el.snakeSr.textContent = `Level ${snake.lv}`;
+      } else if (snake.eaten <= SNAKE_CFG.GOAL) {
+        el.snakeSr.textContent = `Fragment ${snake.eaten} of ${SNAKE_CFG.GOAL}`;
+      }
+      if (snake.eaten % SNAKE_CFG.BONUS_EVERY === 0) spawnBonus();
+      if (snake.eaten === SNAKE_CFG.GOAL && !snake.goalDone) {
+        snake.goalDone = true; snake.goalFlash = 1.2; unlockedNotes.add(3);
+        const sec = (performance.now() - snake.startTs) / 1000;
+        const rank = sec <= 25 ? 'S' : sec <= 40 ? 'A' : sec <= 60 ? 'B' : 'C';
+        arpeggio([523, 659, 784, 1046, 1318], 0.07, audio.busGame, 'pulse');
+        showRewardCard(rank, snake.score);
+        el.snakeSr.textContent = 'File restored! NOTE3 unlocked.';
+      }
+      spawnFood();
+    } else {
+      snake.body.pop();
+    }
+  }
+
+  function snakeLoop(now) {
+    if (snake.state !== 'PLAYING') { snake.raf = null; return; }
+    const dt = Math.min(0.1, (now - snake.lastTs) / 1000); snake.lastTs = now;
+    if (snake.lvFlash > 0) snake.lvFlash = Math.max(0, snake.lvFlash - dt);
+    if (snake.goalFlash > 0) snake.goalFlash = Math.max(0, snake.goalFlash - dt);
+    if (snake.bonus) { snake.bonusLeft -= dt; if (snake.bonusLeft <= 0) snake.bonus = null; }
+    snake.accum += dt * 1000;
+    while (snake.accum >= snake.stepMs && snake.state === 'PLAYING') { snake.accum -= snake.stepMs; stepSnake(); }
+    if (Math.floor(now / 1000) !== snake.lastAriaSec) {
+      snake.lastAriaSec = Math.floor(now / 1000);
+      el.snakeCanvas.setAttribute('aria-label', `Snake score ${snake.score}, fragments ${snake.eaten} of 12`);
+    }
+    renderSnake(now);
+    if (snake.state === 'PLAYING') snake.raf = requestAnimationFrame(snakeLoop);
+  }
+
+  function renderSnake(now = performance.now()) {
+    const inv = snake.invertTimer > 0 && !reducedMotion;
+    const bg = inv ? '#1d2b1a' : '#a9bf8a', ink = inv ? '#a9bf8a' : '#1d2b1a';
+    sCtx.fillStyle = bg; sCtx.fillRect(0, 0, 84, 48);
+
+    // Faint unlit grid
+    sCtx.fillStyle = 'rgba(29,43,26,0.10)';
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 21; x++) sCtx.fillRect(x * 4 + 1, 8 + y * 4 + 1, 2, 2);
+
+    // HUD (rows 0-7)
+    const sc = String(snake.score).padStart(3, '0'), hi = String(hiScore).padStart(3, '0');
+    drawBitmapText(`SC ${sc}`, 2, 1, ink);
+    drawBitmapText(`HI ${hi}`, 58, 1, ink);
+    if (snake.lvFlash > 0) drawBitmapText(`LV ${snake.lv}`, 34, 1, ink);
+    else if (snake.bonus) {
+      const bw = Math.max(1, Math.round((snake.bonusLeft / SNAKE_CFG.BONUS_SECONDS) * 18));
+      sCtx.fillStyle = ink; sCtx.fillRect(33, 2, bw, 3);
+    }
+
+    if (snake.state === 'IDLE') {
+      sCtx.fillStyle = ink;
+      for (let i = 0; i < 4; i++) sCtx.fillRect(((snake.idleX - i + 21) % 21) * 4, 16, 3, 3);
+      if (reducedMotion || Math.floor(now / 500) % 2 === 0) drawBitmapText('TAP OR PRESS SPACE', 6, 30, ink);
+      return;
+    }
+
+    // Food (3x3 plus)
+    const fx = snake.food.x * 4, fy = 8 + snake.food.y * 4;
+    sCtx.fillStyle = ink; sCtx.fillRect(fx + 1, fy, 1, 3); sCtx.fillRect(fx, fy + 1, 3, 1);
+    if (snake.bonus && Math.floor(now / 160) % 2 === 0) {
+      sCtx.fillRect(snake.bonus.x * 4, 8 + snake.bonus.y * 4, 4, 4);
+    }
+
+    // Snake
+    for (let i = snake.body.length - 1; i >= 0; i--) {
+      const s = snake.body[i], px = s.x * 4, py = 8 + s.y * 4;
+      sCtx.fillStyle = ink;
+      if (i === 0) {
+        sCtx.fillRect(px, py, 4, 4);
+        sCtx.fillStyle = bg; sCtx.fillRect(px + (snake.dir.x >= 0 ? 2 : 1), py + 1, 1, 1);
+      } else sCtx.fillRect(px, py, 3, 3);
+    }
+
+    if (snake.goalFlash > 0) {
+      sCtx.fillStyle = bg; sCtx.fillRect(6, 20, 72, 9);
+      drawBitmapText('FILE RESTORED!', 14, 22, ink);
+    } else if (snake.state === 'PAUSED') {
+      sCtx.fillStyle = bg; sCtx.fillRect(14, 18, 56, 15);
+      drawBitmapText('PAUSED', 29, 20, ink);
+      drawBitmapText('ANY ARROW', 23, 27, ink);
+    } else if (snake.state === 'OVER') {
+      sCtx.fillStyle = bg; sCtx.fillRect(4, 15, 76, 23);
+      drawBitmapText('GAME OVER', 24, 17, ink);
+      drawBitmapText(snake.newHi ? 'NEW HI!' : `SC ${sc}`, 28, 24, ink);
+      if (reducedMotion || Math.floor(now / 500) % 2 === 0) drawBitmapText('TAP OR PRESS SPACE', 6, 31, ink);
+    }
+  }
+
+  /* ==================== INTERACTION & EVENTS ==================== */
+  document.addEventListener('pointerdown', (e) => {
+    restoreSoundOnFirstGesture();
+    if (audio.ctx && audio.ctx.state === 'suspended' && audio.level > 0) audio.ctx.resume();
+    const btn = e.target.closest('button, a, [role=button], .dos-key, .launch-btn, .win-close, .skip-link');
+    if (btn) {
+      const map = { 'btn-abort': '1', 'btn-retry': '2', 'btn-fail': '3', 'launch-recover': '4', 'btn-sound': '5', 'btn-help': '6', 'close-recover': '0', 'close-help': '0', 'btn-reboot': '*', 'btn-copy-cert': '#' };
+      playDtmf(map[btn.id] || '5');
+    }
+  }, true);
+
+  document.addEventListener('pointerup', (e) => {
+    if (e.target.closest('button, a, [role=button], .dos-key, .launch-btn, .win-close, .skip-link')) {
+      tone(1100, 0.02, 'triangle', 0.12, audio.busUi);
+    }
+  }, true);
+
+  document.addEventListener('visibilitychange', () => {
+    document.body.classList.toggle('is-hidden-tab', document.hidden);
+    if (audio.ctx) {
+      if (document.hidden && audio.ctx.state === 'running') audio.ctx.suspend();
+      else if (!document.hidden && audio.level > 0 && audio.ctx.state === 'suspended') audio.ctx.resume();
+    }
+    if (document.hidden && snake.state === 'PLAYING') pauseSnake();
+  });
+  window.addEventListener('blur', () => { if (snake.state === 'PLAYING') pauseSnake(); });
+
+  if (window.IntersectionObserver) {
+    new IntersectionObserver((entries) => {
+      if (entries[0] && entries[0].intersectionRatio < 0.3 && snake.state === 'PLAYING') pauseSnake();
+    }, { threshold: 0.3 }).observe(el.phoneShell);
+  }
+
+  el.btnSound.addEventListener('click', () => setSoundLevel(audio.level + 1));
+  el.btnSkipBoot.addEventListener('click', finishBoot);
+  el.bootSection.addEventListener('click', (e) => { if (e.target !== el.btnSkipBoot) finishBoot(); });
+
+  const goAbort = () => { arpeggio([440, 320], 0.06, audio.busUi, 'sine'); window.location.assign('/'); };
+  const goRetry = () => { sweep(220, 660, 0.18, 'triangle', 0.3, audio.busUi); window.location.reload(); };
+  const goFail = () => { tone(130, 0.16, 'sawtooth', 0.35, audio.busUi); window.history.back(); };
+  el.btnAbort.addEventListener('click', goAbort);
+  el.btnRetry.addEventListener('click', goRetry);
+  el.btnFail.addEventListener('click', goFail);
+
+  el.launchRecover.addEventListener('click', () => openWindow(el.winRecover, el.launchRecover));
+  el.btnHelp.addEventListener('click', () => openWindow(el.winHelp, el.btnHelp));
+  el.closeRecover.addEventListener('click', closeWindow);
+  el.closeHelp.addEventListener('click', closeWindow);
+  el.btnSnakeSkip.addEventListener('click', () => { unlockedNotes.add(3); showRewardCard('Z', snake.score); });
+
+  el.btnRecoverHold.addEventListener('pointerdown', (e) => { e.preventDefault(); startHold(); });
+  window.addEventListener('pointerup', stopHold);
+  window.addEventListener('pointercancel', stopHold);
+
+  el.btnCopyCert.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(`INSERT DISK 404 | Path: ${rawPath} | Sector: ${seededSector} | Score: ${snake.score}`); el.btnCopyCert.textContent = 'Copied!'; setTimeout(() => { el.btnCopyCert.textContent = 'Copy certificate'; }, 1500); } catch (_) {}
+  });
+
+  // Tap/Swipe anywhere on page for Snake
+  let pDown = null;
+  function onPagePointerDown(e) {
+    if (!bootDone || activeWin) return;
+    if (e.target.closest('button, a, [role=button], .title-bar, .win-backdrop')) return;
+    pDown = { x: e.clientX, y: e.clientY, t: performance.now() };
+  }
+  function onPageTouchMove(e) { if (snake.state === 'PLAYING') e.preventDefault(); }
+  function onPagePointerUp(e) {
+    if (!pDown || !bootDone || activeWin) { pDown = null; return; }
+    const dx = e.clientX - pDown.x, dy = e.clientY - pDown.y, dt = performance.now() - pDown.t;
+    pDown = null;
+    if (Math.hypot(dx, dy) >= 24) {
+      const dir = Math.abs(dx) > Math.abs(dy) ? { x: dx > 0 ? 1 : -1, y: 0 } : { x: 0, y: dy > 0 ? 1 : -1 };
+      if (snake.state !== 'PLAYING') startOrResumeSnake(dir); else queueSnakeDir(dir.x, dir.y);
+    } else if (Math.hypot(dx, dy) < 12 && dt < 250) {
+      if (snake.state !== 'PLAYING') startOrResumeSnake({ x: 1, y: 0 });
+      else {
+        const leftHalf = e.clientX < window.innerWidth / 2;
+        const nd = leftHalf ? { x: snake.dir.y, y: -snake.dir.x } : { x: -snake.dir.y, y: snake.dir.x };
+        queueSnakeDir(nd.x, nd.y);
+      }
+    }
+  }
+  document.addEventListener('pointerdown', onPagePointerDown);
+  document.addEventListener('touchmove', onPageTouchMove, { passive: false });
+  document.addEventListener('pointerup', onPagePointerUp);
+
+  el.btnReboot.addEventListener('click', () => {
+    closeWindow(); stopAmbient(); clearTimers(); stopSnakeLoop(); clearInterval(snake.idleTimer);
+    recovered = false; holdProg = 0; holding = false; el.btnRecoverHold.disabled = false; el.btnRecoverHold.textContent = 'Hold to recover';
+    updateHoldUI(0); el.rewardCard.classList.add('hidden');
+    startBoot();
+    if (audio.level > 0) startAmbient();
+  });
+
+  window.addEventListener('pagehide', () => { stopSnakeLoop(); clearInterval(snake.idleTimer); stopAmbient(); });
+
+  const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+  let keyBuf = [];
+  document.addEventListener('keydown', (e) => {
+    restoreSoundOnFirstGesture();
+    if (audio.ctx && audio.ctx.state === 'suspended' && audio.level > 0) audio.ctx.resume();
+
+    // 1. Boot not finished
+    if (!bootDone) { finishBoot(); return; }
+    // 2. Modifier keys ignored
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    // 3. Konami / HAX
+    keyBuf.push(e.key); if (keyBuf.length > 10) keyBuf.shift();
+    if (keyBuf.join(',') === KONAMI.join(',') || keyBuf.slice(-3).join('').toUpperCase() === 'HAX') {
+      arpeggio([523, 659, 784, 880, 1046], 0.06, audio.busGame);
+      el.eggLine.textContent = 'SECRET UNLOCKED: Side B recorded at 2:14 AM, 1997.';
+      el.eggLine.classList.remove('hidden'); keyBuf = []; return;
+    }
+    // 4. Open window
+    if (activeWin) {
+      if (e.key === 'Escape') { closeWindow(); return; }
+      if (e.key === 'Tab') {
+        const focusables = [...activeWin.querySelectorAll('button:not(:disabled), [href]')];
+        if (focusables.length) {
+          const idx = focusables.indexOf(document.activeElement);
+          if (e.shiftKey && idx <= 0) { e.preventDefault(); focusables[focusables.length - 1].focus(); }
+          else if (!e.shiftKey && idx === focusables.length - 1) { e.preventDefault(); focusables[0].focus(); }
+        }
+        return;
+      }
+      if (activeWin === el.winRecover && e.key.toLowerCase() === 'r') { e.preventDefault(); startHold(); }
+      return;
+    }
+
+    const k = e.key.toLowerCase();
+    const dirMap = {
+      ArrowUp: { x: 0, y: -1 }, w: { x: 0, y: -1 }, '8': { x: 0, y: -1 },
+      ArrowDown: { x: 0, y: 1 }, s: { x: 0, y: 1 }, '2': { x: 0, y: 1 },
+      ArrowLeft: { x: -1, y: 0 }, a: { x: -1, y: 0 }, '4': { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 }, d: { x: 1, y: 0 }, '6': { x: 1, y: 0 }
+    };
+
+    // 5. Snake PLAYING
+    if (snake.state === 'PLAYING') {
+      if (e.key === ' ' || k === 'p' || e.key === 'Escape') { e.preventDefault(); pauseSnake(); return; }
+      if (dirMap[e.key] || dirMap[k]) { e.preventDefault(); const d = dirMap[e.key] || dirMap[k]; queueSnakeDir(d.x, d.y); return; }
+      if (k === 'm') { playDtmf('5'); setSoundLevel(audio.level + 1); return; }
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); playDtmf('6'); openWindow(el.winHelp, el.btnHelp); return; }
+      return;
+    }
+
+    // 6. Not playing
+    if (e.repeat && ['a', 'r', 'f', 'h', 'p', 'm', '?'].includes(k)) return;
+    if (e.key === ' ' || e.key === 'Enter' || k === 'p' || e.key.startsWith('Arrow') || ['w', 's', 'd', '2', '4', '6', '8'].includes(k)) {
+      e.preventDefault();
+      startOrResumeSnake(dirMap[e.key] || dirMap[k] || { x: 1, y: 0 });
+      return;
+    }
+    if (k === 'a') { playDtmf('1'); goAbort(); }
+    else if (k === 'r') { playDtmf('2'); goRetry(); }
+    else if (k === 'f') { playDtmf('3'); goFail(); }
+    else if (k === 'h') { playDtmf('4'); openWindow(el.winRecover, el.launchRecover); }
+    else if (k === 'm') { playDtmf('5'); setSoundLevel(audio.level + 1); }
+    else if (e.key === '?' || (e.shiftKey && e.key === '/')) { e.preventDefault(); playDtmf('6'); openWindow(el.winHelp, el.btnHelp); }
+  });
+
+  document.addEventListener('keyup', (e) => { if (e.key.toLowerCase() === 'r') stopHold(); });
+
+  startBoot();
 })();
 </script>
 </body>
