@@ -501,6 +501,67 @@
       flex-shrink: 0;
     }
 
+    .sound-caption {
+      font-size: 12px;
+      color: var(--amber-soft);
+      opacity: 0.78;
+      min-height: 18px;
+    }
+
+    .notes-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .note-box {
+      border: 1px dashed var(--bezel-ridge);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 10px 12px;
+      font-size: 13px;
+      white-space: pre-line;
+      line-height: 1.55;
+    }
+
+    .sweep-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(44px, 1fr));
+      gap: 6px;
+      max-width: 320px;
+      margin: 10px 0;
+    }
+
+    .sweep-cell {
+      min-height: 44px;
+      min-width: 44px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid var(--bezel-ridge);
+      border-radius: 4px;
+      background: var(--crt-charcoal);
+      color: var(--amber);
+      cursor: pointer;
+    }
+
+    .sweep-cell:hover:not(:disabled) {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+
+    .sweep-cell.is-probed {
+      color: var(--amber-soft);
+      border-style: dashed;
+    }
+
+    .sweep-cell.is-found {
+      border-color: var(--inode-green);
+      background: var(--inode-dim);
+      color: var(--inode-green);
+    }
+
     .easter-egg-line {
       margin-top: 10px;
       padding: 8px 10px;
@@ -602,14 +663,15 @@
           <span id="score-pill" class="score-pill">PTS: 0000</span>
         </div>
         <div class="title-bar-actions">
-          <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false">Sound: off</button>
+          <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false">SOUND: OFF</button>
           <button type="button" id="btn-help" class="btn btn-sm" aria-label="Keyboard shortcuts help">? Help</button>
           <button type="button" id="btn-reboot" class="btn btn-sm">Reboot disk</button>
         </div>
       </header>
 
       <div id="sound-tip" class="sound-tip">
-        <span>Tap anywhere to enable sound (1997 Web Audio synth)</span>
+        <span>Sound starts OFF (click SOUND: OFF to enable)</span>
+        <span id="sound-caption" class="sound-caption hidden" aria-hidden="true"></span>
         <span id="sector-readout">SECTOR: 0x194</span>
       </div>
 
@@ -716,6 +778,30 @@
           </section>
 
           <div id="easter-egg-box" class="easter-egg-line hidden" aria-live="polite"></div>
+
+          <!-- B. STORY: THE LAST UNSAVED PAGE -->
+          <section class="panel" aria-label="Story Notes: The Last Unsaved Page">
+            <div class="panel-title">
+              <span>THE LAST UNSAVED PAGE</span>
+              <span id="notes-status">Notes found 1/3</span>
+            </div>
+            <div id="notes-chips" class="notes-bar"></div>
+            <div id="note-viewer" class="note-box"></div>
+          </section>
+
+          <!-- C. MINI-GAME: SECTOR SWEEP (5x5) -->
+          <section class="panel" aria-label="Mini-Game: Sector Sweep">
+            <div class="panel-title">
+              <span>MINI-GAME // SECTOR SWEEP (5x5)</span>
+              <span id="sweep-status">READY</span>
+            </div>
+            <p id="sweep-intro" class="liner-meta" style="margin-bottom:8px;"></p>
+            <div id="sweep-grid" class="sweep-grid" role="grid" aria-label="5 by 5 sector sweep grid"></div>
+            <div class="action-row">
+              <button type="button" id="btn-sweep-reset" class="btn btn-sm">New sweep</button>
+              <button type="button" id="btn-sweep-skip" class="btn btn-sm">Skip game (unlock NOTE3)</button>
+            </div>
+          </section>
         </section>
       </main>
 
@@ -852,9 +938,19 @@
       sectorReadout: document.getElementById('sector-readout'),
       btnSound: document.getElementById('btn-sound'),
       soundTip: document.getElementById('sound-tip'),
+      soundCaption: document.getElementById('sound-caption'),
       btnHelp: document.getElementById('btn-help'),
       btnReboot: document.getElementById('btn-reboot'),
       srStatus: document.getElementById('sr-status'),
+
+      notesStatus: document.getElementById('notes-status'),
+      notesChips: document.getElementById('notes-chips'),
+      noteViewer: document.getElementById('note-viewer'),
+      sweepStatus: document.getElementById('sweep-status'),
+      sweepIntro: document.getElementById('sweep-intro'),
+      sweepGrid: document.getElementById('sweep-grid'),
+      btnSweepReset: document.getElementById('btn-sweep-reset'),
+      btnSweepSkip: document.getElementById('btn-sweep-skip'),
 
       bootSection: document.getElementById('boot-section'),
       bootLines: document.getElementById('boot-lines'),
@@ -897,81 +993,116 @@
     };
 
     /* ======================================================================
-       WEB AUDIO SYNTHESIZER (Master Gain <= 0.6 + DynamicsCompressor)
+       CONTENT SLOTS (Story Notes, Sound Captions, Sector Sweep)
        ====================================================================== */
+    const CONTENT = {
+      SOUND_CAPTIONS: {
+        boot: '[boot beep]',
+        tick: '[soft key tick]',
+        whirr: '[floppy drive whirrs]',
+        chime: '[two-note chime]',
+        blip: '[low blip]'
+      },
+      STORY_NOTE_1: 'NOTE1.TXT // 1997-11-04 23:39\nI swear I clicked Save before the toaster tripped the breaker.\nIf this disk boots, check sector 0x194 for my draft.\nTODO_COPY: add final joke line.',
+      STORY_NOTE_2: 'NOTE2.TXT // 1997-11-04 23:41\nHalf the mixtape survived, the other half is static.\nFunny how a missing file still leaves footprints in the index.\nTODO_COPY: add middle reflection.',
+      STORY_NOTE_3: 'NOTE3.TXT // FINAL ENTRY\nThanks for sweeping the last sector on Side B.\nThe page you wanted is gone, but the road back is open:',
+      SWEEP_INTRO: 'Probe the 5x5 sector grid to locate the hidden lost sector.',
+      SWEEP_FOUND: 'Lost sector located! NOTE3.TXT unlocked.',
+      RECEIPT_TITLE: 'RECOVERY CERTIFICATE'
+    };
+
+    /* ======================================================================
+       A. OPTIONAL SOUND SYNTH (Silent Start, Master <= 0.12, 30ms Fades)
+       ====================================================================== */
+    const AC_CLASS = window.AudioContext || window.webkitAudioContext;
     const audio = {
       ctx: null,
       master: null,
-      compressor: null,
       enabled: false,
-      muted: false,
-      ambientOsc: null,
-      humOsc: null
+      lastTickAt: 0,
+      captionTimer: null
     };
 
-    function initAudio() {
-      if (audio.ctx) {
-        if (audio.ctx.state === 'suspended') audio.ctx.resume();
-        return;
-      }
-      const AC = window.AudioContext || window.webkitAudioContext;
-      if (!AC) return;
-
-      audio.ctx = new AC();
-      audio.compressor = audio.ctx.createDynamicsCompressor();
-      audio.compressor.threshold.value = -16;
-      audio.compressor.ratio.value = 6;
-      audio.master = audio.ctx.createGain();
-      audio.master.gain.value = audio.muted ? 0 : 0.58; // Capped safely under 0.6
-      audio.compressor.connect(audio.master);
-      audio.master.connect(audio.ctx.destination);
-      audio.enabled = true;
-
-      el.btnSound.textContent = audio.muted ? 'Sound: off' : 'Sound: on';
-      el.btnSound.setAttribute('aria-pressed', String(!audio.muted));
-      el.soundTip.firstElementChild.textContent = 'Audio synth active (Web Audio API)';
-
-      // Subtle CRT 15 kHz-style whine at very low volume
-      try {
-        const crtOsc = audio.ctx.createOscillator();
-        const crtGain = audio.ctx.createGain();
-        crtOsc.type = 'sine';
-        crtOsc.frequency.value = 14800;
-        crtGain.gain.value = 0.004;
-        crtOsc.connect(crtGain);
-        crtGain.connect(audio.compressor);
-        crtOsc.start();
-        audio.ambientOsc = crtOsc;
-      } catch (_) {}
+    if (!AC_CLASS) {
+      el.btnSound.disabled = true;
+      el.btnSound.textContent = 'SOUND: N/A';
+      el.btnSound.setAttribute('aria-pressed', 'false');
     }
 
-    function setMute(mute) {
-      audio.muted = mute;
-      if (audio.master && audio.ctx) {
-        audio.master.gain.setValueAtTime(mute ? 0 : 0.58, audio.ctx.currentTime);
-      }
-      el.btnSound.textContent = mute ? 'Sound: off' : 'Sound: on';
-      el.btnSound.setAttribute('aria-pressed', String(!mute));
+    function showCaption(text) {
+      if (!audio.enabled || !text) return;
+      el.soundCaption.textContent = text;
+      el.soundCaption.classList.remove('hidden');
+      clearTimeout(audio.captionTimer);
+      audio.captionTimer = setTimeout(() => {
+        el.soundCaption.classList.add('hidden');
+      }, 950);
     }
 
-    function playTone(freq, dur, type = 'square', vol = 0.28) {
-      if (!audio.ctx || audio.muted) return;
+    function setSoundEnabled(on) {
+      if (!AC_CLASS) return;
+      if (on && !audio.ctx) {
+        audio.ctx = new AC_CLASS();
+        audio.master = audio.ctx.createGain();
+        audio.master.gain.setValueAtTime(0, audio.ctx.currentTime);
+        audio.master.connect(audio.ctx.destination);
+      }
+      audio.enabled = on;
+      el.btnSound.textContent = on ? 'SOUND: ON' : 'SOUND: OFF';
+      el.btnSound.setAttribute('aria-pressed', String(on));
+      el.soundTip.firstElementChild.textContent = on
+        ? 'Sound ON (Web Audio synth, <= 0.12 gain)'
+        : 'Sound starts OFF (click SOUND: OFF to enable)';
+
+      if (audio.ctx && audio.master) {
+        const now = audio.ctx.currentTime;
+        audio.master.gain.cancelScheduledValues(now);
+        audio.master.gain.setValueAtTime(audio.master.gain.value, now);
+        audio.master.gain.linearRampToValueAtTime(on ? 0.12 : 0, now + 0.03);
+        if (on) {
+          if (audio.ctx.state === 'suspended') audio.ctx.resume();
+          playBootBeep();
+        } else {
+          el.soundCaption.classList.add('hidden');
+          setTimeout(() => {
+            if (!audio.enabled && audio.ctx && audio.ctx.state === 'running') {
+              audio.ctx.suspend();
+            }
+          }, 40);
+        }
+      }
+    }
+
+    document.addEventListener('visibilitychange', () => {
+      if (!audio.ctx) return;
+      if (document.hidden && audio.ctx.state === 'running') {
+        audio.ctx.suspend();
+      } else if (!document.hidden && audio.enabled && audio.ctx.state === 'suspended') {
+        audio.ctx.resume();
+      }
+    });
+
+    function playTone(freq, dur, type = 'triangle', vol = 0.8) {
+      if (!audio.enabled || !audio.ctx || audio.ctx.state !== 'running') return;
+      const clampedDur = Math.min(0.9, dur);
       const now = audio.ctx.currentTime;
       const osc = audio.ctx.createOscillator();
       const g = audio.ctx.createGain();
       osc.type = type;
       osc.frequency.setValueAtTime(freq, now);
-      g.gain.setValueAtTime(vol, now);
-      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.03);
+      g.gain.linearRampToValueAtTime(0.0001, now + clampedDur);
       osc.connect(g);
-      g.connect(audio.compressor);
+      g.connect(audio.master);
       osc.start(now);
-      osc.stop(now + dur);
+      osc.stop(now + clampedDur);
     }
 
-    function playNoiseBurst(dur, filterFreq = 1400, vol = 0.22) {
-      if (!audio.ctx || audio.muted) return;
-      const len = Math.floor(audio.ctx.sampleRate * dur);
+    function playNoiseBurst(dur, filterFreq = 1200, vol = 0.6) {
+      if (!audio.enabled || !audio.ctx || audio.ctx.state !== 'running') return;
+      const clampedDur = Math.min(0.9, dur);
+      const len = Math.floor(audio.ctx.sampleRate * clampedDur);
       const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
       const data = buf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
@@ -982,53 +1113,40 @@
       filter.type = 'bandpass';
       filter.frequency.value = filterFreq;
       const g = audio.ctx.createGain();
-      g.gain.setValueAtTime(vol, audio.ctx.currentTime);
-      g.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + dur);
+      const now = audio.ctx.currentTime;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(vol, now + 0.03);
+      g.gain.linearRampToValueAtTime(0.0001, now + clampedDur);
 
       src.connect(filter);
       filter.connect(g);
-      g.connect(audio.compressor);
-      src.start();
+      g.connect(audio.master);
+      src.start(now);
+      showCaption(CONTENT.SOUND_CAPTIONS.whirr);
+    }
+
+    function playKeyTick() {
+      const nowMs = performance.now();
+      if (nowMs - audio.lastTickAt < 60) return;
+      audio.lastTickAt = nowMs;
+      playTone(740, 0.05, 'triangle', 0.45);
+      showCaption(CONTENT.SOUND_CAPTIONS.tick);
+    }
+
+    function playBootBeep() {
+      playTone(880, 0.12, 'square', 0.55);
+      showCaption(CONTENT.SOUND_CAPTIONS.boot);
     }
 
     function playErrorBuzz() {
-      playTone(130, 0.22, 'sawtooth', 0.35);
-      setTimeout(() => playTone(95, 0.24, 'square', 0.32), 85);
+      playTone(150, 0.2, 'sawtooth', 0.6);
+      showCaption(CONTENT.SOUND_CAPTIONS.blip);
     }
 
     function playSuccessChiptune() {
-      if (!audio.ctx || audio.muted) return;
-      // Rising arcade fanfare arpeggio
-      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
-        addTimer(setTimeout(() => playTone(f, 0.14, 'square', 0.26), i * 65));
-      });
-
-      // Tape-hiss noise bed underneath (~12s)
-      const dur = 12;
-      const len = Math.floor(audio.ctx.sampleRate * dur);
-      const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
-      const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.16;
-      const hiss = audio.ctx.createBufferSource();
-      hiss.buffer = buf;
-      const hp = audio.ctx.createBiquadFilter();
-      hp.type = 'highpass';
-      hp.frequency.value = 2600;
-      const hg = audio.ctx.createGain();
-      hg.gain.value = 0.08;
-      hiss.connect(hp);
-      hp.connect(hg);
-      hg.connect(audio.compressor);
-      hiss.start();
-
-      // 24-note seeded lead melody + punchy bass + hi-hat groove
-      melodyNotes.forEach((freq, i) => {
-        addTimer(setTimeout(() => {
-          playTone(freq, 0.34, 'square', 0.24);
-          playTone(freq / 4, 0.26, 'sawtooth', 0.2);
-          if (i % 2 === 1) playNoiseBurst(0.04, 5200, 0.12);
-        }, 340 + i * 480));
-      });
+      playTone(523.25, 0.18, 'triangle', 0.7);
+      setTimeout(() => playTone(659.25, 0.25, 'triangle', 0.75), 140);
+      showCaption(CONTENT.SOUND_CAPTIONS.chime);
     }
 
     /* ======================================================================
@@ -1288,7 +1406,6 @@
 
     function startHold() {
       if (recovered || holding) return;
-      initAudio();
       holding = true;
       el.recoverHint.textContent = 'Reading sector 0x194... keep holding!';
       rafId = requestAnimationFrame(stepRecovery);
@@ -1317,6 +1434,7 @@
       el.hexStream.textContent = 'HEX: 4F 4B 20 53 49 44 45 42 [VERIFIED]';
       el.recoverHint.textContent = 'Audio stream reconstructed from Side B.';
       addScore(500);
+      unlockNote(2);
       announce('Recovered');
 
       renderTree(false);
@@ -1416,13 +1534,112 @@
     }
 
     /* ======================================================================
+       B. STORY: THE LAST UNSAVED PAGE (Notes 1-3, Component State Only)
+       ====================================================================== */
+    const unlockedNotes = new Set([1]);
+    let activeNote = 1;
+
+    function getNoteText(num) {
+      if (num === 1) return CONTENT.STORY_NOTE_1;
+      if (num === 2) return CONTENT.STORY_NOTE_2;
+      return CONTENT.STORY_NOTE_3;
+    }
+
+    function unlockNote(num) {
+      if (!unlockedNotes.has(num)) {
+        unlockedNotes.add(num);
+        activeNote = num;
+      }
+      renderNotes();
+    }
+
+    function renderNotes() {
+      el.notesStatus.textContent = `Notes found ${unlockedNotes.size}/3`;
+      el.notesChips.replaceChildren();
+
+      [1, 2, 3].forEach((num) => {
+        const isUnlocked = unlockedNotes.has(num);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm' + (activeNote === num ? ' btn-primary' : '');
+        btn.disabled = !isUnlocked;
+        btn.textContent = isUnlocked ? `NOTE${num}.TXT` : `NOTE${num}.TXT [LOCKED]`;
+        btn.addEventListener('click', () => {
+          activeNote = num;
+          playKeyTick();
+          renderNotes();
+        });
+        el.notesChips.appendChild(btn);
+      });
+
+      el.noteViewer.replaceChildren();
+      el.noteViewer.textContent = getNoteText(activeNote);
+      if (activeNote === 3) {
+        const space = document.createTextNode(' ');
+        const homeLink = document.createElement('a');
+        homeLink.href = '/';
+        homeLink.textContent = 'Open home directory ↗';
+        homeLink.style.color = 'var(--inode-green)';
+        el.noteViewer.append(space, homeLink);
+      }
+    }
+
+    /* ======================================================================
+       C. MINI-GAME: SECTOR SWEEP (5x5 Grid)
+       ====================================================================== */
+    let sweepTarget = 0;
+    let sweepWon = false;
+
+    function initSweep() {
+      sweepTarget = Math.floor(rand() * 25);
+      sweepWon = false;
+      el.sweepIntro.textContent = CONTENT.SWEEP_INTRO;
+      el.sweepStatus.textContent = 'SCANNING 5x5';
+      el.sweepGrid.replaceChildren();
+
+      for (let i = 0; i < 25; i++) {
+        const row = String.fromCharCode(65 + Math.floor(i / 5));
+        const col = (i % 5) + 1;
+        const cell = document.createElement('button');
+        cell.type = 'button';
+        cell.className = 'sweep-cell';
+        cell.textContent = `${row}${col}`;
+        cell.setAttribute('aria-label', `Sector ${row}${col}`);
+        cell.addEventListener('click', () => probeSweepCell(i, cell));
+        el.sweepGrid.appendChild(cell);
+      }
+    }
+
+    function probeSweepCell(idx, cell) {
+      if (sweepWon || cell.disabled) return;
+      cell.disabled = true;
+
+      if (idx === sweepTarget) {
+        sweepWon = true;
+        cell.classList.add('is-found');
+        cell.textContent = 'FOUND';
+        el.sweepStatus.textContent = 'SECTOR FOUND';
+        el.sweepIntro.textContent = CONTENT.SWEEP_FOUND;
+        addScore(300);
+        playSuccessChiptune();
+        unlockNote(3);
+        announce('Sector sweep complete. NOTE3.TXT unlocked.');
+        return;
+      }
+
+      const r1 = Math.floor(idx / 5), c1 = idx % 5;
+      const r2 = Math.floor(sweepTarget / 5), c2 = sweepTarget % 5;
+      const dist = Math.abs(r1 - r2) + Math.abs(c1 - c2);
+      cell.classList.add('is-probed');
+      cell.textContent = dist <= 2 ? 'HOT' : dist <= 4 ? 'WARM' : 'COLD';
+      playKeyTick();
+    }
+
+    /* ======================================================================
        EVENT LISTENERS (Mouse, Touch, Keyboard)
        ====================================================================== */
-    document.addEventListener('pointerdown', initAudio, { once: true });
-
     el.btnSound.addEventListener('click', () => {
-      initAudio();
-      setMute(!audio.muted);
+      setSoundEnabled(!audio.enabled);
     });
 
     el.btnSkipBoot.addEventListener('click', finishBoot);
@@ -1431,8 +1648,18 @@
     });
 
     el.btnListFiles.addEventListener('click', () => {
-      initAudio();
+      playKeyTick();
       renderTree(true);
+    });
+
+    el.btnSweepReset.addEventListener('click', () => {
+      playKeyTick();
+      initSweep();
+    });
+    el.btnSweepSkip.addEventListener('click', () => {
+      el.sweepStatus.textContent = 'SKIPPED';
+      unlockNote(3);
+      playKeyTick();
     });
 
     el.btnBack.addEventListener('click', () => window.history.back());
@@ -1480,8 +1707,7 @@
     });
 
     el.btnReplayTrack.addEventListener('click', () => {
-      initAudio();
-      playNoiseBurst(0.18, 2200, 0.25);
+      playNoiseBurst(0.18, 2200, 0.5);
       addScore(50);
       startPlaybackAndCertificate();
     });
@@ -1499,8 +1725,6 @@
     el.btnCloseHelp.addEventListener('click', () => el.helpModal.classList.add('hidden'));
 
     document.addEventListener('keydown', (e) => {
-      initAudio();
-
       // Track Konami / "HAX"
       keyBuffer.push(e.key);
       if (keyBuffer.length > 10) keyBuffer.shift();
@@ -1527,7 +1751,7 @@
       }
 
       const k = e.key.toLowerCase();
-      if (k === 'm') setMute(!audio.muted);
+      if (k === 'm') setSoundEnabled(!audio.enabled);
       else if (k === 'h') window.location.assign('/');
       else if (k === 'b') window.history.back();
       else if (k === 'l') renderTree(true);
@@ -1549,6 +1773,8 @@
     });
 
     // Start
+    renderNotes();
+    initSweep();
     startBoot();
   })();
   </script>
