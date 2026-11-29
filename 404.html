@@ -477,6 +477,30 @@
       font-size: 13px;
     }
 
+    .hex-stream {
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      color: var(--inode-green);
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px dashed var(--bezel-ridge);
+      padding: 6px 8px;
+      margin-top: 8px;
+      min-height: 28px;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+
+    .score-pill {
+      border: 1px solid var(--inode-green);
+      color: var(--inode-green);
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
     .easter-egg-line {
       margin-top: 10px;
       padding: 8px 10px;
@@ -575,6 +599,7 @@
         <div class="title-bar-left">
           <span class="http-badge">HTTP 404</span>
           <span id="title-path" class="path-display" title="">/</span>
+          <span id="score-pill" class="score-pill">PTS: 0000</span>
         </div>
         <div class="title-bar-actions">
           <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false">Sound: off</button>
@@ -646,6 +671,7 @@
               <div class="action-row">
                 <button type="button" id="btn-recover" class="btn btn-primary">Try to recover (Hold R / Space)</button>
               </div>
+              <div id="hex-stream" class="hex-stream" aria-hidden="true">HEX: -- -- -- -- -- -- -- --</div>
               <p id="recover-hint" class="liner-meta" style="margin-top:8px;">Hold steadily without releasing early.</p>
             </section>
           </div>
@@ -660,11 +686,15 @@
               <div id="reel-left" class="reel" aria-hidden="true"></div>
               <div style="flex:1;min-width:160px;">
                 <strong id="deck-track-label" style="color:var(--inode-green);">Track 09</strong>
-                <div style="font-size:12px;color:var(--amber-soft);">8-bit Chiptune Reconstruction + Tape Hiss</div>
+                <div style="font-size:12px;color:var(--amber-soft);">8-bit Chiptune Reconstruction + Bass + Tape Hiss</div>
+              </div>
+              <div class="action-row">
+                <button type="button" id="btn-replay-track" class="btn btn-sm btn-green">↻ Replay</button>
+                <button type="button" id="btn-eq-mode" class="btn btn-sm">EQ: Bars</button>
               </div>
               <div id="reel-right" class="reel" aria-hidden="true"></div>
             </div>
-            <canvas id="eq-canvas" class="eq-canvas" width="600" height="72" aria-label="Audio equalizer visualization"></canvas>
+            <canvas id="eq-canvas" class="eq-canvas" width="600" height="84" aria-label="Audio equalizer visualization"></canvas>
           </section>
 
           <!-- Recovery Certificate -->
@@ -818,6 +848,7 @@
     const el = {
       bezel: document.getElementById('bezel-frame'),
       titlePath: document.getElementById('title-path'),
+      scorePill: document.getElementById('score-pill'),
       sectorReadout: document.getElementById('sector-readout'),
       btnSound: document.getElementById('btn-sound'),
       soundTip: document.getElementById('sound-tip'),
@@ -840,11 +871,14 @@
       corruptBadge: document.getElementById('corrupt-badge'),
       progressSegments: document.getElementById('progress-segments'),
       btnRecover: document.getElementById('btn-recover'),
+      hexStream: document.getElementById('hex-stream'),
       recoverHint: document.getElementById('recover-hint'),
 
       deckSection: document.getElementById('deck-section'),
       deckTime: document.getElementById('deck-time'),
       deckTrackLabel: document.getElementById('deck-track-label'),
+      btnReplayTrack: document.getElementById('btn-replay-track'),
+      btnEqMode: document.getElementById('btn-eq-mode'),
       reelLeft: document.getElementById('reel-left'),
       reelRight: document.getElementById('reel-right'),
       eqCanvas: document.getElementById('eq-canvas'),
@@ -885,8 +919,10 @@
 
       audio.ctx = new AC();
       audio.compressor = audio.ctx.createDynamicsCompressor();
+      audio.compressor.threshold.value = -16;
+      audio.compressor.ratio.value = 6;
       audio.master = audio.ctx.createGain();
-      audio.master.gain.value = audio.muted ? 0 : 0.45; // Capped safely under 0.6
+      audio.master.gain.value = audio.muted ? 0 : 0.58; // Capped safely under 0.6
       audio.compressor.connect(audio.master);
       audio.master.connect(audio.ctx.destination);
       audio.enabled = true;
@@ -912,13 +948,13 @@
     function setMute(mute) {
       audio.muted = mute;
       if (audio.master && audio.ctx) {
-        audio.master.gain.setValueAtTime(mute ? 0 : 0.45, audio.ctx.currentTime);
+        audio.master.gain.setValueAtTime(mute ? 0 : 0.58, audio.ctx.currentTime);
       }
       el.btnSound.textContent = mute ? 'Sound: off' : 'Sound: on';
       el.btnSound.setAttribute('aria-pressed', String(!mute));
     }
 
-    function playTone(freq, dur, type = 'square', vol = 0.12) {
+    function playTone(freq, dur, type = 'square', vol = 0.28) {
       if (!audio.ctx || audio.muted) return;
       const now = audio.ctx.currentTime;
       const osc = audio.ctx.createOscillator();
@@ -933,7 +969,7 @@
       osc.stop(now + dur);
     }
 
-    function playNoiseBurst(dur, filterFreq = 1200, vol = 0.08) {
+    function playNoiseBurst(dur, filterFreq = 1400, vol = 0.22) {
       if (!audio.ctx || audio.muted) return;
       const len = Math.floor(audio.ctx.sampleRate * dur);
       const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
@@ -956,15 +992,15 @@
     }
 
     function playErrorBuzz() {
-      playTone(110, 0.22, 'sawtooth', 0.2);
-      setTimeout(() => playTone(92, 0.2, 'square', 0.18), 90);
+      playTone(130, 0.22, 'sawtooth', 0.35);
+      setTimeout(() => playTone(95, 0.24, 'square', 0.32), 85);
     }
 
     function playSuccessChiptune() {
       if (!audio.ctx || audio.muted) return;
-      // Rising arpeggio
-      [330, 440, 554.37, 659.25].forEach((f, i) => {
-        setTimeout(() => playTone(f, 0.12, 'square', 0.12), i * 70);
+      // Rising arcade fanfare arpeggio
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        addTimer(setTimeout(() => playTone(f, 0.14, 'square', 0.26), i * 65));
       });
 
       // Tape-hiss noise bed underneath (~12s)
@@ -972,22 +1008,26 @@
       const len = Math.floor(audio.ctx.sampleRate * dur);
       const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
       const ch = buf.getChannelData(0);
-      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.12;
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.16;
       const hiss = audio.ctx.createBufferSource();
       hiss.buffer = buf;
       const hp = audio.ctx.createBiquadFilter();
       hp.type = 'highpass';
       hp.frequency.value = 2600;
       const hg = audio.ctx.createGain();
-      hg.gain.value = 0.06;
+      hg.gain.value = 0.08;
       hiss.connect(hp);
       hp.connect(hg);
       hg.connect(audio.compressor);
       hiss.start();
 
-      // 24-note seeded melody over ~12s (500ms per note)
+      // 24-note seeded lead melody + punchy bass + hi-hat groove
       melodyNotes.forEach((freq, i) => {
-        setTimeout(() => playTone(freq, 0.36, 'square', 0.11), 350 + i * 480);
+        addTimer(setTimeout(() => {
+          playTone(freq, 0.34, 'square', 0.24);
+          playTone(freq / 4, 0.26, 'sawtooth', 0.2);
+          if (i % 2 === 1) playNoiseBurst(0.04, 5200, 0.12);
+        }, 340 + i * 480));
       });
     }
 
@@ -1179,10 +1219,30 @@
     let holdProgress = 0;
     let holding = false;
     let lastAnnouncedPct = 0;
+    let lastSegmentCount = 0;
+    let score = 0;
+    let eqMode = 'bars';
+
+    function addScore(pts) {
+      score += pts;
+      el.scorePill.textContent = `PTS: ${String(score).padStart(4, '0')}`;
+    }
 
     function updateProgressUI(pct) {
       const segs = el.progressSegments.children;
       const filledCount = Math.round((pct / 100) * segs.length);
+      if (holding && filledCount > lastSegmentCount) {
+        lastSegmentCount = filledCount;
+        playTone(300 + filledCount * 42, 0.045, 'square', 0.18);
+        addScore(25);
+        const hexBytes = Array.from({ length: 8 }, () =>
+          Math.floor(Math.random() * 256).toString(16).toUpperCase().padStart(2, '0')
+        ).join(' ');
+        el.hexStream.textContent = `HEX: ${hexBytes} [LOCK ${filledCount}/16]`;
+      } else if (!holding && filledCount < lastSegmentCount) {
+        lastSegmentCount = filledCount;
+      }
+
       for (let i = 0; i < segs.length; i++) {
         segs[i].classList.toggle('filled', i < filledCount && !recovered);
         segs[i].classList.toggle('done', recovered);
@@ -1254,7 +1314,9 @@
       el.corruptBadge.classList.add('tag-ok');
       el.btnRecover.disabled = true;
       el.btnRecover.textContent = 'Sector recovered';
+      el.hexStream.textContent = 'HEX: 4F 4B 20 53 49 44 45 42 [VERIFIED]';
       el.recoverHint.textContent = 'Audio stream reconstructed from Side B.';
+      addScore(500);
       announce('Recovered');
 
       renderTree(false);
@@ -1277,6 +1339,13 @@
       const ctx2d = el.eqCanvas.getContext('2d');
       const startTs = performance.now();
       const durationMs = 12000;
+      const sparks = reducedMotion ? [] : Array.from({ length: 28 }, () => ({
+        x: Math.random() * el.eqCanvas.width,
+        y: el.eqCanvas.height * 0.5,
+        vx: (Math.random() - 0.5) * 4,
+        vy: -1 - Math.random() * 3,
+        life: 1
+      }));
 
       function drawEq(now) {
         const elapsed = now - startTs;
@@ -1288,17 +1357,39 @@
         ctx2d.fillStyle = '#1a1a16';
         ctx2d.fillRect(0, 0, w, h);
 
-        const bars = 24;
-        const bw = Math.floor(w / bars) - 4;
-        for (let i = 0; i < bars; i++) {
-          const active = elapsed < durationMs;
-          const amp = active
-            ? 0.2 + 0.75 * Math.abs(Math.sin(elapsed * 0.008 + i * 0.6))
-            : 0.08;
-          const bh = Math.max(4, Math.floor(amp * (h - 10)));
-          ctx2d.fillStyle = i % 4 === 0 ? '#9dff7a' : '#ffcf7b';
-          ctx2d.fillRect(i * (bw + 4) + 2, h - bh - 4, bw, bh);
+        const active = elapsed < durationMs;
+        if (eqMode === 'bars') {
+          const bars = 24;
+          const bw = Math.floor(w / bars) - 4;
+          for (let i = 0; i < bars; i++) {
+            const amp = active
+              ? 0.2 + 0.78 * Math.abs(Math.sin(elapsed * 0.009 + i * 0.55))
+              : 0.08;
+            const bh = Math.max(4, Math.floor(amp * (h - 10)));
+            ctx2d.fillStyle = i % 3 === 0 ? '#9dff7a' : '#ffcf7b';
+            ctx2d.fillRect(i * (bw + 4) + 2, h - bh - 4, bw, bh);
+          }
+        } else {
+          ctx2d.strokeStyle = '#9dff7a';
+          ctx2d.lineWidth = 2;
+          ctx2d.beginPath();
+          for (let x = 0; x <= w; x += 6) {
+            const y = h / 2 + (active ? Math.sin(x * 0.04 + elapsed * 0.015) * (h * 0.34) : 0);
+            if (x === 0) ctx2d.moveTo(x, y);
+            else ctx2d.lineTo(x, y);
+          }
+          ctx2d.stroke();
         }
+
+        sparks.forEach((s) => {
+          if (s.life <= 0) return;
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vy += 0.12;
+          s.life -= 0.02;
+          ctx2d.fillStyle = s.life > 0.5 ? '#9dff7a' : '#ffcf7b';
+          ctx2d.fillRect(s.x, s.y, 4, 4);
+        });
 
         if (elapsed < durationMs && !reducedMotion) {
           rafId = requestAnimationFrame(drawEq);
@@ -1386,6 +1477,19 @@
         playTone(880, 0.08, 'square', 0.1);
         setTimeout(() => { el.btnCopyCert.textContent = 'Copy certificate'; }, 1500);
       } catch (_) {}
+    });
+
+    el.btnReplayTrack.addEventListener('click', () => {
+      initAudio();
+      playNoiseBurst(0.18, 2200, 0.25);
+      addScore(50);
+      startPlaybackAndCertificate();
+    });
+
+    el.btnEqMode.addEventListener('click', () => {
+      eqMode = eqMode === 'bars' ? 'wave' : 'bars';
+      el.btnEqMode.textContent = `EQ: ${eqMode === 'bars' ? 'Bars' : 'Wave'}`;
+      playTone(680, 0.04, 'square', 0.16);
     });
 
     el.btnHelp.addEventListener('click', () => {
