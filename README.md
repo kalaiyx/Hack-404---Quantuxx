@@ -133,6 +133,15 @@ Content-Type: text/html; charset=utf-8
 - `GOAL: 12` (unlocks `NOTE3` + Rank `S/A/B/C` Reward Card, then continues in endless mode).
 - `BONUS_EVERY: 7`, `BONUS_SECONDS: 5` (`+5` points).
 
+### Responsive Layout & LCD Scaling
+- **Viewport Foundation:** `100dvh` (`100vh` fallback) with `viewport-fit=cover` and `env(safe-area-inset-*)`; `.monitor-shell` scales up to `1600px` wide (`flex: 1; min-height: 0` on `.bezel-frame`), with `.screen-body` `overflow-y: auto` as a safety net and normal page scroll restored below `480px` height (WCAG reflow).
+- **Fluid Scale System:** `--u: min(1vw, 1.7vh)` drives `html { font-size: clamp(13px, calc(var(--u) * 1.25), 24px) }` and ASCII `404` (`clamp(10px, calc(var(--u) * 2.4), 40px)`). Buttons stay at `min-height: max(44px, 2.8rem)`.
+- **Shape Breakpoints:**
+  - `min-width: 900px` + `min-aspect-ratio: 5/4`: 2-column grid (`.col-left` + `.col-right`), max-width `1400px`.
+  - `max-height: 500px` + `orientation: landscape`: compact 2-column layout for `667x375` and `844x390` phones.
+  - `max-width: 520px`: hides decorative `.chin-text`, `.clock`, and `.ascii-ghost`.
+- **Pixel-Perfect Snake LCD:** `ResizeObserver` computes `scale = max(2, min(floor(availW / 84), floor(availH / 48)))` and sets `#snake-canvas` to exact integer multiples (`scale * 84px` × `scale * 48px`) with `image-rendering: pixelated`.
+
 ### Keyboard Decision Table (in order)
 1. Boot not finished → any key skips boot.
 2. `Ctrl` / `Meta` / `Alt` held → ignored (browser shortcuts pass through).
