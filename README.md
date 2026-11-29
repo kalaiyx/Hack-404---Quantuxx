@@ -1,1 +1,126 @@
-# Hack-404---Quantuxx
+# INSERT DISK 404 — THE LOST DISK
+
+A retro 1990s CRT interactive file recovery experience featuring a simulated virtual file system, interactive command terminal, disk diagnostic scanner, recovery report generator, system event logs, and genuine HTTP 404 server handling.
+
+> **Disclaimer:** This is a simulated virtual file recovery application. It never accesses, scans, or recovers real operating-system files or physical disk data.
+
+---
+
+## Project Structure
+
+```text
+404 hack/
+├── index.html      # Semantic HTML5 layout, boot screen, explorer, terminal, diagnostics, modal
+├── style.css       # Retro CRT charcoal/amber/green phosphor styling, responsive & print styles
+├── script.js       # Modular vanilla JS: VFS, boot, explorer, terminal, scanner, reports, logs
+├── server.py       # Python HTTP server returning real HTTP 404 status for unknown URLs
+├── 404.html        # Custom retro HTTP 404 error page
+└── README.md       # Documentation, architecture, commands, and testing checklist
+```
+
+---
+
+## Setup & Running Locally
+
+Requires **Python 3** (no external packages or Node dependencies needed).
+
+1. Open a terminal in the project folder:
+   ```bash
+   python server.py 8404
+   ```
+2. Open your browser and navigate to:
+   ```text
+   http://127.0.0.1:8404/
+   ```
+
+---
+
+## Real HTTP 404 Verification
+
+This project distinguishes between:
+1. **Simulated 404 inside the Virtual File System** (e.g., `/ROOT/LOST/MISSING_FILE.DAT`).
+2. **Real HTTP 404 from the web server** when requesting an unknown URL.
+
+Test the real HTTP 404 response with `curl`:
+
+```bash
+curl -i http://127.0.0.1:8404/does-not-exist
+```
+
+Expected response header:
+```text
+HTTP/1.0 404 Not Found
+Content-Type: text/html; charset=utf-8
+```
+
+> **Static Hosting Note:** If deployed to static hosts without custom 404 routing, unknown routes may fall back to `index.html` with `200 OK` (SPA fallback) unless configured with a `404.html` rule (e.g., GitHub Pages, Netlify, or Nginx `error_page 404 /404.html;`).
+
+---
+
+## Architecture & Key JavaScript Functions
+
+`script.js` is organized into clear, self-contained sections inside an IIFE:
+
+1. **Virtual File System (`VFS_ROOT`)**: Single read-only hierarchical data structure containing `ROOT/`, `HOME/`, `SYSTEM/`, `ARCHIVE/`, and `LOST/` with metadata (`name`, `extension`, `type`, `size`, `modified`, `status`, `content`).
+2. **Application State (`state`)**: Tracks boot status, theme (`amber`/`green`), SFX mute state, CRT FX toggle, current path, navigation history, filters, terminal history, scan state, and system logs.
+3. **Boot Sequence (`runBootSequence`, `completeBoot`)**: Displays BIOS initialization, memory check, disk detection, 404 error detection, and progress bar; supports skipping and `prefers-reduced-motion`.
+4. **File Explorer & Preview (`renderFileList`, `renderPreview`, `navigateToPath`)**: Separates folders and files, handles search/type/status filters and sorting, renders text previews, unsupported binary notices, and missing-file 404 error panels.
+5. **Interactive Terminal (`processTerminalCommand`, `renderTreeLines`)**: Validates commands, maintains Arrow Up/Down history, and synchronizes directory navigation with the File Explorer.
+6. **Diagnostic Scanner & Report (`startDiskScan`, `cancelDiskScan`, `buildReportText`, `downloadReportTxt`)**: Runs a cancellable simulated scan over all VFS nodes and generates downloadable/printable reports from actual scan counts.
+7. **Event Logger (`addLog`, `renderLogs`)**: Records timestamped system events.
+8. **Web Audio Synthesizer (`playSfx`)**: Generates optional retro PC speaker tones without external audio files (muted by default).
+
+---
+
+## Supported Terminal Commands
+
+| Command | Description |
+| :--- | :--- |
+| `HELP` | Display available commands |
+| `DIR` / `LS` | List directories and files in current path |
+| `PWD` | Print current working directory |
+| `CD HOME` | Navigate to `/ROOT/HOME` |
+| `CD ROOT` | Navigate to `/ROOT` |
+| `CD ..` | Navigate to parent directory |
+| `CD <DIR>` | Open a subdirectory |
+| `TREE` | Display full virtual directory hierarchy |
+| `STATUS` | Display disk and recovery system status |
+| `SCAN` | Start simulated disk diagnostic scan |
+| `HISTORY` | Show previously entered commands |
+| `CLEAR` | Clear terminal output |
+| `EXIT` | Return to File Explorer |
+
+---
+
+## Keyboard Shortcuts
+
+- `Space` / `Enter` / `Esc` (during boot): Skip boot sequence
+- `Arrow Up` / `Arrow Down`: Navigate file list (or terminal command history when in terminal)
+- `Enter`: Open selected folder or preview file
+- `Backspace`: Navigate to parent directory (when not typing in an input)
+- `Home`: Jump to `/ROOT/HOME` (when not typing in an input)
+- `Esc`: Close report modal or clear file preview
+- `Ctrl + L`: Switch to Terminal tab and focus input
+
+---
+
+## Functional Testing Checklist
+
+- [x] Boot sequence & skip boot
+- [x] File listing, selection, folder navigation, breadcrumbs, Home/Root/Up
+- [x] File preview (TXT/SYS/LOG content, DAT unsupported notice, 404 missing error)
+- [x] Search, type filter, availability filter, and sorting
+- [x] Interactive terminal commands, validation, and Arrow Up/Down history
+- [x] Diagnostic scanner start, progress, cancel, and completion metrics
+- [x] Recovery report modal, `.TXT` download, and print layout
+- [x] System event logs & clear logs
+- [x] Amber/Green theme toggle, SFX toggle, CRT FX toggle
+- [x] Real HTTP 404 status verified via `curl`
+
+---
+
+## Known Limitations
+
+- Reference screenshots were not attached to the workspace; layout was built directly from the specification's visual and functional requirements.
+- Google Fonts (`IBM Plex Mono`) requires internet access; offline environments automatically fall back to system monospace fonts (`Courier New`, `Consolas`, `monospace`).
+- Virtual file system is read-only by design; no files are written to or read from the user's real filesystem.

@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="amber" data-fx="on">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INSERT DISK 404 — THE LOST DISK | Side B Recovery Utility</title>
+  <meta name="description" content="INSERT DISK 404 — A retro 1990s CRT interactive file recovery experience, virtual file system, diagnostic scanner, and command terminal.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to recovery console</a>
+
+  <!-- Outer CRT Monitor Bezel -->
+  <div class="crt-bezel" role="application" aria-label="Insert Disk 404 Retro File Recovery System">
+    <div class="crt-bezel-ridge">
+      <div class="crt-screen">
+        <!-- Subtle Scanlines & Vignette Overlay -->
+        <div class="crt-scanlines" aria-hidden="true"></div>
+        <div class="crt-vignette" aria-hidden="true"></div>
+
+        <!-- Screen Reader Live Announcer -->
+        <div id="sr-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- ==================== BOOT SEQUENCE SCREEN ==================== -->
+        <section id="boot-screen" class="boot-screen" aria-label="System Boot Sequence">
+          <div class="boot-header">
+            <div class="boot-bios-title">
+              <span>AMBER-BIOS (C) 1994 LOST SECTOR SYSTEMS INC.</span>
+              <span>REV 4.04-B</span>
+            </div>
+            <div class="boot-divider" aria-hidden="true">========================================================================</div>
+          </div>
+
+          <div id="boot-log" class="boot-log" aria-live="polite"></div>
+
+          <div class="boot-progress-wrap">
+            <div class="boot-progress-label">
+              <span id="boot-status-text">INITIALIZING SYSTEM...</span>
+              <span id="boot-percent">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-progressbar">
+              <div class="progress-fill" id="boot-progress-fill"></div>
+            </div>
+          </div>
+
+          <div class="boot-actions">
+            <button type="button" id="skip-boot-btn" class="btn btn-primary">
+              [ SKIP BOOT SEQUENCE ]
+            </button>
+            <span class="boot-hint">Press SPACE, ENTER, or ESC to skip</span>
+          </div>
+        </section>
+
+        <!-- ==================== MAIN RECOVERY INTERFACE ==================== -->
+        <div id="main-interface" class="main-interface hidden">
+          <!-- Top Hardware / System Status Bar -->
+          <header class="top-bar">
+            <div class="top-bar-brand">
+              <span class="badge-specimen">INTERACTIVE SPECIMEN</span>
+              <span class="badge-utility">SIDE B RECOVERY UTILITY</span>
+              <span class="brand-title">INSERT DISK 404</span>
+            </div>
+
+            <div class="top-bar-controls">
+              <div class="status-pill" id="system-status-pill" aria-live="polite">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="system-status-text">RECOVERY MODE ACTIVE</span>
+              </div>
+
+              <div class="control-buttons" role="group" aria-label="Display and audio settings">
+                <button type="button" id="theme-toggle-btn" class="btn btn-sm" aria-pressed="false" title="Switch between Amber and Green phosphor">
+                  THEME: AMBER
+                </button>
+                <button type="button" id="sound-toggle-btn" class="btn btn-sm" aria-pressed="false" title="Toggle retro PC speaker sound effects">
+                  SFX: OFF
+                </button>
+                <button type="button" id="fx-toggle-btn" class="btn btn-sm" aria-pressed="true" title="Toggle CRT scanlines and flicker effects">
+                  CRT FX: ON
+                </button>
+                <button type="button" id="reboot-btn" class="btn btn-sm" title="Replay boot sequence">
+                  REBOOT
+                </button>
+              </div>
+            </div>
+          </header>
+
+          <main id="main-content" class="dashboard-body">
+            <!-- Hero 404 Recovery Banner -->
+            <section class="recovery-hero panel" aria-labelledby="hero-heading">
+              <div class="hero-left">
+                <div class="hero-kicker">SYSTEM ALERT // SECTOR 0x404</div>
+                <h1 id="hero-heading" class="hero-title glitch-text" data-text="404 - FILE MISSING">
+                  404 - FILE MISSING
+                </h1>
+                <p class="hero-desc">
+                  The requested file record could not be located on <strong>DISK B (SIDE B)</strong>.
+                  The virtual recovery environment has mounted surviving sectors in read-only mode.
+                  Inspect surviving files, run a diagnostic scan, or use the command terminal.
+                </p>
+                <div class="hero-actions">
+                  <button type="button" id="btn-list-files" class="btn btn-primary">
+                    &gt; LIST SURVIVING FILES
+                  </button>
+                  <button type="button" id="btn-start-scan-hero" class="btn btn-accent">
+                    &gt; START DISK SCAN
+                  </button>
+                  <button type="button" id="btn-open-home" class="btn">
+                    &gt; OPEN HOME DIRECTORY
+                  </button>
+                  <button type="button" id="btn-open-terminal" class="btn">
+                    &gt; COMMAND TERMINAL
+                  </button>
+                </div>
+              </div>
+
+              <aside class="hero-disk-info" aria-label="Disk Information">
+                <div class="panel-header-sm">DISK TELEMETRY</div>
+                <dl class="telemetry-list">
+                  <div class="telemetry-row">
+                    <dt>DEVICE:</dt>
+                    <dd>DISK B: (3.5&quot; HD)</dd>
+                  </div>
+                  <div class="telemetry-row">
+                    <dt>VOLUME:</dt>
+                    <dd>LOST_DISK_1994</dd>
+                  </div>
+                  <div class="telemetry-row">
+                    <dt>FILE SYS:</dt>
+                    <dd>VFS-16 (SIMULATED)</dd>
+                  </div>
+                  <div class="telemetry-row">
+                    <dt>CURRENT DIR:</dt>
+                    <dd id="hero-pwd" class="highlight-val">/ROOT</dd>
+                  </div>
+                  <div class="telemetry-row">
+                    <dt>INTEGRITY:</dt>
+                    <dd id="hero-integrity" class="status-warn">DEGRADED (MISSING SECTORS)</dd>
+                  </div>
+                </dl>
+              </aside>
+            </section>
+
+            <!-- Navigation Tabs -->
+            <nav class="workspace-nav" aria-label="Recovery Utility Modules">
+              <div class="tab-list" role="tablist">
+                <button type="button" role="tab" id="tab-explorer" class="tab-btn active" aria-selected="true" aria-controls="panel-explorer">
+                  [1] FILE EXPLORER
+                </button>
+                <button type="button" role="tab" id="tab-terminal" class="tab-btn" aria-selected="false" aria-controls="panel-terminal">
+                  [2] TERMINAL <span class="kbd-hint">(Ctrl+L)</span>
+                </button>
+                <button type="button" role="tab" id="tab-diagnostics" class="tab-btn" aria-selected="false" aria-controls="panel-diagnostics">
+                  [3] DISK DIAGNOSTICS
+                </button>
+                <button type="button" role="tab" id="tab-logs" class="tab-btn" aria-selected="false" aria-controls="panel-logs">
+                  [4] SYSTEM LOGS <span id="log-count-badge" class="badge-count">0</span>
+                </button>
+              </div>
+              <div class="nav-pwd-indicator">
+                <span>PWD:</span>
+                <code id="nav-pwd-code">/ROOT</code>
+              </div>
+            </nav>
+
+            <!-- ==================== PANEL 1: FILE EXPLORER & PREVIEW ==================== -->
+            <section id="panel-explorer" class="workspace-panel active" role="tabpanel" aria-labelledby="tab-explorer">
+              <!-- Toolbar: Breadcrumbs & Quick Nav -->
+              <div class="explorer-toolbar panel">
+                <div class="breadcrumb-bar" aria-label="Directory Breadcrumb">
+                  <span class="toolbar-label">PATH:</span>
+                  <div id="breadcrumb-list" class="breadcrumbs"></div>
+                </div>
+                <div class="nav-actions">
+                  <button type="button" id="btn-nav-up" class="btn btn-sm" title="Parent Directory (Backspace)">
+                    .. UP
+                  </button>
+                  <button type="button" id="btn-nav-root" class="btn btn-sm" title="Root Directory">
+                    / ROOT
+                  </button>
+                  <button type="button" id="btn-nav-home" class="btn btn-sm" title="Home Directory (Home key)">
+                    ~ HOME
+                  </button>
+                </div>
+              </div>
+
+              <!-- Search, Filter & Sort Controls -->
+              <div class="filter-bar panel">
+                <div class="filter-group search-group">
+                  <label for="file-search-input" class="sr-only">Search files by name</label>
+                  <input type="search" id="file-search-input" class="retro-input" placeholder="SEARCH FILES (E.G. README, .DAT)..." autocomplete="off">
+                </div>
+                <div class="filter-group">
+                  <label for="filter-type-select" class="filter-label">TYPE:</label>
+                  <select id="filter-type-select" class="retro-select">
+                    <option value="ALL">ALL TYPES</option>
+                    <option value="DIR">FOLDERS (DIR)</option>
+                    <option value="TXT">TEXT (.TXT)</option>
+                    <option value="DAT">DATA (.DAT)</option>
+                    <option value="SYS">SYSTEM (.SYS)</option>
+                    <option value="LOG">LOG (.LOG)</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="filter-status-select" class="filter-label">STATUS:</label>
+                  <select id="filter-status-select" class="retro-select">
+                    <option value="ALL">ALL</option>
+                    <option value="AVAILABLE">AVAILABLE</option>
+                    <option value="MISSING">MISSING (404)</option>
+                  </select>
+                </div>
+                <div class="filter-group">
+                  <label for="sort-by-select" class="filter-label">SORT:</label>
+                  <select id="sort-by-select" class="retro-select">
+                    <option value="name-asc">NAME (A-Z)</option>
+                    <option value="name-desc">NAME (Z-A)</option>
+                    <option value="type-asc">TYPE</option>
+                    <option value="size-desc">SIZE (DESC)</option>
+                    <option value="size-asc">SIZE (ASC)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- Split View: Directory Listing + File Preview -->
+              <div class="explorer-split">
+                <!-- Left: File List -->
+                <div class="explorer-list-panel panel">
+                  <div class="panel-header">
+                    <span>DIRECTORY LISTING</span>
+                    <span id="dir-item-count" class="muted-text">0 ITEMS</span>
+                  </div>
+                  <div id="file-list-container" class="file-list" role="listbox" aria-label="Files and folders" tabindex="0">
+                    <!-- Populated dynamically -->
+                  </div>
+                  <div class="keyboard-legend">
+                    <span>[↑/↓] Select</span>
+                    <span>[ENTER] Open</span>
+                    <span>[BACKSPACE] Parent</span>
+                    <span>[HOME] Home Dir</span>
+                  </div>
+                </div>
+
+                <!-- Right: File Preview -->
+                <div class="file-preview-panel panel" aria-live="polite">
+                  <div class="panel-header">
+                    <span>FILE INSPECTOR / PREVIEW</span>
+                    <button type="button" id="btn-close-preview" class="btn btn-xs hidden" title="Clear preview (Esc)">
+                      [X] CLEAR
+                    </button>
+                  </div>
+                  <div id="file-preview-content" class="file-preview-body">
+                    <div class="empty-state">
+                      <p class="empty-icon">[ NO FILE SELECTED ]</p>
+                      <p>Select a file from the directory listing to inspect metadata and preview contents.</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PANEL 2: INTERACTIVE TERMINAL ==================== -->
+            <section id="panel-terminal" class="workspace-panel hidden" role="tabpanel" aria-labelledby="tab-terminal">
+              <div class="terminal-panel panel">
+                <div class="panel-header">
+                  <span>COMMAND TERMINAL // VFS-SHELL v1.94</span>
+                  <div class="terminal-header-actions">
+                    <button type="button" id="btn-term-help" class="btn btn-xs">HELP</button>
+                    <button type="button" id="btn-term-clear" class="btn btn-xs">CLEAR</button>
+                  </div>
+                </div>
+
+                <div id="terminal-output" class="terminal-output" role="log" aria-live="polite" aria-label="Terminal output"></div>
+
+                <form id="terminal-form" class="terminal-input-row" autocomplete="off">
+                  <label for="terminal-input" class="terminal-prompt" id="terminal-prompt-label">B:\ROOT&gt;</label>
+                  <div class="terminal-input-wrap">
+                    <input type="text" id="terminal-input" class="terminal-input" placeholder="Type HELP for commands..." spellcheck="false" aria-label="Terminal command input">
+                    <span class="block-cursor" aria-hidden="true"></span>
+                  </div>
+                  <button type="submit" class="btn btn-sm">EXEC</button>
+                </form>
+              </div>
+            </section>
+
+            <!-- ==================== PANEL 3: DISK DIAGNOSTICS & REPORT ==================== -->
+            <section id="panel-diagnostics" class="workspace-panel hidden" role="tabpanel" aria-labelledby="tab-diagnostics">
+              <div class="diagnostics-grid">
+                <div class="panel scanner-panel">
+                  <div class="panel-header">
+                    <span>DISK DIAGNOSTIC SCANNER (SIMULATED)</span>
+                    <span id="scan-state-badge" class="status-badge">IDLE</span>
+                  </div>
+
+                  <p class="scanner-disclaimer">
+                    NOTE: This scanner inspects the simulated virtual file system (DISK B) only. No physical hardware or OS files are accessed.
+                  </p>
+
+                  <div class="scan-progress-section">
+                    <div class="scan-progress-meta">
+                      <span id="scan-current-target">READY TO SCAN DISK B...</span>
+                      <span id="scan-percent">0%</span>
+                    </div>
+                    <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="scan-progressbar">
+                      <div class="progress-fill" id="scan-progress-fill"></div>
+                    </div>
+                  </div>
+
+                  <div class="scan-metrics-grid">
+                    <div class="metric-box">
+                      <span class="metric-label">FILES SCANNED</span>
+                      <span id="metric-total-files" class="metric-value">0</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">AVAILABLE</span>
+                      <span id="metric-available-files" class="metric-value text-success">0</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">MISSING (404)</span>
+                      <span id="metric-missing-files" class="metric-value text-error">0</span>
+                    </div>
+                    <div class="metric-box">
+                      <span class="metric-label">DIRS VERIFIED</span>
+                      <span id="metric-dirs-verified" class="metric-value">0</span>
+                    </div>
+                  </div>
+
+                  <div class="scan-controls">
+                    <button type="button" id="btn-start-scan" class="btn btn-primary">
+                      &gt; START DIAGNOSTIC SCAN
+                    </button>
+                    <button type="button" id="btn-cancel-scan" class="btn btn-danger" disabled>
+                      [X] CANCEL SCAN
+                    </button>
+                  </div>
+
+                  <div id="scan-result-banner" class="scan-result-banner hidden" aria-live="polite"></div>
+                </div>
+
+                <!-- Recovery Report Generator -->
+                <div class="panel report-panel">
+                  <div class="panel-header">
+                    <span>RECOVERY REPORT GENERATOR</span>
+                    <span id="report-status-badge" class="muted-text">PENDING SCAN</span>
+                  </div>
+
+                  <div id="report-placeholder" class="empty-state">
+                    <p class="empty-icon">[ NO SCAN DATA ]</p>
+                    <p>Run a diagnostic scan to generate a structured recovery report from the simulated disk results.</p>
+                  </div>
+
+                  <div id="report-ready-area" class="hidden">
+                    <div id="report-summary-preview" class="report-summary-preview"></div>
+                    <div class="report-actions">
+                      <button type="button" id="btn-view-report" class="btn btn-primary">
+                        VIEW FULL REPORT
+                      </button>
+                      <button type="button" id="btn-download-report" class="btn">
+                        DOWNLOAD .TXT
+                      </button>
+                      <button type="button" id="btn-print-report" class="btn">
+                        PRINT REPORT
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <!-- ==================== PANEL 4: SYSTEM EVENT LOGS ==================== -->
+            <section id="panel-logs" class="workspace-panel hidden" role="tabpanel" aria-labelledby="tab-logs">
+              <div class="panel logs-panel">
+                <div class="panel-header">
+                  <span>SYSTEM EVENT LOGS</span>
+                  <button type="button" id="btn-clear-logs" class="btn btn-xs btn-danger">
+                    CLEAR LOGS
+                  </button>
+                </div>
+                <div id="system-log-list" class="system-log-list" role="log" aria-live="polite"></div>
+              </div>
+            </section>
+          </main>
+
+          <footer class="crt-footer">
+            <span>INSERT DISK 404 — THE LOST DISK // VIRTUAL RECOVERY SIMULATOR</span>
+            <span>ESC: CLOSE DIALOG | CTRL+L: TERMINAL | HOME: HOME DIR</span>
+          </footer>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Full Recovery Report Modal -->
+  <div id="report-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-dialog panel">
+      <div class="panel-header">
+        <span id="report-modal-title">RECOVERY DIAGNOSTIC REPORT</span>
+        <button type="button" id="btn-close-modal" class="btn btn-xs" aria-label="Close report modal">
+          [X] CLOSE (ESC)
+        </button>
+      </div>
+      <pre id="report-modal-body" class="report-modal-pre"></pre>
+      <div class="modal-footer">
+        <button type="button" id="btn-modal-download" class="btn btn-primary">DOWNLOAD .TXT</button>
+        <button type="button" id="btn-modal-print" class="btn">PRINT REPORT</button>
+        <button type="button" id="btn-modal-close-bottom" class="btn">CLOSE</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
