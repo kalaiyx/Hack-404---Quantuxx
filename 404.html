@@ -1,33 +1,1452 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="amber" data-fx="on">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>404 Not Found — INSERT DISK 404</title>
-  <link rel="stylesheet" href="/style.css">
+  <meta name="robots" content="noindex">
+  <title>404 — Insert Disk 404: Side B Recovery Utility</title>
+  <!--
+    VERCEL / STATIC 404 SETUP:
+    Place this self-contained `404.html` at your project root.
+    Vercel automatically serves `/404.html` with a real HTTP 404 status code
+    for any unmatched route (no vercel.json required for static projects).
+    Verify with: curl -i https://your-site.vercel.app/nonexistent-path
+  -->
+  <style>
+    :root {
+      --outer-bg: #000000;
+      --crt-charcoal: #1a1a16;
+      --amber: #ffcf7b;
+      --amber-dim: rgba(255, 207, 123, 0.22);
+      --amber-soft: rgba(255, 207, 123, 0.78);
+      --bezel-ridge: #666258;
+      --inode-green: #9dff7a;
+      --inode-dim: rgba(157, 255, 122, 0.16);
+      --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background-color: var(--outer-bg);
+      color: var(--amber);
+      font-family: var(--font-mono);
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--inode-green);
+      outline-offset: 2px;
+    }
+
+    /* Outer Bezel Frame */
+    .bezel-wrap {
+      min-height: 100vh;
+      padding: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: stretch;
+      background-color: var(--outer-bg);
+    }
+
+    .bezel-frame {
+      width: 100%;
+      max-width: 1040px;
+      border: 4px solid var(--bezel-ridge);
+      border-radius: 14px;
+      background-color: var(--crt-charcoal);
+      box-shadow: inset 0 0 0 2px #2b2923, 0 0 32px rgba(255, 207, 123, 0.08);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Subtle CSS-only Scanlines & Phosphor Glow */
+    .bezel-frame::after {
+      content: "";
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(0, 0, 0, 0) 0px,
+        rgba(0, 0, 0, 0) 2px,
+        rgba(0, 0, 0, 0.18) 3px,
+        rgba(0, 0, 0, 0.18) 4px
+      );
+      z-index: 20;
+    }
+
+    .bezel-frame.jitter-1 { transform: translate(1px, 0); }
+    .bezel-frame.jitter-2 { transform: translate(-1px, 1px); }
+    .bezel-frame.jitter-3 { transform: translate(2px, -1px); }
+
+    /* Old-Computer Title Bar */
+    .title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-bottom: 2px solid var(--bezel-ridge);
+      background: rgba(0, 0, 0, 0.25);
+      flex-wrap: wrap;
+      z-index: 5;
+    }
+
+    .title-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+
+    .http-badge {
+      background: var(--amber);
+      color: var(--crt-charcoal);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .path-display {
+      color: var(--inode-green);
+      font-weight: 600;
+      font-size: 13px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-shadow: 0 0 6px rgba(157, 255, 122, 0.35);
+    }
+
+    .title-bar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Buttons & Links (44px min touch target) */
+    .btn, .nav-link {
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 700;
+      min-height: 44px;
+      min-width: 44px;
+      padding: 8px 14px;
+      border: 1px solid var(--amber);
+      border-radius: 4px;
+      background: var(--crt-charcoal);
+      color: var(--amber);
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      text-shadow: 0 0 5px var(--amber-dim);
+    }
+
+    .btn:hover, .nav-link:hover {
+      background: var(--amber);
+      color: var(--crt-charcoal);
+      text-shadow: none;
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: var(--crt-charcoal);
+      text-shadow: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--crt-charcoal);
+      color: var(--amber);
+    }
+
+    .btn-green {
+      border-color: var(--inode-green);
+      color: var(--inode-green);
+    }
+
+    .btn-green:hover {
+      background: var(--inode-green);
+      color: var(--crt-charcoal);
+    }
+
+    .btn-sm {
+      min-height: 44px;
+      padding: 6px 10px;
+      font-size: 12px;
+      border-color: var(--bezel-ridge);
+    }
+
+    .sound-tip {
+      font-size: 12px;
+      color: var(--amber-soft);
+      padding: 6px 14px;
+      border-bottom: 1px dashed var(--bezel-ridge);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Main Content */
+    .screen-body {
+      flex: 1;
+      padding: 18px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .panel {
+      border: 1px solid var(--bezel-ridge);
+      border-radius: 6px;
+      padding: 14px;
+      background: rgba(0, 0, 0, 0.22);
+    }
+
+    .panel-title {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--amber-soft);
+      border-bottom: 1px dashed var(--bezel-ridge);
+      padding-bottom: 6px;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    /* Boot Screen */
+    .boot-box {
+      min-height: 240px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .boot-lines {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 14px;
+      line-height: 1.7;
+    }
+
+    .boot-lines li.ok {
+      color: var(--inode-green);
+    }
+
+    .cursor-block {
+      display: inline-block;
+      width: 10px;
+      height: 16px;
+      background: var(--amber);
+      vertical-align: text-bottom;
+      animation: blink-slow 1s steps(1) infinite;
+    }
+
+    @keyframes blink-slow {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Recovery Hero */
+    .kicker {
+      font-size: 12px;
+      letter-spacing: 0.1em;
+      color: var(--inode-green);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: clamp(22px, 4vw, 32px);
+      text-shadow: 0 0 10px var(--amber-dim);
+    }
+
+    .lead {
+      margin: 0 0 14px;
+      color: var(--amber-soft);
+      max-width: 66ch;
+    }
+
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    /* Grid for Tree & Liner Notes */
+    .recovery-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 14px;
+    }
+
+    .tree-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .tree-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 44px;
+      padding: 6px 10px;
+      border: 1px solid transparent;
+      border-radius: 4px;
+      background: rgba(255, 207, 123, 0.04);
+      color: var(--amber);
+      text-decoration: none;
+      cursor: pointer;
+      width: 100%;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      text-align: left;
+    }
+
+    .tree-item:hover, .tree-item.is-active {
+      border-color: var(--amber);
+      background: var(--amber-dim);
+    }
+
+    .tree-item.is-corrupt {
+      border-style: dashed;
+      border-color: var(--bezel-ridge);
+    }
+
+    .tree-item.is-recovered {
+      color: var(--inode-green);
+      border-color: var(--inode-green);
+      background: var(--inode-dim);
+    }
+
+    .tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border: 1px solid currentColor;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .tag-ok { color: var(--inode-green); }
+
+    /* Liner Notes & Hold to Recover */
+    .liner-title {
+      font-weight: 700;
+      font-size: 15px;
+      margin: 0 0 6px;
+      word-break: break-word;
+    }
+
+    .liner-meta {
+      font-size: 12px;
+      color: var(--amber-soft);
+      margin: 0 0 12px;
+    }
+
+    .progress-segments {
+      display: grid;
+      grid-template-columns: repeat(16, 1fr);
+      gap: 3px;
+      margin: 12px 0;
+      padding: 4px;
+      border: 1px solid var(--bezel-ridge);
+      background: var(--crt-charcoal);
+    }
+
+    .seg {
+      height: 14px;
+      background: rgba(255, 207, 123, 0.12);
+    }
+
+    .seg.filled {
+      background: var(--amber);
+      box-shadow: 0 0 6px var(--amber-dim);
+    }
+
+    .seg.done {
+      background: var(--inode-green);
+    }
+
+    /* Cassette & Equalizer */
+    .deck-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      border-color: var(--inode-green);
+    }
+
+    .cassette-deck {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 14px;
+      border: 2px solid var(--bezel-ridge);
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      flex-wrap: wrap;
+    }
+
+    .reel {
+      width: 38px;
+      height: 38px;
+      border: 3px dashed var(--amber);
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .reel.spinning {
+      animation: spin-reel 2s linear infinite;
+    }
+
+    @keyframes spin-reel {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .eq-canvas {
+      width: 100%;
+      height: 72px;
+      border: 1px solid var(--bezel-ridge);
+      background: var(--crt-charcoal);
+      display: block;
+    }
+
+    /* Recovery Certificate */
+    .cert-card {
+      border: 2px solid var(--inode-green);
+      background: var(--inode-dim);
+      padding: 14px;
+      border-radius: 6px;
+    }
+
+    .cert-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0 12px;
+      font-size: 13px;
+    }
+
+    .easter-egg-line {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border: 1px dashed var(--inode-green);
+      color: var(--inode-green);
+      font-size: 13px;
+    }
+
+    /* Footer & Key Legend */
+    .footer-bar {
+      padding: 10px 16px;
+      border-top: 2px solid var(--bezel-ridge);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--amber-soft);
+      z-index: 5;
+    }
+
+    .key-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .kbd {
+      border: 1px solid var(--bezel-ridge);
+      padding: 1px 5px;
+      border-radius: 3px;
+      color: var(--amber);
+    }
+
+    /* Help Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.82);
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--crt-charcoal);
+      border: 2px solid var(--amber);
+      border-radius: 8px;
+      padding: 16px;
+    }
+
+    /* Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .cursor-block, .reel.spinning {
+        animation: none !important;
+      }
+      .bezel-frame.jitter-1,
+      .bezel-frame.jitter-2,
+      .bezel-frame.jitter-3 {
+        transform: none !important;
+      }
+    }
+
+    /* Responsive 360px+ */
+    @media (max-width: 760px) {
+      .bezel-wrap {
+        padding: 6px;
+      }
+      .recovery-grid, .cert-grid {
+        grid-template-columns: 1fr;
+      }
+      .action-row .btn, .action-row .nav-link {
+        width: 100%;
+      }
+    }
+  </style>
 </head>
 <body>
-  <div class="crt-bezel">
-    <div class="crt-bezel-ridge">
-      <div class="crt-screen">
-        <div class="crt-scanlines" aria-hidden="true"></div>
-        <div class="crt-vignette" aria-hidden="true"></div>
-        <main class="boot-screen" style="justify-content:center; gap:16px;">
+  <noscript>
+    <div style="padding:20px;background:#1a1a16;color:#ffcf7b;font-family:monospace;">
+      <h1>404 · File missing</h1>
+      <p>SIDE B RECOVERY UTILITY — Volume B mounted in read-only recovery mode.</p>
+      <p><a href="/" style="color:#9dff7a;">Open home directory ↗</a></p>
+    </div>
+  </noscript>
+
+  <div class="bezel-wrap">
+    <div id="bezel-frame" class="bezel-frame">
+      <!-- Old-Computer Title Bar -->
+      <header class="title-bar">
+        <div class="title-bar-left">
+          <span class="http-badge">HTTP 404</span>
+          <span id="title-path" class="path-display" title="">/</span>
+        </div>
+        <div class="title-bar-actions">
+          <button type="button" id="btn-sound" class="btn btn-sm" aria-pressed="false">Sound: off</button>
+          <button type="button" id="btn-help" class="btn btn-sm" aria-label="Keyboard shortcuts help">? Help</button>
+          <button type="button" id="btn-reboot" class="btn btn-sm">Reboot disk</button>
+        </div>
+      </header>
+
+      <div id="sound-tip" class="sound-tip">
+        <span>Tap anywhere to enable sound (1997 Web Audio synth)</span>
+        <span id="sector-readout">SECTOR: 0x194</span>
+      </div>
+
+      <main id="main-screen" class="screen-body">
+        <div id="sr-status" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+        <!-- 1. BIOS-STYLE BOOT SCREEN -->
+        <section id="boot-section" class="panel boot-box" aria-label="BIOS Boot Sequence">
+          <div>
+            <div class="panel-title">
+              <span>SIDE B RECOVERY UTILITY // BIOS 1997</span>
+              <span>REV 4.04</span>
+            </div>
+            <ul id="boot-lines" class="boot-lines"></ul>
+            <div id="boot-cursor-line"><span class="cursor-block" aria-hidden="true"></span></div>
+          </div>
+          <div class="action-row">
+            <button type="button" id="btn-skip-boot" class="btn btn-primary">Skip boot [Esc]</button>
+          </div>
+        </section>
+
+        <!-- 2. RECOVERY SCREEN -->
+        <section id="recovery-section" class="hidden" aria-label="Recovery Console">
           <div class="panel">
-            <div class="hero-kicker">HTTP 404 // SERVER RESPONSE</div>
-            <h1 class="hero-title glitch-text">404 - RESOURCE NOT FOUND</h1>
-            <p class="hero-desc">
-              The web server returned an actual <strong>HTTP 404 Not Found</strong> status code
-              for the requested URL. This is distinct from simulated missing files inside the
-              virtual disk recovery environment.
+            <div class="kicker">SIDE B RECOVERY UTILITY</div>
+            <h1>404 · File missing</h1>
+            <p class="lead">
+              Volume B mounted in read-only recovery mode. Sector 0x194 did not resolve.
+              <span class="cursor-block" aria-hidden="true"></span>
             </p>
-            <div class="hero-actions">
-              <a href="/" class="btn btn-primary">&gt; RETURN TO DISK 404 UTILITY</a>
+            <div class="action-row">
+              <button type="button" id="btn-list-files" class="btn btn-primary">List surviving files</button>
+              <a href="/" class="nav-link btn-green">Open home directory ↗</a>
+              <button type="button" id="btn-back" class="btn">← Back</button>
             </div>
           </div>
-        </main>
-      </div>
+
+          <div class="recovery-grid">
+            <!-- Directory Tree -->
+            <section class="panel" aria-label="Surviving Directory Tree">
+              <div class="panel-title">
+                <span>VOLUME B:\ DIRECTORY TREE</span>
+                <span id="tree-status">READY</span>
+              </div>
+              <div id="tree-tree-list" class="tree-list" role="listbox" aria-label="Site routes and missing track"></div>
+            </section>
+
+            <!-- Liner Notes & Hold to Recover -->
+            <section class="panel" aria-label="Cassette Liner Notes">
+              <div class="panel-title">
+                <span>LINER NOTES // LAST TRACK</span>
+                <span id="corrupt-badge" class="tag">[CORRUPT]</span>
+              </div>
+              <p id="liner-track-name" class="liner-title">Track 09 - Unknown (Side B).wav</p>
+              <p id="liner-meta" class="liner-meta">Sector 0x194 unreadable. Hold button to rebuild sector.</p>
+
+              <div id="progress-segments" class="progress-segments" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-label="Sector recovery progress"></div>
+
+              <div class="action-row">
+                <button type="button" id="btn-recover" class="btn btn-primary">Try to recover (Hold R / Space)</button>
+              </div>
+              <p id="recover-hint" class="liner-meta" style="margin-top:8px;">Hold steadily without releasing early.</p>
+            </section>
+          </div>
+
+          <!-- Cassette Player & Equalizer (shown after recovery) -->
+          <section id="deck-section" class="panel deck-panel hidden" aria-label="Recovered Track Playback">
+            <div class="panel-title">
+              <span>CASSETTE DECK // PLAYING RECOVERED TRACK</span>
+              <span id="deck-time">00:00 / 00:12</span>
+            </div>
+            <div class="cassette-deck">
+              <div id="reel-left" class="reel" aria-hidden="true"></div>
+              <div style="flex:1;min-width:160px;">
+                <strong id="deck-track-label" style="color:var(--inode-green);">Track 09</strong>
+                <div style="font-size:12px;color:var(--amber-soft);">8-bit Chiptune Reconstruction + Tape Hiss</div>
+              </div>
+              <div id="reel-right" class="reel" aria-hidden="true"></div>
+            </div>
+            <canvas id="eq-canvas" class="eq-canvas" width="600" height="72" aria-label="Audio equalizer visualization"></canvas>
+          </section>
+
+          <!-- Recovery Certificate -->
+          <section id="cert-section" class="cert-card hidden" aria-label="Recovery Certificate">
+            <div class="panel-title" style="border-color:var(--inode-green);color:var(--inode-green);">
+              <span>RECOVERY CERTIFICATE</span>
+              <span>VERIFIED</span>
+            </div>
+            <div class="cert-grid">
+              <div><strong>PATH:</strong> <span id="cert-path"></span></div>
+              <div><strong>SECTOR:</strong> <span id="cert-sector"></span></div>
+              <div><strong>TIME:</strong> <span id="cert-time"></span></div>
+              <div><strong>RECOVERY:</strong> <span id="cert-pct"></span></div>
+            </div>
+            <div class="action-row">
+              <button type="button" id="btn-copy-cert" class="btn btn-green">Copy certificate</button>
+              <a href="/" class="nav-link">Open home directory ↗</a>
+            </div>
+          </section>
+
+          <div id="easter-egg-box" class="easter-egg-line hidden" aria-live="polite"></div>
+        </section>
+      </main>
+
+      <!-- Footer with Always-Visible Links & Key Legend -->
+      <footer class="footer-bar">
+        <div class="key-legend" aria-label="Keyboard shortcuts">
+          <span><span class="kbd">↑/↓</span> Select</span>
+          <span><span class="kbd">Enter</span> Open</span>
+          <span><span class="kbd">L</span> List</span>
+          <span><span class="kbd">R</span> Hold Recover</span>
+          <span><span class="kbd">H</span> Home</span>
+          <span><span class="kbd">B</span> Back</span>
+          <span><span class="kbd">M</span> Mute</span>
+          <span><span class="kbd">?</span> Help</span>
+        </div>
+        <div>
+          <a href="/" style="color:var(--inode-green);margin-right:10px;">Home</a>
+          <a href="javascript:void(0)" id="footer-back-link" style="color:var(--amber);">Back</a>
+        </div>
+      </footer>
     </div>
   </div>
+
+  <!-- Help Overlay -->
+  <div id="help-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="modal-card">
+      <div class="panel-title">
+        <span id="help-title">KEYBOARD &amp; RECOVERY HELP</span>
+        <button type="button" id="btn-close-help" class="btn btn-sm">Close [Esc]</button>
+      </div>
+      <ul style="margin:0 0 12px;padding-left:18px;font-size:13px;line-height:1.7;">
+        <li><strong>L</strong> — List surviving files</li>
+        <li><strong>↑ / ↓</strong> — Move through directory entries</li>
+        <li><strong>Enter / Space</strong> — Open selected route or trigger recovery</li>
+        <li><strong>R</strong> (hold) — Hold to recover the corrupted track</li>
+        <li><strong>H</strong> — Open home directory (<code>/</code>)</li>
+        <li><strong>B</strong> — Go back in browser history</li>
+        <li><strong>M</strong> — Toggle sound mute</li>
+        <li><strong>Esc</strong> — Skip boot or close help</li>
+      </ul>
+      <p style="margin:0;font-size:12px;color:var(--amber-soft);">
+        Tip: 1997 mixtape archives sometimes hide secrets if you enter classic codes.
+      </p>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    'use strict';
+
+    /* ======================================================================
+       EDITABLE SITE ROUTES (used for Levenshtein-ranked surviving files)
+       ====================================================================== */
+    const ROUTES = [
+      { path: '/', label: 'HOME_DIRECTORY.DIR', desc: 'Main landing page' },
+      { path: '/about', label: 'ABOUT_US.TXT', desc: 'Project & studio info' },
+      { path: '/projects', label: 'PROJECTS_INDEX.DIR', desc: 'Archive of works' },
+      { path: '/blog', label: 'LINER_NOTES.LOG', desc: 'Articles & updates' },
+      { path: '/contact', label: 'CONTACT_CARD.DAT', desc: 'Reach out' },
+      { path: '/music', label: 'TAPE_ARCHIVE.DIR', desc: 'Audio & mixtapes' }
+    ];
+
+    /* ======================================================================
+       SEEDED PRNG (FNV-1a hash of location.pathname -> mulberry32)
+       ====================================================================== */
+    function fnv1a(str) {
+      let h = 0x811c9dc5;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 0x01000193);
+      }
+      return h >>> 0;
+    }
+
+    function mulberry32(seed) {
+      let a = seed >>> 0;
+      return () => {
+        a |= 0;
+        a = (a + 0x6d2b79f5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+
+    function levenshtein(a, b) {
+      const m = a.length;
+      const n = b.length;
+      const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+      for (let i = 0; i <= m; i++) dp[i][0] = i;
+      for (let j = 0; j <= n; j++) dp[0][j] = j;
+      for (let i = 1; i <= m; i++) {
+        for (let j = 1; j <= n; j++) {
+          const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+          dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+        }
+      }
+      return dp[m][n];
+    }
+
+    /* ======================================================================
+       SEEDED STATE & TRACK METADATA
+       ====================================================================== */
+    const rawPath = window.location.pathname || '/404';
+    const rand = mulberry32(fnv1a(rawPath));
+    const seededSector = '0x' + (0x100 + Math.floor(rand() * 0x8ff)).toString(16).toUpperCase();
+    const seededBootMs = 3000 + Math.floor(rand() * 1000);
+    const seededRecoveryPct = (94 + rand() * 5.9).toFixed(1);
+    const seededTrackNum = String(7 + Math.floor(rand() * 6)).padStart(2, '0');
+    const seededEggHint = ['SECTOR-B7', 'TAPE-97', 'SIDE-B-404'][Math.floor(rand() * 3)];
+
+    function formatTrackName(pathStr) {
+      const clean = pathStr.replace(/^\/+|\/+$/g, '').split('/').pop() || 'lost-signal';
+      const title = clean
+        .replace(/[-_]+/g, ' ')
+        .replace(/\b\w/g, (c) => c.toUpperCase());
+      return `Track ${seededTrackNum} - ${title} (Side B).wav`;
+    }
+
+    const trackTitle = formatTrackName(rawPath);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Generate seeded 8-bit melody (16 notes, ~12s)
+    const SCALE = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+    const melodyNotes = Array.from({ length: 24 }, () => SCALE[Math.floor(rand() * SCALE.length)]);
+
+    /* ======================================================================
+       DOM REFERENCES
+       ====================================================================== */
+    const el = {
+      bezel: document.getElementById('bezel-frame'),
+      titlePath: document.getElementById('title-path'),
+      sectorReadout: document.getElementById('sector-readout'),
+      btnSound: document.getElementById('btn-sound'),
+      soundTip: document.getElementById('sound-tip'),
+      btnHelp: document.getElementById('btn-help'),
+      btnReboot: document.getElementById('btn-reboot'),
+      srStatus: document.getElementById('sr-status'),
+
+      bootSection: document.getElementById('boot-section'),
+      bootLines: document.getElementById('boot-lines'),
+      btnSkipBoot: document.getElementById('btn-skip-boot'),
+
+      recoverySection: document.getElementById('recovery-section'),
+      btnListFiles: document.getElementById('btn-list-files'),
+      btnBack: document.getElementById('btn-back'),
+      treeList: document.getElementById('tree-tree-list'),
+      treeStatus: document.getElementById('tree-status'),
+
+      linerTrackName: document.getElementById('liner-track-name'),
+      linerMeta: document.getElementById('liner-meta'),
+      corruptBadge: document.getElementById('corrupt-badge'),
+      progressSegments: document.getElementById('progress-segments'),
+      btnRecover: document.getElementById('btn-recover'),
+      recoverHint: document.getElementById('recover-hint'),
+
+      deckSection: document.getElementById('deck-section'),
+      deckTime: document.getElementById('deck-time'),
+      deckTrackLabel: document.getElementById('deck-track-label'),
+      reelLeft: document.getElementById('reel-left'),
+      reelRight: document.getElementById('reel-right'),
+      eqCanvas: document.getElementById('eq-canvas'),
+
+      certSection: document.getElementById('cert-section'),
+      certPath: document.getElementById('cert-path'),
+      certSector: document.getElementById('cert-sector'),
+      certTime: document.getElementById('cert-time'),
+      certPct: document.getElementById('cert-pct'),
+      btnCopyCert: document.getElementById('btn-copy-cert'),
+
+      easterEggBox: document.getElementById('easter-egg-box'),
+      footerBackLink: document.getElementById('footer-back-link'),
+      helpModal: document.getElementById('help-modal'),
+      btnCloseHelp: document.getElementById('btn-close-help')
+    };
+
+    /* ======================================================================
+       WEB AUDIO SYNTHESIZER (Master Gain <= 0.6 + DynamicsCompressor)
+       ====================================================================== */
+    const audio = {
+      ctx: null,
+      master: null,
+      compressor: null,
+      enabled: false,
+      muted: false,
+      ambientOsc: null,
+      humOsc: null
+    };
+
+    function initAudio() {
+      if (audio.ctx) {
+        if (audio.ctx.state === 'suspended') audio.ctx.resume();
+        return;
+      }
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return;
+
+      audio.ctx = new AC();
+      audio.compressor = audio.ctx.createDynamicsCompressor();
+      audio.master = audio.ctx.createGain();
+      audio.master.gain.value = audio.muted ? 0 : 0.45; // Capped safely under 0.6
+      audio.compressor.connect(audio.master);
+      audio.master.connect(audio.ctx.destination);
+      audio.enabled = true;
+
+      el.btnSound.textContent = audio.muted ? 'Sound: off' : 'Sound: on';
+      el.btnSound.setAttribute('aria-pressed', String(!audio.muted));
+      el.soundTip.firstElementChild.textContent = 'Audio synth active (Web Audio API)';
+
+      // Subtle CRT 15 kHz-style whine at very low volume
+      try {
+        const crtOsc = audio.ctx.createOscillator();
+        const crtGain = audio.ctx.createGain();
+        crtOsc.type = 'sine';
+        crtOsc.frequency.value = 14800;
+        crtGain.gain.value = 0.004;
+        crtOsc.connect(crtGain);
+        crtGain.connect(audio.compressor);
+        crtOsc.start();
+        audio.ambientOsc = crtOsc;
+      } catch (_) {}
+    }
+
+    function setMute(mute) {
+      audio.muted = mute;
+      if (audio.master && audio.ctx) {
+        audio.master.gain.setValueAtTime(mute ? 0 : 0.45, audio.ctx.currentTime);
+      }
+      el.btnSound.textContent = mute ? 'Sound: off' : 'Sound: on';
+      el.btnSound.setAttribute('aria-pressed', String(!mute));
+    }
+
+    function playTone(freq, dur, type = 'square', vol = 0.12) {
+      if (!audio.ctx || audio.muted) return;
+      const now = audio.ctx.currentTime;
+      const osc = audio.ctx.createOscillator();
+      const g = audio.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(vol, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      osc.connect(g);
+      g.connect(audio.compressor);
+      osc.start(now);
+      osc.stop(now + dur);
+    }
+
+    function playNoiseBurst(dur, filterFreq = 1200, vol = 0.08) {
+      if (!audio.ctx || audio.muted) return;
+      const len = Math.floor(audio.ctx.sampleRate * dur);
+      const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
+      const data = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+
+      const src = audio.ctx.createBufferSource();
+      src.buffer = buf;
+      const filter = audio.ctx.createBiquadFilter();
+      filter.type = 'bandpass';
+      filter.frequency.value = filterFreq;
+      const g = audio.ctx.createGain();
+      g.gain.setValueAtTime(vol, audio.ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + dur);
+
+      src.connect(filter);
+      filter.connect(g);
+      g.connect(audio.compressor);
+      src.start();
+    }
+
+    function playErrorBuzz() {
+      playTone(110, 0.22, 'sawtooth', 0.2);
+      setTimeout(() => playTone(92, 0.2, 'square', 0.18), 90);
+    }
+
+    function playSuccessChiptune() {
+      if (!audio.ctx || audio.muted) return;
+      // Rising arpeggio
+      [330, 440, 554.37, 659.25].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.12, 'square', 0.12), i * 70);
+      });
+
+      // Tape-hiss noise bed underneath (~12s)
+      const dur = 12;
+      const len = Math.floor(audio.ctx.sampleRate * dur);
+      const buf = audio.ctx.createBuffer(1, len, audio.ctx.sampleRate);
+      const ch = buf.getChannelData(0);
+      for (let i = 0; i < len; i++) ch[i] = (Math.random() * 2 - 1) * 0.12;
+      const hiss = audio.ctx.createBufferSource();
+      hiss.buffer = buf;
+      const hp = audio.ctx.createBiquadFilter();
+      hp.type = 'highpass';
+      hp.frequency.value = 2600;
+      const hg = audio.ctx.createGain();
+      hg.gain.value = 0.06;
+      hiss.connect(hp);
+      hp.connect(hg);
+      hg.connect(audio.compressor);
+      hiss.start();
+
+      // 24-note seeded melody over ~12s (500ms per note)
+      melodyNotes.forEach((freq, i) => {
+        setTimeout(() => playTone(freq, 0.36, 'square', 0.11), 350 + i * 480);
+      });
+    }
+
+    /* ======================================================================
+       TIMERS & ANIMATION MANAGEMENT
+       ====================================================================== */
+    const timers = new Set();
+    let rafId = null;
+
+    function addTimer(id) {
+      timers.add(id);
+      return id;
+    }
+
+    function clearAllTimers() {
+      timers.forEach((id) => {
+        clearTimeout(id);
+        clearInterval(id);
+      });
+      timers.clear();
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+    }
+
+    function announce(msg) {
+      el.srStatus.textContent = '';
+      addTimer(setTimeout(() => { el.srStatus.textContent = msg; }, 20));
+    }
+
+    /* ======================================================================
+       INITIAL DISPLAY & PROGRESS SEGMENTS
+       ====================================================================== */
+    el.titlePath.textContent = rawPath;
+    el.titlePath.title = rawPath;
+    el.sectorReadout.textContent = `SECTOR: ${seededSector}`;
+    el.linerTrackName.textContent = trackTitle;
+    el.linerMeta.textContent = `Sector ${seededSector} (0x194) unreadable. Hold button to rebuild.`;
+    el.deckTrackLabel.textContent = trackTitle;
+
+    for (let i = 0; i < 16; i++) {
+      const seg = document.createElement('div');
+      seg.className = 'seg';
+      el.progressSegments.appendChild(seg);
+    }
+
+    /* ======================================================================
+       BOOT SEQUENCE
+       ====================================================================== */
+    let bootDone = false;
+
+    function finishBoot() {
+      if (bootDone) return;
+      bootDone = true;
+      clearAllTimers();
+      el.bootSection.classList.add('hidden');
+      el.recoverySection.classList.remove('hidden');
+      announce('Boot complete');
+      renderTree(false);
+    }
+
+    function startBoot() {
+      bootDone = false;
+      clearAllTimers();
+      el.bootLines.replaceChildren();
+      el.bootSection.classList.remove('hidden');
+      el.recoverySection.classList.add('hidden');
+
+      if (reducedMotion) {
+        finishBoot();
+        return;
+      }
+
+      const steps = [
+        { text: 'AWARD-BIOS 1997 // MEMORY TEST: 16384K OK', cls: 'ok' },
+        { text: 'DETECTING FLOPPY B: 1.44MB CASSETTE-BRIDGE...', cls: '' },
+        { text: 'Mounting Volume B... read-only', cls: 'ok' },
+        { text: `SEEKING ${rawPath} [SECTOR 0x194 / ${seededSector}]...`, cls: '' },
+        { text: 'READ ERROR: RETRYING SECTOR 0x194... FAILED', cls: '' }
+      ];
+
+      const stepMs = Math.floor(seededBootMs / (steps.length + 1));
+      steps.forEach((step, i) => {
+        addTimer(setTimeout(() => {
+          const li = document.createElement('li');
+          li.className = step.cls;
+          li.textContent = `> ${step.text}`;
+          el.bootLines.appendChild(li);
+          playNoiseBurst(0.03, 900, 0.05);
+          if (i === steps.length - 1) {
+            addTimer(setTimeout(finishBoot, stepMs));
+          }
+        }, i * stepMs));
+      });
+    }
+
+    /* ======================================================================
+       DIRECTORY TREE (Levenshtein Top 4 + Corrupt Last Track)
+       ====================================================================== */
+    let treeItems = [];
+    let selectedIndex = 0;
+    let listTyping = false;
+    let recovered = false;
+
+    function buildTreeData() {
+      const ranked = [...ROUTES]
+        .sort((a, b) => levenshtein(rawPath, a.path) - levenshtein(rawPath, b.path))
+        .slice(0, 4)
+        .map((r) => ({ kind: 'route', path: r.path, label: r.label, desc: r.desc }));
+
+      ranked.push({
+        kind: 'corrupt',
+        path: rawPath,
+        label: recovered ? trackTitle : 'TRACK_??_CORRUPT.WAV',
+        desc: recovered ? 'Recovered sector' : 'Last track on Side B'
+      });
+      return ranked;
+    }
+
+    function updateSelection(newIdx) {
+      if (treeItems.length === 0) return;
+      selectedIndex = (newIdx + treeItems.length) % treeItems.length;
+      const rows = el.treeList.querySelectorAll('.tree-item');
+      rows.forEach((r, i) => {
+        const active = i === selectedIndex;
+        r.classList.toggle('is-active', active);
+        r.setAttribute('aria-selected', String(active));
+      });
+      playTone(520, 0.025, 'triangle', 0.05);
+    }
+
+    function renderTree(typewriter = true) {
+      treeItems = buildTreeData();
+      el.treeList.replaceChildren();
+      el.treeStatus.textContent = typewriter ? 'LISTING...' : 'MOUNTED';
+      listTyping = typewriter;
+
+      const appendRow = (item, idx) => {
+        const btn = document.createElement(item.kind === 'route' ? 'a' : 'button');
+        btn.className = 'tree-item';
+        if (item.kind === 'route') {
+          btn.href = item.path;
+        } else {
+          btn.type = 'button';
+          btn.classList.add(recovered ? 'is-recovered' : 'is-corrupt');
+          btn.addEventListener('click', () => {
+            el.btnRecover.focus();
+            playTone(640, 0.04, 'square', 0.06);
+          });
+        }
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', String(idx === selectedIndex));
+        if (idx === selectedIndex) btn.classList.add('is-active');
+
+        const left = document.createElement('span');
+        left.textContent = item.kind === 'route' ? `${item.label} (${item.path})` : item.label;
+
+        const tag = document.createElement('span');
+        tag.className = 'tag' + (item.kind === 'route' || recovered ? ' tag-ok' : '');
+        tag.textContent = item.kind === 'route' ? '[OK]' : recovered ? '[RECOVERED]' : '[CORRUPT]';
+
+        btn.append(left, tag);
+        el.treeList.appendChild(btn);
+      };
+
+      if (!typewriter || reducedMotion) {
+        treeItems.forEach(appendRow);
+        el.treeStatus.textContent = 'MOUNTED';
+        listTyping = false;
+        return;
+      }
+
+      treeItems.forEach((item, idx) => {
+        addTimer(setTimeout(() => {
+          appendRow(item, idx);
+          playTone(760, 0.02, 'square', 0.03);
+          if (idx === treeItems.length - 1) {
+            el.treeStatus.textContent = 'MOUNTED';
+            listTyping = false;
+          }
+        }, idx * 140));
+      });
+    }
+
+    /* ======================================================================
+       SIGNATURE FEATURE: HOLD TO RECOVER + CASSETTE & EQUALIZER
+       ====================================================================== */
+    let holdProgress = 0;
+    let holding = false;
+    let lastAnnouncedPct = 0;
+
+    function updateProgressUI(pct) {
+      const segs = el.progressSegments.children;
+      const filledCount = Math.round((pct / 100) * segs.length);
+      for (let i = 0; i < segs.length; i++) {
+        segs[i].classList.toggle('filled', i < filledCount && !recovered);
+        segs[i].classList.toggle('done', recovered);
+      }
+      el.progressSegments.setAttribute('aria-valuenow', String(Math.round(pct)));
+
+      if (!reducedMotion && holding && pct > 10) {
+        const j = pct > 70 ? 'jitter-3' : pct > 35 ? 'jitter-2' : 'jitter-1';
+        el.bezel.classList.remove('jitter-1', 'jitter-2', 'jitter-3');
+        el.bezel.classList.add(j);
+      } else {
+        el.bezel.classList.remove('jitter-1', 'jitter-2', 'jitter-3');
+      }
+    }
+
+    function stepRecovery() {
+      if (recovered) return;
+
+      if (holding) {
+        holdProgress = Math.min(100, holdProgress + 1.15);
+        if (Math.random() < 0.25) playNoiseBurst(0.025, 1100, 0.04);
+        if (Math.random() < 0.2) playTone(220 + holdProgress * 5, 0.04, 'triangle', 0.04);
+
+        const rounded = Math.floor(holdProgress / 20) * 20;
+        if (rounded > lastAnnouncedPct && rounded < 100) {
+          lastAnnouncedPct = rounded;
+          announce(`Recovery ${rounded}%`);
+        }
+
+        if (holdProgress >= 100) {
+          completeRecovery();
+          return;
+        }
+      } else if (holdProgress > 0) {
+        holdProgress = Math.max(0, holdProgress - 2.4);
+      }
+
+      updateProgressUI(holdProgress);
+      if (holding || holdProgress > 0) {
+        rafId = requestAnimationFrame(stepRecovery);
+      }
+    }
+
+    function startHold() {
+      if (recovered || holding) return;
+      initAudio();
+      holding = true;
+      el.recoverHint.textContent = 'Reading sector 0x194... keep holding!';
+      rafId = requestAnimationFrame(stepRecovery);
+    }
+
+    function stopHold() {
+      if (!holding) return;
+      holding = false;
+      if (!recovered && holdProgress > 5 && holdProgress < 100) {
+        playErrorBuzz();
+        el.recoverHint.textContent = 'Released early! Sector read aborted — progress decaying.';
+      }
+    }
+
+    function completeRecovery() {
+      recovered = true;
+      holding = false;
+      holdProgress = 100;
+      updateProgressUI(100);
+      el.bezel.classList.remove('jitter-1', 'jitter-2', 'jitter-3');
+
+      el.corruptBadge.textContent = '[RECOVERED]';
+      el.corruptBadge.classList.add('tag-ok');
+      el.btnRecover.disabled = true;
+      el.btnRecover.textContent = 'Sector recovered';
+      el.recoverHint.textContent = 'Audio stream reconstructed from Side B.';
+      announce('Recovered');
+
+      renderTree(false);
+      startPlaybackAndCertificate();
+    }
+
+    function startPlaybackAndCertificate() {
+      el.deckSection.classList.remove('hidden');
+      el.certSection.classList.remove('hidden');
+      el.reelLeft.classList.add('spinning');
+      el.reelRight.classList.add('spinning');
+
+      el.certPath.textContent = rawPath;
+      el.certSector.textContent = `${seededSector} (0x194)`;
+      el.certTime.textContent = new Date().toLocaleTimeString();
+      el.certPct.textContent = `${seededRecoveryPct}%`;
+
+      playSuccessChiptune();
+
+      const ctx2d = el.eqCanvas.getContext('2d');
+      const startTs = performance.now();
+      const durationMs = 12000;
+
+      function drawEq(now) {
+        const elapsed = now - startTs;
+        const sec = Math.min(12, Math.floor(elapsed / 1000));
+        el.deckTime.textContent = `00:${String(sec).padStart(2, '0')} / 00:12`;
+
+        const w = el.eqCanvas.width;
+        const h = el.eqCanvas.height;
+        ctx2d.fillStyle = '#1a1a16';
+        ctx2d.fillRect(0, 0, w, h);
+
+        const bars = 24;
+        const bw = Math.floor(w / bars) - 4;
+        for (let i = 0; i < bars; i++) {
+          const active = elapsed < durationMs;
+          const amp = active
+            ? 0.2 + 0.75 * Math.abs(Math.sin(elapsed * 0.008 + i * 0.6))
+            : 0.08;
+          const bh = Math.max(4, Math.floor(amp * (h - 10)));
+          ctx2d.fillStyle = i % 4 === 0 ? '#9dff7a' : '#ffcf7b';
+          ctx2d.fillRect(i * (bw + 4) + 2, h - bh - 4, bw, bh);
+        }
+
+        if (elapsed < durationMs && !reducedMotion) {
+          rafId = requestAnimationFrame(drawEq);
+        } else if (elapsed >= durationMs) {
+          el.reelLeft.classList.remove('spinning');
+          el.reelRight.classList.remove('spinning');
+        }
+      }
+      rafId = requestAnimationFrame(drawEq);
+    }
+
+    /* ======================================================================
+       EASTER EGG (Konami Code or typing "HAX")
+       ====================================================================== */
+    const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+    let keyBuffer = [];
+
+    function unlockEasterEgg() {
+      el.easterEggBox.textContent = `SECRET LINER NOTE UNLOCKED [${seededEggHint}]: "Side B was recorded at 2:14 AM in 1997."`;
+      el.easterEggBox.classList.remove('hidden');
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        setTimeout(() => playTone(f, 0.14, 'square', 0.14), i * 65);
+      });
+    }
+
+    /* ======================================================================
+       EVENT LISTENERS (Mouse, Touch, Keyboard)
+       ====================================================================== */
+    document.addEventListener('pointerdown', initAudio, { once: true });
+
+    el.btnSound.addEventListener('click', () => {
+      initAudio();
+      setMute(!audio.muted);
+    });
+
+    el.btnSkipBoot.addEventListener('click', finishBoot);
+    el.bootSection.addEventListener('click', (e) => {
+      if (e.target !== el.btnSkipBoot) finishBoot();
+    });
+
+    el.btnListFiles.addEventListener('click', () => {
+      initAudio();
+      renderTree(true);
+    });
+
+    el.btnBack.addEventListener('click', () => window.history.back());
+    el.footerBackLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      window.history.back();
+    });
+
+    el.btnReboot.addEventListener('click', () => {
+      recovered = false;
+      holdProgress = 0;
+      holding = false;
+      el.corruptBadge.textContent = '[CORRUPT]';
+      el.corruptBadge.classList.remove('tag-ok');
+      el.btnRecover.disabled = false;
+      el.btnRecover.textContent = 'Try to recover (Hold R / Space)';
+      el.deckSection.classList.add('hidden');
+      el.certSection.classList.add('hidden');
+      updateProgressUI(0);
+      startBoot();
+    });
+
+    // Hold-to-recover mouse & touch
+    el.btnRecover.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      startHold();
+    });
+    window.addEventListener('pointerup', stopHold);
+    window.addEventListener('pointercancel', stopHold);
+
+    el.btnCopyCert.addEventListener('click', async () => {
+      const summary = [
+        'INSERT DISK 404 — RECOVERY CERTIFICATE',
+        `Path: ${rawPath}`,
+        `Sector: ${seededSector} (0x194)`,
+        `Recovered: ${seededRecoveryPct}%`,
+        `Track: ${trackTitle}`
+      ].join('\n');
+      try {
+        await navigator.clipboard.writeText(summary);
+        el.btnCopyCert.textContent = 'Copied!';
+        playTone(880, 0.08, 'square', 0.1);
+        setTimeout(() => { el.btnCopyCert.textContent = 'Copy certificate'; }, 1500);
+      } catch (_) {}
+    });
+
+    el.btnHelp.addEventListener('click', () => {
+      el.helpModal.classList.remove('hidden');
+      el.btnCloseHelp.focus();
+    });
+    el.btnCloseHelp.addEventListener('click', () => el.helpModal.classList.add('hidden'));
+
+    document.addEventListener('keydown', (e) => {
+      initAudio();
+
+      // Track Konami / "HAX"
+      keyBuffer.push(e.key);
+      if (keyBuffer.length > 10) keyBuffer.shift();
+      const joined = keyBuffer.slice(-3).join('').toUpperCase();
+      if (joined === 'HAX' || keyBuffer.join(',') === KONAMI.join(',')) {
+        unlockEasterEgg();
+        keyBuffer = [];
+      }
+
+      if (!bootDone) {
+        finishBoot();
+        return;
+      }
+
+      if (e.key === 'Escape') {
+        el.helpModal.classList.add('hidden');
+        return;
+      }
+
+      if (e.key === '?' || (e.shiftKey && e.key === '/')) {
+        e.preventDefault();
+        el.helpModal.classList.toggle('hidden');
+        return;
+      }
+
+      const k = e.key.toLowerCase();
+      if (k === 'm') setMute(!audio.muted);
+      else if (k === 'h') window.location.assign('/');
+      else if (k === 'b') window.history.back();
+      else if (k === 'l') renderTree(true);
+      else if (e.key === 'ArrowDown') { e.preventDefault(); updateSelection(selectedIndex + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); updateSelection(selectedIndex - 1); }
+      else if (k === 'r' || ((e.key === ' ' || e.key === 'Enter') && document.activeElement === el.btnRecover)) {
+        e.preventDefault();
+        startHold();
+      } else if (e.key === 'Enter') {
+        const item = treeItems[selectedIndex];
+        if (item && item.kind === 'route') window.location.assign(item.path);
+        else if (item && item.kind === 'corrupt') el.btnRecover.focus();
+      }
+    });
+
+    document.addEventListener('keyup', (e) => {
+      const k = e.key.toLowerCase();
+      if (k === 'r' || e.key === ' ' || e.key === 'Enter') stopHold();
+    });
+
+    // Start
+    startBoot();
+  })();
+  </script>
 </body>
 </html>
