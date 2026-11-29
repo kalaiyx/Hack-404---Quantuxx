@@ -22,6 +22,7 @@
       --bezel-ridge: #666258;
       --inode-green: #9dff7a;
       --inode-dim: rgba(157, 255, 122, 0.16);
+      --bad: #ff5a4d;
       --font-mono: ui-monospace, "Cascadia Mono", "Consolas", "Courier New", monospace;
     }
 
@@ -525,41 +526,73 @@
       line-height: 1.55;
     }
 
-    .sweep-grid {
-      display: grid;
-      grid-template-columns: repeat(5, minmax(44px, 1fr));
-      gap: 6px;
-      max-width: 320px;
-      margin: 10px 0;
-    }
-
-    .sweep-cell {
-      min-height: 44px;
-      min-width: 44px;
-      font-family: var(--font-mono);
+    .defrag-hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 14px;
       font-size: 12px;
       font-weight: 700;
+      padding: 8px 10px;
       border: 1px solid var(--bezel-ridge);
-      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.35);
+      margin-bottom: 8px;
+    }
+
+    .defrag-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 640px;
+      margin: 0 0 8px;
+    }
+
+    .defrag-canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      border: 2px solid var(--bezel-ridge);
       background: var(--crt-charcoal);
-      color: var(--amber);
       cursor: pointer;
     }
 
-    .sweep-cell:hover:not(:disabled) {
+    .defrag-canvas.is-active {
       border-color: var(--amber);
-      background: var(--amber-dim);
     }
 
-    .sweep-cell.is-probed {
+    .defrag-canvas.is-shake {
+      transform: translate(3px, -2px);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .defrag-canvas.is-shake {
+        transform: none !important;
+      }
+    }
+
+    .defrag-summary {
+      font-size: 12px;
       color: var(--amber-soft);
-      border-style: dashed;
+      margin: 0 0 10px;
     }
 
-    .sweep-cell.is-found {
-      border-color: var(--inode-green);
-      background: var(--inode-dim);
-      color: var(--inode-green);
+    .defrag-dpad {
+      display: none;
+      grid-template-columns: repeat(3, 52px);
+      gap: 6px;
+      margin: 8px 0 10px;
+      align-items: center;
+      justify-items: center;
+    }
+
+    @media (pointer: coarse) {
+      .defrag-dpad {
+        display: grid;
+      }
+    }
+
+    .defrag-dpad .btn {
+      width: 52px;
+      min-height: 44px;
+      padding: 4px;
     }
 
     .easter-egg-line {
@@ -789,17 +822,40 @@
             <div id="note-viewer" class="note-box"></div>
           </section>
 
-          <!-- C. MINI-GAME: SECTOR SWEEP (5x5) -->
-          <section class="panel" aria-label="Mini-Game: Sector Sweep">
+          <!-- C. MINI-GAME: DEFRAG PANIC -->
+          <section id="defrag-section" class="panel" aria-label="Mini-Game: Defrag Panic">
             <div class="panel-title">
-              <span>MINI-GAME // SECTOR SWEEP (5x5)</span>
-              <span id="sweep-status">READY</span>
+              <span>MINI-GAME // DEFRAG PANIC</span>
+              <span id="defrag-state-badge">IDLE</span>
             </div>
-            <p id="sweep-intro" class="liner-meta" style="margin-bottom:8px;"></p>
-            <div id="sweep-grid" class="sweep-grid" role="grid" aria-label="5 by 5 sector sweep grid"></div>
+            <p id="defrag-intro" class="liner-meta" style="margin-bottom:8px;"></p>
+            <div class="defrag-hud" aria-hidden="true">
+              <span id="hud-round">ROUND 1/3</span>
+              <span id="hud-time">TIME 60s</span>
+              <span id="hud-frags">FRAGMENTS 0/5</span>
+              <span id="hud-hp">INTEGRITY |||</span>
+              <span id="hud-pulse">PULSE READY [F]</span>
+            </div>
+            <div class="defrag-wrap">
+              <canvas id="defrag-canvas" class="defrag-canvas" tabindex="0" aria-label="Defrag Panic 16 by 10 sector board. Press Start run or click canvas to play with arrow keys or WASD."></canvas>
+            </div>
+            <p id="defrag-summary" class="defrag-summary">Fragments 0/5 | Integrity 3/3 | Time 60s</p>
+            <div class="defrag-dpad" aria-label="Touch D-pad controls">
+              <span></span>
+              <button type="button" class="btn btn-sm" data-dir="0,-1" aria-label="Move up">↑</button>
+              <span></span>
+              <button type="button" class="btn btn-sm" data-dir="-1,0" aria-label="Move left">←</button>
+              <button type="button" id="btn-dpad-pulse" class="btn btn-sm btn-green" aria-label="Scan pulse">F</button>
+              <button type="button" class="btn btn-sm" data-dir="1,0" aria-label="Move right">→</button>
+              <span></span>
+              <button type="button" class="btn btn-sm" data-dir="0,1" aria-label="Move down">↓</button>
+              <span></span>
+            </div>
             <div class="action-row">
-              <button type="button" id="btn-sweep-reset" class="btn btn-sm">New sweep</button>
-              <button type="button" id="btn-sweep-skip" class="btn btn-sm">Skip game (unlock NOTE3)</button>
+              <button type="button" id="btn-defrag-start" class="btn btn-primary">Start run</button>
+              <button type="button" id="btn-defrag-pulse" class="btn btn-green">Scan Pulse [F]</button>
+              <button type="button" id="btn-defrag-new" class="btn btn-sm">New run</button>
+              <button type="button" id="btn-defrag-skip" class="btn btn-sm">Skip game (unlock NOTE3)</button>
             </div>
           </section>
         </section>
@@ -946,11 +1002,21 @@
       notesStatus: document.getElementById('notes-status'),
       notesChips: document.getElementById('notes-chips'),
       noteViewer: document.getElementById('note-viewer'),
-      sweepStatus: document.getElementById('sweep-status'),
-      sweepIntro: document.getElementById('sweep-intro'),
-      sweepGrid: document.getElementById('sweep-grid'),
-      btnSweepReset: document.getElementById('btn-sweep-reset'),
-      btnSweepSkip: document.getElementById('btn-sweep-skip'),
+      defragSection: document.getElementById('defrag-section'),
+      defragStateBadge: document.getElementById('defrag-state-badge'),
+      defragIntro: document.getElementById('defrag-intro'),
+      hudRound: document.getElementById('hud-round'),
+      hudTime: document.getElementById('hud-time'),
+      hudFrags: document.getElementById('hud-frags'),
+      hudHp: document.getElementById('hud-hp'),
+      hudPulse: document.getElementById('hud-pulse'),
+      defragCanvas: document.getElementById('defrag-canvas'),
+      defragSummary: document.getElementById('defrag-summary'),
+      btnDefragStart: document.getElementById('btn-defrag-start'),
+      btnDefragPulse: document.getElementById('btn-defrag-pulse'),
+      btnDpadPulse: document.getElementById('btn-dpad-pulse'),
+      btnDefragNew: document.getElementById('btn-defrag-new'),
+      btnDefragSkip: document.getElementById('btn-defrag-skip'),
 
       bootSection: document.getElementById('boot-section'),
       bootLines: document.getElementById('boot-lines'),
@@ -1006,8 +1072,10 @@
       STORY_NOTE_1: 'NOTE1.TXT // 1997-11-04 23:39\nI swear I clicked Save before the toaster tripped the breaker.\nIf this disk boots, check sector 0x194 for my draft.\nTODO_COPY: add final joke line.',
       STORY_NOTE_2: 'NOTE2.TXT // 1997-11-04 23:41\nHalf the mixtape survived, the other half is static.\nFunny how a missing file still leaves footprints in the index.\nTODO_COPY: add middle reflection.',
       STORY_NOTE_3: 'NOTE3.TXT // FINAL ENTRY\nThanks for sweeping the last sector on Side B.\nThe page you wanted is gone, but the road back is open:',
-      SWEEP_INTRO: 'Probe the 5x5 sector grid to locate the hidden lost sector.',
-      SWEEP_FOUND: 'Lost sector located! NOTE3.TXT unlocked.',
+      DEFRAG_INTRO: 'Collect fragments 1-5 in order. Avoid crawlers and flashing red sectors. Press F for Scan Pulse.',
+      DEFRAG_WIN: 'FILE RESTORED — All 3 rounds cleared!',
+      DEFRAG_CRASH: 'HEAD CRASH — Integrity depleted.',
+      DEFRAG_TIMEOUT: 'TIMEOUT — Sector lock expired.',
       RECEIPT_TITLE: 'RECOVERY CERTIFICATE'
     };
 
@@ -1206,6 +1274,7 @@
       el.recoverySection.classList.remove('hidden');
       announce('Boot complete');
       renderTree(false);
+      resizeDefragCanvas();
     }
 
     function startBoot() {
@@ -1585,54 +1654,656 @@
     }
 
     /* ======================================================================
-       C. MINI-GAME: SECTOR SWEEP (5x5 Grid)
+       C. MINI-GAME: DEFRAG PANIC (16x10 Real-Time Canvas Game)
        ====================================================================== */
-    let sweepTarget = 0;
-    let sweepWon = false;
+    const GAME_CONFIG = Object.freeze({
+      COLS: 16,
+      ROWS: 10,
+      STEPS_PER_SEC: 7,
+      ROUND_TIME: 60,
+      MAX_HP: 3,
+      TELEGRAPH_SEC: 1.2,
+      INVULN_SEC: 1.2,
+      PULSE_DURATION: 2.0,
+      PULSE_COOLDOWN: 6.0,
+      WALL_DENSITY: 0.12,
+      ROUNDS: [
+        { crawlers: 2, spreadSec: 4.0, spawnSec: 4.5, crawlerDiv: 2 },
+        { crawlers: 3, spreadSec: 3.2, spawnSec: 3.6, crawlerDiv: 2 },
+        { crawlers: 4, spreadSec: 2.5, spawnSec: 2.9, crawlerDiv: 2 }
+      ]
+    });
 
-    function initSweep() {
-      sweepTarget = Math.floor(rand() * 25);
-      sweepWon = false;
-      el.sweepIntro.textContent = CONTENT.SWEEP_INTRO;
-      el.sweepStatus.textContent = 'SCANNING 5x5';
-      el.sweepGrid.replaceChildren();
+    const game = {
+      state: 'IDLE', // IDLE | PLAYING | PAUSED | ROUND_CLEAR | WON | LOST
+      active: false,
+      round: 0,
+      attempt: 0,
+      timeLeft: GAME_CONFIG.ROUND_TIME,
+      hp: GAME_CONFIG.MAX_HP,
+      invuln: 0,
+      hitFlash: 0,
+      pulseActive: 0,
+      pulseCooldown: 0,
+      nextFrag: 1,
+      runScore: 0,
+      bestScore: 0,
+      stepAccum: 0,
+      stepCount: 0,
+      spreadAccum: 0,
+      spawnAccum: 0,
+      lastSummarySec: -1,
+      head: { x: 1, y: 1, dx: 0, dy: 0 },
+      queuedDir: null,
+      heldDir: null,
+      trail: [],
+      walls: new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
+      badState: new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS), // 0=ok, 1=telegraph, 2=bad
+      badTimer: new Float32Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS),
+      frags: [], // { x, y, num, collected }
+      crawlers: [], // { x, y, dx, dy }
+      raf: null,
+      lastTs: 0,
+      roundClearTimer: null,
+      failReason: ''
+    };
 
-      for (let i = 0; i < 25; i++) {
-        const row = String.fromCharCode(65 + Math.floor(i / 5));
-        const col = (i % 5) + 1;
-        const cell = document.createElement('button');
-        cell.type = 'button';
-        cell.className = 'sweep-cell';
-        cell.textContent = `${row}${col}`;
-        cell.setAttribute('aria-label', `Sector ${row}${col}`);
-        cell.addEventListener('click', () => probeSweepCell(i, cell));
-        el.sweepGrid.appendChild(cell);
+    const gCtx = el.defragCanvas.getContext('2d');
+    const DIRS = [
+      { dx: 1, dy: 0 },
+      { dx: -1, dy: 0 },
+      { dx: 0, dy: 1 },
+      { dx: 0, dy: -1 }
+    ];
+
+    function cellIdx(x, y) {
+      return y * GAME_CONFIG.COLS + x;
+    }
+
+    function inBounds(x, y) {
+      return x >= 0 && x < GAME_CONFIG.COLS && y >= 0 && y < GAME_CONFIG.ROWS;
+    }
+
+    function makeGamePrng(extra = 0) {
+      return mulberry32(fnv1a(`${rawPath}:game:${game.attempt}:${game.round}:${extra}`));
+    }
+
+    function bfsReachable(startX, startY, walls) {
+      const seen = new Uint8Array(GAME_CONFIG.COLS * GAME_CONFIG.ROWS);
+      const qx = [startX];
+      const qy = [startY];
+      seen[cellIdx(startX, startY)] = 1;
+      let headPtr = 0;
+      while (headPtr < qx.length) {
+        const cx = qx[headPtr];
+        const cy = qy[headPtr];
+        headPtr += 1;
+        for (let i = 0; i < 4; i++) {
+          const nx = cx + DIRS[i].dx;
+          const ny = cy + DIRS[i].dy;
+          if (!inBounds(nx, ny)) continue;
+          const idx = cellIdx(nx, ny);
+          if (walls[idx] || seen[idx]) continue;
+          seen[idx] = 1;
+          qx.push(nx);
+          qy.push(ny);
+        }
+      }
+      return seen;
+    }
+
+    function buildRoundLevel() {
+      const cfg = GAME_CONFIG.ROUNDS[game.round];
+      let attemptGen = 0;
+      while (attemptGen < 25) {
+        attemptGen += 1;
+        const gRand = makeGamePrng(attemptGen);
+        game.walls.fill(0);
+        game.badState.fill(0);
+        game.badTimer.fill(0);
+        game.trail.length = 0;
+
+        for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
+          for (let x = 0; x < GAME_CONFIG.COLS; x++) {
+            if ((x <= 2 && y <= 2)) continue;
+            if (gRand() < GAME_CONFIG.WALL_DENSITY) {
+              game.walls[cellIdx(x, y)] = 1;
+            }
+          }
+        }
+
+        const reach = bfsReachable(1, 1, game.walls);
+        const openCells = [];
+        for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
+          for (let x = 0; x < GAME_CONFIG.COLS; x++) {
+            if (x === 1 && y === 1) continue;
+            if (reach[cellIdx(x, y)]) openCells.push({ x, y });
+          }
+        }
+        if (openCells.length < 15) continue;
+
+        // Shuffle openCells with seeded gRand
+        for (let i = openCells.length - 1; i > 0; i--) {
+          const j = Math.floor(gRand() * (i + 1));
+          const tmp = openCells[i];
+          openCells[i] = openCells[j];
+          openCells[j] = tmp;
+        }
+
+        game.frags = [];
+        for (let n = 1; n <= 5; n++) {
+          const c = openCells[n - 1];
+          game.frags.push({ x: c.x, y: c.y, num: n, collected: false });
+        }
+
+        game.crawlers = [];
+        const farCells = openCells.slice(5).filter((c) => Math.abs(c.x - 1) + Math.abs(c.y - 1) >= 6);
+        for (let i = 0; i < cfg.crawlers; i++) {
+          const c = farCells[i % farCells.length] || openCells[5 + i];
+          const d = DIRS[Math.floor(gRand() * 4)];
+          game.crawlers.push({ x: c.x, y: c.y, dx: d.dx, dy: d.dy });
+        }
+
+        game.head.x = 1;
+        game.head.y = 1;
+        game.head.dx = 0;
+        game.head.dy = 0;
+        game.queuedDir = null;
+        game.nextFrag = 1;
+        game.timeLeft = GAME_CONFIG.ROUND_TIME;
+        game.invuln = 0;
+        game.hitFlash = 0;
+        game.pulseActive = 0;
+        game.pulseCooldown = 0;
+        game.stepAccum = 0;
+        game.stepCount = 0;
+        game.spreadAccum = 0;
+        game.spawnAccum = 0;
+        return;
       }
     }
 
-    function probeSweepCell(idx, cell) {
-      if (sweepWon || cell.disabled) return;
-      cell.disabled = true;
+    function resizeDefragCanvas() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const rect = el.defragCanvas.getBoundingClientRect();
+      const cssW = Math.max(280, Math.floor(rect.width || 640));
+      const cssH = Math.floor((cssW * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS);
+      el.defragCanvas.width = Math.floor(cssW * dpr);
+      el.defragCanvas.height = Math.floor(cssH * dpr);
+      gCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      renderDefrag();
+    }
 
-      if (idx === sweepTarget) {
-        sweepWon = true;
-        cell.classList.add('is-found');
-        cell.textContent = 'FOUND';
-        el.sweepStatus.textContent = 'SECTOR FOUND';
-        el.sweepIntro.textContent = CONTENT.SWEEP_FOUND;
-        addScore(300);
+    function updateHud(forceSummary = false) {
+      el.defragStateBadge.textContent = game.state;
+      el.hudRound.textContent = `ROUND ${game.round + 1}/3`;
+      const tSec = Math.max(0, Math.ceil(game.timeLeft));
+      el.hudTime.textContent = `TIME ${tSec}s`;
+      el.hudFrags.textContent = `FRAGMENTS ${game.nextFrag - 1}/5`;
+      el.hudHp.textContent = `INTEGRITY ${'|'.repeat(game.hp)}${'.'.repeat(GAME_CONFIG.MAX_HP - game.hp)}`;
+      el.hudPulse.textContent = game.pulseActive > 0
+        ? `PULSE ${game.pulseActive.toFixed(1)}s`
+        : game.pulseCooldown > 0
+          ? `PULSE CD ${Math.ceil(game.pulseCooldown)}s`
+          : 'PULSE READY [F]';
+
+      if (forceSummary || tSec !== game.lastSummarySec) {
+        game.lastSummarySec = tSec;
+        el.defragSummary.textContent = `Fragments ${game.nextFrag - 1}/5 | Integrity ${game.hp}/3 | Time ${tSec}s`;
+      }
+    }
+
+    function stopGameLoop() {
+      game.active = false;
+      el.defragCanvas.classList.remove('is-active');
+      if (game.raf) {
+        cancelAnimationFrame(game.raf);
+        game.raf = null;
+      }
+      if (game.roundClearTimer) {
+        clearTimeout(game.roundClearTimer);
+        game.roundClearTimer = null;
+      }
+    }
+
+    function resetGameToIdle() {
+      stopGameLoop();
+      game.state = 'IDLE';
+      game.round = 0;
+      game.hp = GAME_CONFIG.MAX_HP;
+      game.runScore = 0;
+      game.failReason = '';
+      el.defragIntro.textContent = CONTENT.DEFRAG_INTRO;
+      el.btnDefragStart.textContent = 'Start run';
+      buildRoundLevel();
+      updateHud(true);
+      renderDefrag();
+    }
+
+    function startOrResumeGame() {
+      if (game.state === 'PLAYING') return;
+      if (game.state === 'IDLE' || game.state === 'WON' || game.state === 'LOST') {
+        game.round = 0;
+        game.hp = GAME_CONFIG.MAX_HP;
+        game.runScore = 0;
+        game.failReason = '';
+        buildRoundLevel();
+        announce(`Round 1 of 3 started`);
+      }
+      game.state = 'PLAYING';
+      game.active = true;
+      el.defragCanvas.classList.add('is-active');
+      el.defragCanvas.focus();
+      el.btnDefragStart.textContent = 'Pause [Esc]';
+      game.lastTs = performance.now();
+      updateHud(true);
+      if (!game.raf) game.raf = requestAnimationFrame(gameLoop);
+    }
+
+    function pauseGame() {
+      if (game.state !== 'PLAYING') return;
+      game.state = 'PAUSED';
+      game.heldDir = null;
+      stopGameLoop();
+      el.btnDefragStart.textContent = 'Resume run';
+      updateHud(true);
+      renderDefrag();
+    }
+
+    function triggerPulse() {
+      if (game.state !== 'PLAYING' || game.pulseCooldown > 0) return;
+      game.pulseActive = GAME_CONFIG.PULSE_DURATION;
+      game.pulseCooldown = GAME_CONFIG.PULSE_COOLDOWN;
+      playTone(880, 0.08, 'triangle', 0.14);
+      updateHud(true);
+    }
+
+    function damageHead() {
+      if (game.invuln > 0 || game.state !== 'PLAYING') return;
+      game.hp -= 1;
+      game.invuln = GAME_CONFIG.INVULN_SEC;
+      game.hitFlash = 0.25;
+      playErrorBuzz();
+      if (!reducedMotion) {
+        el.defragCanvas.classList.add('is-shake');
+        setTimeout(() => el.defragCanvas.classList.remove('is-shake'), 150);
+      }
+      if (game.hp <= 0) {
+        failRun(CONTENT.DEFRAG_CRASH);
+      }
+      updateHud(true);
+    }
+
+    function failRun(reason) {
+      game.state = 'LOST';
+      game.failReason = reason;
+      stopGameLoop();
+      el.defragIntro.textContent = reason;
+      el.btnDefragStart.textContent = 'Retry';
+      announce(reason);
+      updateHud(true);
+      renderDefrag();
+    }
+
+    function advanceRoundOrWin() {
+      const timeBonus = Math.ceil(game.timeLeft) * 2;
+      game.runScore += 100 + timeBonus;
+      if (game.round < 2) {
+        game.state = 'ROUND_CLEAR';
+        stopGameLoop();
+        announce(`Round ${game.round + 1} cleared`);
+        updateHud(true);
+        renderDefrag();
+        game.roundClearTimer = setTimeout(() => {
+          game.round += 1;
+          buildRoundLevel();
+          game.state = 'PLAYING';
+          game.active = true;
+          el.defragCanvas.classList.add('is-active');
+          game.lastTs = performance.now();
+          announce(`Round ${game.round + 1} of 3 started`);
+          updateHud(true);
+          game.raf = requestAnimationFrame(gameLoop);
+        }, reducedMotion ? 400 : 1200);
+      } else {
+        game.state = 'WON';
+        stopGameLoop();
+        const total = 300 + game.runScore + game.hp * 50;
+        game.bestScore = Math.max(game.bestScore, total);
+        el.defragIntro.textContent = `${CONTENT.DEFRAG_WIN} Score +${total} (Best ${game.bestScore})`;
+        el.btnDefragStart.textContent = 'Play again';
+        addScore(total);
         playSuccessChiptune();
         unlockNote(3);
-        announce('Sector sweep complete. NOTE3.TXT unlocked.');
+        announce('Defrag complete. NOTE3.TXT unlocked.');
+        updateHud(true);
+        renderDefrag();
+      }
+    }
+
+    function spawnBadSector() {
+      const sRand = makeGamePrng(game.stepCount + 99);
+      for (let tries = 0; tries < 20; tries++) {
+        const x = Math.floor(sRand() * GAME_CONFIG.COLS);
+        const y = Math.floor(sRand() * GAME_CONFIG.ROWS);
+        const idx = cellIdx(x, y);
+        if (game.walls[idx] || game.badState[idx] !== 0) continue;
+        if (Math.abs(x - game.head.x) + Math.abs(y - game.head.y) <= 2) continue;
+        if (game.frags.some((f) => !f.collected && f.x === x && f.y === y)) continue;
+        game.badState[idx] = 1;
+        game.badTimer[idx] = GAME_CONFIG.TELEGRAPH_SEC;
+        return;
+      }
+    }
+
+    function spreadBadSectors() {
+      const candidates = [];
+      for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
+        for (let x = 0; x < GAME_CONFIG.COLS; x++) {
+          if (game.badState[cellIdx(x, y)] !== 2) continue;
+          for (let i = 0; i < 4; i++) {
+            const nx = x + DIRS[i].dx;
+            const ny = y + DIRS[i].dy;
+            if (!inBounds(nx, ny)) continue;
+            const nIdx = cellIdx(nx, ny);
+            if (game.walls[nIdx] || game.badState[nIdx] !== 0) continue;
+            if (game.frags.some((f) => !f.collected && f.x === nx && f.y === ny)) continue;
+            candidates.push(nIdx);
+          }
+        }
+      }
+      if (candidates.length > 0) {
+        const pick = candidates[Math.floor(makeGamePrng(game.stepCount + 31)() * candidates.length)];
+        game.badState[pick] = 1;
+        game.badTimer[pick] = GAME_CONFIG.TELEGRAPH_SEC;
+      }
+    }
+
+    function stepCrawlers() {
+      const cRand = makeGamePrng(game.stepCount + 77);
+      for (let i = 0; i < game.crawlers.length; i++) {
+        const c = game.crawlers[i];
+        const valid = [];
+        for (let d = 0; d < 4; d++) {
+          const nx = c.x + DIRS[d].dx;
+          const ny = c.y + DIRS[d].dy;
+          if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
+            valid.push(DIRS[d]);
+          }
+        }
+        if (valid.length === 0) continue;
+
+        let chosen = valid.find((v) => v.dx === c.dx && v.dy === c.dy);
+        if (!chosen || valid.length > 2 || cRand() < 0.35) {
+          // Bias toward head at junctions
+          valid.sort((a, b) => {
+            const da = Math.abs(c.x + a.dx - game.head.x) + Math.abs(c.y + a.dy - game.head.y);
+            const db = Math.abs(c.x + b.dx - game.head.x) + Math.abs(c.y + b.dy - game.head.y);
+            return da - db;
+          });
+          chosen = cRand() < 0.65 ? valid[0] : valid[Math.floor(cRand() * valid.length)];
+        }
+        c.dx = chosen.dx;
+        c.dy = chosen.dy;
+        c.x += c.dx;
+        c.y += c.dy;
+
+        if (c.x === game.head.x && c.y === game.head.y) {
+          damageHead();
+          c.x = GAME_CONFIG.COLS - 2;
+          c.y = GAME_CONFIG.ROWS - 2;
+        }
+      }
+    }
+
+    function stepSimulation() {
+      game.stepCount += 1;
+      const move = game.queuedDir || game.heldDir;
+      game.queuedDir = null;
+
+      if (move) {
+        const nx = game.head.x + move.dx;
+        const ny = game.head.y + move.dy;
+        if (inBounds(nx, ny) && !game.walls[cellIdx(nx, ny)]) {
+          if (!reducedMotion) {
+            game.trail.unshift({ x: game.head.x, y: game.head.y });
+            if (game.trail.length > 4) game.trail.pop();
+          }
+          game.head.x = nx;
+          game.head.y = ny;
+          playKeyTick();
+        }
+      }
+
+      // Check fragment pickup
+      for (let i = 0; i < game.frags.length; i++) {
+        const f = game.frags[i];
+        if (!f.collected && f.x === game.head.x && f.y === game.head.y) {
+          if (f.num === game.nextFrag) {
+            f.collected = true;
+            addScore(40);
+            game.runScore += 40;
+            playTone(520 + f.num * 90, 0.06, 'square', 0.18);
+            game.nextFrag += 1;
+            if (game.nextFrag > 5) {
+              advanceRoundOrWin();
+              return;
+            }
+          } else {
+            damageHead();
+          }
+        }
+      }
+
+      // Check bad sector
+      if (game.badState[cellIdx(game.head.x, game.head.y)] === 2) {
+        damageHead();
+      }
+
+      // Crawlers
+      const cfg = GAME_CONFIG.ROUNDS[game.round];
+      const div = reducedMotion ? cfg.crawlerDiv + 1 : cfg.crawlerDiv;
+      if (game.stepCount % div === 0) {
+        stepCrawlers();
+      } else {
+        for (let i = 0; i < game.crawlers.length; i++) {
+          const c = game.crawlers[i];
+          if (c.x === game.head.x && c.y === game.head.y) {
+            damageHead();
+            c.x = GAME_CONFIG.COLS - 2;
+            c.y = GAME_CONFIG.ROWS - 2;
+          }
+        }
+      }
+    }
+
+    function gameLoop(now) {
+      if (game.state !== 'PLAYING') {
+        game.raf = null;
+        return;
+      }
+      const dt = Math.min(0.1, (now - game.lastTs) / 1000);
+      game.lastTs = now;
+
+      game.timeLeft -= dt;
+      if (game.timeLeft <= 0) {
+        game.timeLeft = 0;
+        failRun(CONTENT.DEFRAG_TIMEOUT);
         return;
       }
 
-      const r1 = Math.floor(idx / 5), c1 = idx % 5;
-      const r2 = Math.floor(sweepTarget / 5), c2 = sweepTarget % 5;
-      const dist = Math.abs(r1 - r2) + Math.abs(c1 - c2);
-      cell.classList.add('is-probed');
-      cell.textContent = dist <= 2 ? 'HOT' : dist <= 4 ? 'WARM' : 'COLD';
-      playKeyTick();
+      if (game.invuln > 0) game.invuln = Math.max(0, game.invuln - dt);
+      if (game.hitFlash > 0) game.hitFlash = Math.max(0, game.hitFlash - dt);
+      if (game.pulseActive > 0) game.pulseActive = Math.max(0, game.pulseActive - dt);
+      if (game.pulseCooldown > 0) game.pulseCooldown = Math.max(0, game.pulseCooldown - dt);
+
+      // Update telegraphed bad sectors
+      for (let i = 0; i < game.badState.length; i++) {
+        if (game.badState[i] === 1) {
+          game.badTimer[i] -= dt;
+          if (game.badTimer[i] <= 0) game.badState[i] = 2;
+        }
+      }
+
+      if (game.pulseActive <= 0) {
+        const cfg = GAME_CONFIG.ROUNDS[game.round];
+        game.spawnAccum += dt;
+        if (game.spawnAccum >= cfg.spawnSec) {
+          game.spawnAccum = 0;
+          spawnBadSector();
+        }
+        game.spreadAccum += dt;
+        if (game.spreadAccum >= cfg.spreadSec) {
+          game.spreadAccum = 0;
+          spreadBadSectors();
+        }
+      }
+
+      const stepDur = 1 / GAME_CONFIG.STEPS_PER_SEC;
+      game.stepAccum += dt;
+      while (game.stepAccum >= stepDur && game.state === 'PLAYING') {
+        game.stepAccum -= stepDur;
+        stepSimulation();
+      }
+
+      updateHud(false);
+      renderDefrag(now);
+      if (game.state === 'PLAYING') {
+        game.raf = requestAnimationFrame(gameLoop);
+      }
+    }
+
+    function renderDefrag(now = performance.now()) {
+      const rect = el.defragCanvas.getBoundingClientRect();
+      const w = rect.width || 640;
+      const h = (w * GAME_CONFIG.ROWS) / GAME_CONFIG.COLS;
+      const cw = w / GAME_CONFIG.COLS;
+      const ch = h / GAME_CONFIG.ROWS;
+
+      gCtx.fillStyle = '#1a1a16';
+      gCtx.fillRect(0, 0, w, h);
+
+      // Grid lines
+      gCtx.strokeStyle = 'rgba(255, 207, 123, 0.14)';
+      gCtx.lineWidth = 1;
+      gCtx.beginPath();
+      for (let x = 0; x <= GAME_CONFIG.COLS; x++) {
+        gCtx.moveTo(x * cw, 0);
+        gCtx.lineTo(x * cw, h);
+      }
+      for (let y = 0; y <= GAME_CONFIG.ROWS; y++) {
+        gCtx.moveTo(0, y * ch);
+        gCtx.lineTo(w, y * ch);
+      }
+      gCtx.stroke();
+
+      // Walls & Bad sectors
+      const blinkOn = Math.floor(now / 220) % 2 === 0;
+      for (let y = 0; y < GAME_CONFIG.ROWS; y++) {
+        for (let x = 0; x < GAME_CONFIG.COLS; x++) {
+          const idx = cellIdx(x, y);
+          const px = x * cw;
+          const py = y * ch;
+          if (game.walls[idx]) {
+            gCtx.fillStyle = '#666258';
+            gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+          } else if (game.badState[idx] === 1) {
+            gCtx.fillStyle = blinkOn ? 'rgba(255, 90, 77, 0.45)' : 'rgba(255, 207, 123, 0.35)';
+            gCtx.fillRect(px + 2, py + 2, cw - 4, ch - 4);
+          } else if (game.badState[idx] === 2) {
+            gCtx.fillStyle = 'rgba(255, 90, 77, 0.25)';
+            gCtx.fillRect(px + 1, py + 1, cw - 2, ch - 2);
+            gCtx.strokeStyle = '#ff5a4d';
+            gCtx.beginPath();
+            gCtx.moveTo(px + 3, py + 3);
+            gCtx.lineTo(px + cw - 3, py + ch - 3);
+            gCtx.moveTo(px + cw - 3, py + 3);
+            gCtx.lineTo(px + 3, py + ch - 3);
+            gCtx.stroke();
+          }
+        }
+      }
+
+      // Fragments
+      gCtx.font = `bold ${Math.max(11, Math.floor(ch * 0.55))}px monospace`;
+      gCtx.textAlign = 'center';
+      gCtx.textBaseline = 'middle';
+      for (let i = 0; i < game.frags.length; i++) {
+        const f = game.frags[i];
+        if (f.collected) continue;
+        const px = f.x * cw;
+        const py = f.y * ch;
+        const isNext = f.num === game.nextFrag;
+        gCtx.fillStyle = isNext ? '#9dff7a' : 'rgba(157, 255, 122, 0.55)';
+        gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
+        if (game.pulseActive > 0 && isNext) {
+          gCtx.strokeStyle = '#ffcf7b';
+          gCtx.lineWidth = 2;
+          gCtx.strokeRect(px + 1, py + 1, cw - 2, ch - 2);
+          gCtx.lineWidth = 1;
+        }
+        gCtx.fillStyle = '#1a1a16';
+        gCtx.fillText(String(f.num), px + cw / 2, py + ch / 2 + 1);
+      }
+
+      // Crawlers (dark square + green bug primitives)
+      for (let i = 0; i < game.crawlers.length; i++) {
+        const c = game.crawlers[i];
+        const px = c.x * cw;
+        const py = c.y * ch;
+        gCtx.fillStyle = '#0e0e0c';
+        gCtx.fillRect(px + 4, py + 4, cw - 8, ch - 8);
+        gCtx.strokeStyle = '#9dff7a';
+        gCtx.strokeRect(px + 4, py + 4, cw - 8, ch - 8);
+        gCtx.fillStyle = '#9dff7a';
+        gCtx.fillRect(px + cw * 0.35, py + ch * 0.35, cw * 0.3, ch * 0.3);
+      }
+
+      // Trail
+      if (!reducedMotion) {
+        for (let i = 0; i < game.trail.length; i++) {
+          const t = game.trail[i];
+          gCtx.fillStyle = `rgba(255, 207, 123, ${0.28 - i * 0.06})`;
+          gCtx.fillRect(t.x * cw + 6, t.y * ch + 6, cw - 12, ch - 12);
+        }
+      }
+
+      // Head (amber square)
+      const showHead = game.invuln <= 0 || Math.floor(now / 180) % 2 === 0;
+      if (showHead) {
+        gCtx.fillStyle = '#ffcf7b';
+        gCtx.fillRect(game.head.x * cw + 3, game.head.y * ch + 3, cw - 6, ch - 6);
+      }
+
+      // Hit flash
+      if (game.hitFlash > 0 && !reducedMotion) {
+        gCtx.fillStyle = 'rgba(255, 90, 77, 0.35)';
+        gCtx.fillRect(0, 0, w, h);
+      }
+
+      // State Overlays
+      if (game.state !== 'PLAYING') {
+        gCtx.fillStyle = 'rgba(26, 26, 22, 0.78)';
+        gCtx.fillRect(0, 0, w, h);
+        gCtx.fillStyle = game.state === 'WON' ? '#9dff7a' : '#ffcf7b';
+        gCtx.font = `bold ${Math.max(15, Math.floor(w * 0.036))}px monospace`;
+        const banner = game.state === 'IDLE'
+          ? 'CLICK CANVAS OR PRESS START RUN'
+          : game.state === 'PAUSED'
+            ? 'PAUSED — PRESS START / CLICK TO RESUME'
+            : game.state === 'ROUND_CLEAR'
+              ? `SECTOR ${game.round + 1}/3 DEFRAGMENTED`
+              : game.state === 'WON'
+                ? 'FILE RESTORED'
+                : game.failReason || 'HEAD CRASH';
+        gCtx.fillText(banner, w / 2, h / 2);
+      }
+    }
+
+    function queueMove(dx, dy) {
+      if (game.state !== 'PLAYING') return;
+      game.queuedDir = { dx, dy };
+      game.heldDir = { dx, dy };
     }
 
     /* ======================================================================
@@ -1652,15 +2323,71 @@
       renderTree(true);
     });
 
-    el.btnSweepReset.addEventListener('click', () => {
-      playKeyTick();
-      initSweep();
+    // Defrag Panic Controls
+    el.btnDefragStart.addEventListener('click', () => {
+      if (game.state === 'PLAYING') pauseGame();
+      else startOrResumeGame();
     });
-    el.btnSweepSkip.addEventListener('click', () => {
-      el.sweepStatus.textContent = 'SKIPPED';
+    el.defragCanvas.addEventListener('click', () => {
+      if (game.state !== 'PLAYING') startOrResumeGame();
+    });
+    el.defragCanvas.addEventListener('blur', () => {
+      if (game.state === 'PLAYING') pauseGame();
+    });
+    document.addEventListener('click', (e) => {
+      if (game.state === 'PLAYING' && !el.defragSection.contains(e.target)) {
+        pauseGame();
+      }
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden && game.state === 'PLAYING') pauseGame();
+    });
+    el.btnDefragPulse.addEventListener('click', triggerPulse);
+    el.btnDpadPulse.addEventListener('click', triggerPulse);
+    el.btnDefragNew.addEventListener('click', () => {
+      game.attempt += 1;
+      resetGameToIdle();
+      startOrResumeGame();
+    });
+    el.btnDefragSkip.addEventListener('click', () => {
+      stopGameLoop();
+      game.state = 'IDLE';
+      el.defragStateBadge.textContent = 'SKIPPED';
       unlockNote(3);
       playKeyTick();
     });
+
+    document.querySelectorAll('.defrag-dpad [data-dir]').forEach((btn) => {
+      btn.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        const [dx, dy] = btn.dataset.dir.split(',').map(Number);
+        if (game.state !== 'PLAYING') startOrResumeGame();
+        queueMove(dx, dy);
+      });
+      btn.addEventListener('pointerup', () => { game.heldDir = null; });
+      btn.addEventListener('pointercancel', () => { game.heldDir = null; });
+    });
+
+    let swipeStart = null;
+    el.defragCanvas.addEventListener('touchstart', (e) => {
+      if (e.touches[0]) swipeStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      if (game.state === 'PLAYING') e.preventDefault();
+    }, { passive: false });
+    el.defragCanvas.addEventListener('touchmove', (e) => {
+      if (game.state === 'PLAYING') e.preventDefault();
+    }, { passive: false });
+    el.defragCanvas.addEventListener('touchend', (e) => {
+      if (!swipeStart || !e.changedTouches[0]) return;
+      const dx = e.changedTouches[0].clientX - swipeStart.x;
+      const dy = e.changedTouches[0].clientY - swipeStart.y;
+      swipeStart = null;
+      if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+      if (Math.abs(dx) > Math.abs(dy)) queueMove(dx > 0 ? 1 : -1, 0);
+      else queueMove(0, dy > 0 ? 1 : -1);
+    });
+
+    window.addEventListener('resize', resizeDefragCanvas);
+    window.addEventListener('orientationchange', resizeDefragCanvas);
 
     el.btnBack.addEventListener('click', () => window.history.back());
     el.footerBackLink.addEventListener('click', (e) => {
@@ -1679,6 +2406,7 @@
       el.deckSection.classList.add('hidden');
       el.certSection.classList.add('hidden');
       updateProgressUI(0);
+      resetGameToIdle();
       startBoot();
     });
 
@@ -1740,8 +2468,21 @@
       }
 
       if (e.key === 'Escape') {
+        if (game.active) {
+          pauseGame();
+          return;
+        }
         el.helpModal.classList.add('hidden');
         return;
+      }
+
+      if (game.active) {
+        const gk = e.key.toLowerCase();
+        if (e.key === 'ArrowUp' || gk === 'w') { e.preventDefault(); queueMove(0, -1); return; }
+        if (e.key === 'ArrowDown' || gk === 's') { e.preventDefault(); queueMove(0, 1); return; }
+        if (e.key === 'ArrowLeft' || gk === 'a') { e.preventDefault(); queueMove(-1, 0); return; }
+        if (e.key === 'ArrowRight' || gk === 'd') { e.preventDefault(); queueMove(1, 0); return; }
+        if (gk === 'f') { e.preventDefault(); triggerPulse(); return; }
       }
 
       if (e.key === '?' || (e.shiftKey && e.key === '/')) {
@@ -1769,12 +2510,15 @@
 
     document.addEventListener('keyup', (e) => {
       const k = e.key.toLowerCase();
+      if (game.active && (e.key.startsWith('Arrow') || k === 'w' || k === 'a' || k === 's' || k === 'd')) {
+        game.heldDir = null;
+      }
       if (k === 'r' || e.key === ' ' || e.key === 'Enter') stopHold();
     });
 
     // Start
     renderNotes();
-    initSweep();
+    resetGameToIdle();
     startBoot();
   })();
   </script>
