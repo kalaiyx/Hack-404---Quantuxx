@@ -1008,7 +1008,7 @@ body.is-hidden-tab *,body.is-hidden-tab *::before,body.is-hidden-tab *::after{an
 
   const goAbort = () => { arpeggio([440, 320], 0.06, audio.busUi, 'sine'); window.location.assign('/'); };
   const goRetry = () => { sweep(220, 660, 0.18, 'triangle', 0.3, audio.busUi); window.location.reload(); };
-  const goFail = () => { tone(130, 0.16, 'sawtooth', 0.35, audio.busUi); window.history.back(); };
+  const goFail = () => { tone(130, 0.16, 'sawtooth', 0.35, audio.busUi); if (window.history.length > 1) window.history.back(); else window.location.assign('/'); };
   el.btnAbort.addEventListener('click', goAbort);
   el.btnRetry.addEventListener('click', goRetry);
   el.btnFail.addEventListener('click', goFail);
